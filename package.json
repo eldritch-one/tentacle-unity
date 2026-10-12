@@ -1,0 +1,19 @@
+{
+  "name": "com.eldritchone.tentacle",
+  "version": "1.1.0",
+  "displayName": "Tentacle",
+  "description": "Connect a Unity project to the Tentacle desktop app: stream events, viewer properties, custom controls, custom events, OBS calls and chat.",
+  "unity": "6000.0",
+  "author": {
+    "name": "Eldritch One",
+    "url": "https://www.tentacle.live"
+  },
+  "keywords": [
+    "tentacle",
+    "twitch",
+    "kick",
+    "streaming",
+    "livestream"
+  ],
+  "hideInEditor": false
+}
