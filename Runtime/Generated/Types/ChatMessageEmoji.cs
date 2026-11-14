@@ -12,7 +12,10 @@ namespace Tcl
         /// <summary>JSON key <c>"code"</c>.</summary>
         public string Code = "";
 
-        /// <summary>JSON key <c>"codePoints"</c>.</summary>
+        /// <summary>
+        /// The emoji's code points in order, as Unicode writes them: uppercase hex, at least four digits (<c>["2764", "FE0F"]</c>).
+        /// JSON key <c>"codePoints"</c>.
+        /// </summary>
         public List<string> CodePoints = new List<string>();
 
         /// <summary>JSON key <c>"name"</c>.</summary>
@@ -46,7 +49,7 @@ namespace Tcl
             result.Code = JsonRead.ReadString(json, "code", result.Code, true, "ChatMessageEmoji");
             result.CodePoints = JsonRead.ReadList(json, "codePoints", JsonRead.AsString, true, "ChatMessageEmoji") ?? result.CodePoints;
             result.Name = JsonRead.ReadString(json, "name", result.Name, true, "ChatMessageEmoji");
-            result.SkinTones = JsonRead.ReadList(json, "skinTones", Enums.AsEmojiSkinTone, true, "ChatMessageEmoji") ?? result.SkinTones;
+            result.SkinTones = JsonRead.ReadKnownList<EmojiSkinTone>(json, "skinTones", Enums.TryAsEmojiSkinTone, true, "ChatMessageEmoji") ?? result.SkinTones;
             result.Aliases = JsonRead.ReadList(json, "aliases", JsonRead.AsString, true, "ChatMessageEmoji") ?? result.Aliases;
             result.Components = JsonRead.ReadList(json, "components", JsonRead.AsString, true, "ChatMessageEmoji") ?? result.Components;
             result.Count = JsonRead.ReadInt32(json, "count", result.Count, true, "ChatMessageEmoji");

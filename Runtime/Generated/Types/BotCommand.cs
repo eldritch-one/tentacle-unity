@@ -15,7 +15,10 @@ namespace Tcl
         /// <summary>JSON key <c>"id"</c>.</summary>
         public string Id = "";
 
-        /// <summary>JSON key <c>"name"</c>.</summary>
+        /// <summary>
+        /// The command without its prefix (for example <c>dice</c> for a <c>!dice</c> command), or the phrase for a phrase trigger.
+        /// JSON key <c>"name"</c>.
+        /// </summary>
         public string Name = "";
 
         /// <summary>JSON key <c>"triggerType"</c>.</summary>
@@ -24,10 +27,17 @@ namespace Tcl
         /// <summary>JSON key <c>"enabled"</c>.</summary>
         public bool Enabled;
 
-        /// <summary>JSON key <c>"description"</c>.</summary>
+        /// <summary>
+        /// What the streamer wrote the command is for, or <c>null</c> when they wrote nothing.
+        /// JSON key <c>"description"</c>.
+        /// </summary>
         public string Description;
 
-        /// <summary>JSON key <c>"responseTemplate"</c>.</summary>
+        /// <summary>
+        /// What the bot replies with, template variables such as <c>{user}</c> and
+        /// <c>{commands}</c> still in it, or <c>null</c> for a command that only acts.
+        /// JSON key <c>"responseTemplate"</c>.
+        /// </summary>
         public string ResponseTemplate;
 
         /// <summary>JSON key <c>"actions"</c>.</summary>
@@ -36,19 +46,36 @@ namespace Tcl
         /// <summary>JSON key <c>"permission"</c>.</summary>
         public BotCommandPermission Permission;
 
-        /// <summary>JSON key <c>"platforms"</c>.</summary>
+        /// <summary>
+        /// The platforms the command answers on.
+        /// JSON key <c>"platforms"</c>.
+        /// </summary>
         public List<StreamPlatform> Platforms = new List<StreamPlatform>();
 
-        /// <summary>JSON key <c>"userCooldownSeconds"</c>.</summary>
+        /// <summary>
+        /// How long one viewer waits before using the command again, in seconds.
+        /// JSON key <c>"userCooldownSeconds"</c>.
+        /// </summary>
         public int UserCooldownSeconds;
 
-        /// <summary>JSON key <c>"globalCooldownSeconds"</c>.</summary>
+        /// <summary>
+        /// How long everyone waits before the command answers again, in seconds.
+        /// JSON key <c>"globalCooldownSeconds"</c>.
+        /// </summary>
         public int GlobalCooldownSeconds;
 
-        /// <summary>JSON key <c>"ignoreFirstTimeChatters"</c>.</summary>
+        /// <summary>
+        /// Meant to ignore a viewer chatting in the channel for the first time. It
+        /// has no effect yet: Tentacle does not tell first-time chatters apart, so
+        /// the bot answers them like anyone else.
+        /// JSON key <c>"ignoreFirstTimeChatters"</c>.
+        /// </summary>
         public bool IgnoreFirstTimeChatters;
 
-        /// <summary>JSON key <c>"minAccountAgeDays"</c>.</summary>
+        /// <summary>
+        /// How old a viewer's account must be to use the command, in days.
+        /// JSON key <c>"minAccountAgeDays"</c>.
+        /// </summary>
         public int MinAccountAgeDays;
 
         /// <summary>Parses this type from a JSON object. Null when the value is not an object.</summary>
@@ -69,7 +96,7 @@ namespace Tcl
             result.ResponseTemplate = JsonRead.ReadOptionalString(json, "responseTemplate");
             result.Actions = JsonRead.ReadList(json, "actions", BotCommandAction.Parse, true, "BotCommand") ?? result.Actions;
             result.Permission = Enums.ReadBotCommandPermission(json, "permission", result.Permission, true, "BotCommand");
-            result.Platforms = JsonRead.ReadList(json, "platforms", Enums.AsStreamPlatform, true, "BotCommand") ?? result.Platforms;
+            result.Platforms = JsonRead.ReadKnownList<StreamPlatform>(json, "platforms", Enums.TryAsStreamPlatform, true, "BotCommand") ?? result.Platforms;
             result.UserCooldownSeconds = JsonRead.ReadInt32(json, "userCooldownSeconds", result.UserCooldownSeconds, true, "BotCommand");
             result.GlobalCooldownSeconds = JsonRead.ReadInt32(json, "globalCooldownSeconds", result.GlobalCooldownSeconds, true, "BotCommand");
             result.IgnoreFirstTimeChatters = JsonRead.ReadBool(json, "ignoreFirstTimeChatters", result.IgnoreFirstTimeChatters, true, "BotCommand");

@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Chat-message stream event types (both platforms).</summary>
+    /// <summary>Chat-message stream event types (every platform).</summary>
     public enum StreamEventType_Chat
     {
         /// <summary>Wire value <c>"channel.chat.message"</c>.</summary>

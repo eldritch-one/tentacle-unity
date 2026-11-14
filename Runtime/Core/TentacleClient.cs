@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Tcl.Json;
@@ -11,7 +12,10 @@ namespace Tcl
     // Engine-neutral on purpose: nothing here references UnityEngine, so the
     // whole protocol, cache and dispatch layer is exercised by edit-mode tests
     // with no scene, no play mode, and no socket. The Unity layer is a thin shell
-    // that owns an instance and calls Pump.
+    // that owns an instance and calls Pump. The class is split in two: the
+    // stream half (TentacleClient.Stream.cs) carries the cross-platform stream
+    // events and chat send, which the Unreal plugin puts on its Tentacle actor.
+    // The stream is split by platform the way the Unreal plugin splits it.
     /// <summary>
     /// The connection to Tentacle, and everything a game reaches it through.
     ///
@@ -21,6 +25,12 @@ namespace Tcl
     /// fails. Tentacle is a desktop app the streamer opens and closes at will, so
     /// "not connected" is an ordinary state, never an error.
     ///
+    /// The stream is split by platform: what the platforms have in common is on
+    /// the client itself, in Tentacle's own
+    /// words, such as <see cref="OnStreamEvent"/>, <see cref="OnFollow"/>, and
+    /// <see cref="SendChatMessage"/>, and each platform's own events and calls are
+    /// on <see cref="Twitch"/> and <see cref="Kick"/>, in that platform's words.
+    ///
     /// In Unity, <c>Tentacle</c> owns one and calls <see cref="Pump"/>
     /// every frame.
     ///
@@ -28,6 +38,9 @@ namespace Tcl
     /// - Everything that arrives from Tentacle reaches the game inside
     ///   <see cref="Pump"/>, on the caller's thread, so handlers may touch
     ///   engine objects freely
+    /// - Stream events de-duplicated by event id, so an event that arrives
+    ///   twice does not re-fire handlers the game already ran, and every event
+    ///   about a viewer carries the cached viewer
     /// - Reconnect with capped, jittered backoff; both opening the socket and
     ///   the handshake are bounded, so nothing waits on a peer indefinitely
     /// - Registered custom controls are replayed on every new session, because
@@ -38,7 +51,7 @@ namespace Tcl
     /// - Closing or disposing cancels an attempt still in flight, so no socket
     ///   and no receive thread can outlive the client that started them
     /// </summary>
-    public sealed class TentacleClient : IDisposable
+    public sealed partial class TentacleClient : IDisposable
     {
         /// <summary>Message type of the opening handshake frame.</summary>
         public const string SessionHelloType = "Session_Hello";
@@ -48,9 +61,33 @@ namespace Tcl
 
         private readonly TentacleClientOptions options;
         private readonly TentacleInboundQueue inbound;
-        private readonly ITentacleSocket socket;
         private readonly TentacleHttpClient http;
+
+        // A client that can switch (options.ResolveEmbedded) keeps a transport for
+        // each way of reaching Tentacle, made when first needed, and connects
+        // through one at a time; one that cannot has the one it was given.
+        /// <summary>The transport connections go through now.</summary>
+        private volatile ITentacleSocket socket;
+
+        /// <summary>The transport to the Tentacle app, once made.</summary>
+        private ITentacleSocket pairedSocket;
+
+        /// <summary>The transport to Tentacle's core in this process, once made.</summary>
+        private ITentacleSocket embeddedSocket;
+
+        /// <summary>Whether connections go to Tentacle's core in this process, whose procedures travel over the session.</summary>
+        private volatile bool onEmbeddedRoute;
+
+        /// <summary>
+        /// The procedures carried over the connection while it goes to Tentacle's
+        /// core in this process, unless the options supplied an HttpClient, which
+        /// then carries every call.
+        /// </summary>
+        private readonly TentacleConnectionProcedures procedures;
+        private readonly HttpClient routedHttpClient;
+        private readonly TentacleDeduplicator streamDeduplicator;
         private readonly Random jitter = new Random();
+        private readonly QuietEventWarnings quietEvents = new QuietEventWarnings();
 
         private readonly ConcurrentQueue<Action> deferred = new ConcurrentQueue<Action>();
 
@@ -70,6 +107,9 @@ namespace Tcl
         private double connectDeadlineSeconds;
         private double handshakeDeadlineSeconds;
 
+        /// <summary>Whether the "Tentacle wants its connection password" error has been logged since the last session.</summary>
+        private bool reportedPasswordRefused;
+
         // The counterpart of the Unreal plugin's OnConnectionStatusChanged.
         /// <summary>
         /// Raised when <see cref="ConnectionStatus"/> changes: inside
@@ -78,7 +118,11 @@ namespace Tcl
         /// </summary>
         public event Action<ConnectionStatus> OnConnectionStatusChanged;
 
-        /// <summary>Where the connection stands.</summary>
+        /// <summary>
+        /// Where the game's link to Tentacle stands, which says nothing about the
+        /// platforms: with Tentacle embedded in the game it is Connected whether
+        /// or not anyone is signed in. <see cref="Connections"/> says that.
+        /// </summary>
         public ConnectionStatus ConnectionStatus { get; private set; }
 
         /// <summary>
@@ -90,8 +134,44 @@ namespace Tcl
         /// <summary>The endpoints the last connection attempt used.</summary>
         public TentacleEndpoints Endpoints { get; private set; }
 
-        /// <summary>Stream events, chat, and the game's own chat messages.</summary>
-        public Tentacle_Stream Stream { get; private set; }
+        /// <summary>
+        /// True when this client talks to Tentacle running inside the game
+        /// rather than to the Tentacle app: where its modes put it now, which the
+        /// next connection follows. Signing in from the game only applies when
+        /// this is true.
+        /// </summary>
+        public bool IsEmbedded
+        {
+            get { return options.ResolveEmbedded != null ? options.ResolveEmbedded() : onEmbeddedRoute; }
+        }
+
+        /// <summary>Whether connections go to Tentacle's core in this process now, which <see cref="IsEmbedded"/> runs ahead of until the next connection.</summary>
+        internal bool OnEmbeddedRoute
+        {
+            get { return onEmbeddedRoute; }
+        }
+
+        // The Unreal plugin's Tentacle actor carries its Twitch and Kick components
+        // the same way: the cross-platform side on the actor, each platform's own
+        // on its component.
+        /// <summary>
+        /// Twitch on its own, in Twitch's own words: every Twitch stream event,
+        /// one event per kind, and the calls that address Twitch alone.
+        /// </summary>
+        public Tentacle_Twitch Twitch { get; private set; }
+
+        /// <summary>
+        /// Kick on its own, in Kick's own words: every Kick stream event, one
+        /// event per kind, and the calls that address Kick alone.
+        /// </summary>
+        public Tentacle_Kick Kick { get; private set; }
+
+        /// <summary>
+        /// Internal only, and not working yet: the subathon counters Tentacle
+        /// keeps, whose numbers are not meaningful for your stream. Do not build
+        /// on them.
+        /// </summary>
+        public Tentacle_Subathon Subathon { get; private set; }
 
         /// <summary>Controls this game puts in Tentacle's custom-controls panel.</summary>
         public Tentacle_CustomControls CustomControls { get; private set; }
@@ -111,6 +191,12 @@ namespace Tcl
         /// <summary>Tentacle's chat bot as the streamer configured it, with every command it answers, kept current.</summary>
         public Tentacle_Bot Bot { get; private set; }
 
+        /// <summary>The timers the streamer defined, firing at the game, and their definitions, kept current.</summary>
+        public Tentacle_Timers Timers { get; private set; }
+
+        /// <summary>Signing in to the streaming platforms from the game, for Tentacle embedded in it.</summary>
+        public Tentacle_Connections Connections { get; private set; }
+
         /// <summary>
         /// The generated tRPC client, for procedures this runtime does not wrap.
         /// Its base URL is kept current with the discovered endpoints.
@@ -118,6 +204,30 @@ namespace Tcl
         public TentacleHttpClient Http
         {
             get { return http; }
+        }
+
+        // The app's SESSION_PASSWORD_REFUSED (packages/common/src/json/engine-session-json.ts).
+        /// <summary>
+        /// The reason Tentacle closes a session with when its user set a
+        /// connection password and the game sent none, or a wrong one.
+        /// </summary>
+        public const string PasswordRefusedReason = "connection password missing or wrong";
+
+        /// <summary>
+        /// Tentacle's connection password, for a Tentacle whose user set one
+        /// under Settings &gt; System &gt; Connection Password. Empty sends none,
+        /// which is all Tentacle asks for until a password is set. A change is
+        /// sent with the next request and the next connection attempt. Not used
+        /// when Tentacle runs inside the game.
+        /// </summary>
+        public string ConnectionPassword
+        {
+            get { return options.Identity.Password; }
+            set
+            {
+                options.Identity.Password = value ?? "";
+                http.ConnectionPassword = options.Identity.Password;
+            }
         }
 
         /// <summary>Creates a client. Nothing connects until <see cref="Connect"/> is called.</summary>
@@ -130,33 +240,134 @@ namespace Tcl
 
             SessionId = "";
             ConnectionStatus = ConnectionStatus.Disconnected;
-            Endpoints = this.options.Endpoints ?? new TentacleEndpoints();
-
             inbound = new TentacleInboundQueue(this.options.InboundQueueCapacity);
-            http = new TentacleHttpClient(Endpoints.HttpBaseUrl, null, this.options.HttpClient);
-            socket = this.options.Socket ?? new TentacleWebSocketTransport();
+
+            if (this.options.ResolveEmbedded == null)
+            {
+                Endpoints = this.options.Endpoints ?? new TentacleEndpoints();
+                onEmbeddedRoute = Endpoints.ProceduresOverConnection;
+                socket = Listen(this.options.Socket ?? new TentacleWebSocketTransport());
+                if (onEmbeddedRoute) embeddedSocket = socket;
+                else pairedSocket = socket;
+            }
+            else
+            {
+                onEmbeddedRoute = this.options.ResolveEmbedded();
+                Endpoints = RouteEndpoints();
+                socket = RouteSocket();
+            }
+
+            var httpClient = this.options.HttpClient;
+            if (httpClient == null)
+            {
+                procedures = new TentacleConnectionProcedures(
+                    (type, data) => SendSocketMessage(type, data, required: false));
+                routedHttpClient = new HttpClient(new ProcedureRoute(this, procedures));
+                httpClient = routedHttpClient;
+            }
+            http = new TentacleHttpClient(Endpoints.HttpBaseUrl, null, httpClient);
+            ConnectionPassword = this.options.Identity.Password;
 
             ViewerProperties = new Tentacle_ViewerProperties(this);
             Viewers = new Tentacle_Viewers(ViewerProperties);
-            Stream = new Tentacle_Stream(this, this.options.StreamDeduplicationWindow);
+            streamDeduplicator = new TentacleDeduplicator(this.options.StreamDeduplicationWindow);
+            Twitch = new Tentacle_Twitch(this);
+            Kick = new Tentacle_Kick(this);
+            Subathon = new Tentacle_Subathon(this);
             CustomControls = new Tentacle_CustomControls(this);
             CustomEvents = new Tentacle_CustomEvents(this);
             Obs = new Tentacle_Obs(this);
             Bot = new Tentacle_Bot();
-
-            SubscribeToSocket();
+            Connections = new Tentacle_Connections(this);
+            Timers = new Tentacle_Timers(this);
         }
 
         /// <summary>
-        /// Routes the socket's events onto the inbound queue. All three of these
+        /// Routes <paramref name="transport"/>'s events onto the inbound queue
+        /// while it is the one connections go through, and returns it. All three
         /// run on the transport's thread and do nothing but hand the payload
-        /// over; interpreting it waits for the next <see cref="Pump"/>.
+        /// over; interpreting it waits for the next <see cref="Pump"/>. A
+        /// transport the client switched away from is not heard: a session still
+        /// closing on it is no news to the one opening on the other.
+        ///
+        /// The one exception is a procedure's answer, which completes its call
+        /// right here: the caller is awaiting an HTTP response, which must not
+        /// wait for a Pump, nor be dropped by a full queue.
         /// </summary>
-        private void SubscribeToSocket()
+        private ITentacleSocket Listen(ITentacleSocket transport)
         {
-            socket.MessageReceived += (type, data) => inbound.EnqueueMessage(type, data);
-            socket.Disconnected += reason => inbound.EnqueueNotice(TentacleInboundKind.Closed, reason);
-            socket.Faulted += message => inbound.EnqueueNotice(TentacleInboundKind.Faulted, message);
+            transport.MessageReceived += (type, data) =>
+            {
+                if (transport != socket) return;
+                if (procedures != null && type == TentacleConnectionProcedures.ResponseType)
+                {
+                    procedures.Complete(data);
+                    return;
+                }
+                inbound.EnqueueMessage(type, data);
+            };
+            transport.Disconnected += reason =>
+            {
+                if (transport != socket) return;
+                if (procedures != null) procedures.FailAll(reason);
+                inbound.EnqueueNotice(TentacleInboundKind.Closed, reason);
+            };
+            transport.Faulted += message =>
+            {
+                if (transport != socket) return;
+                if (procedures != null) procedures.FailAll(message);
+                inbound.EnqueueNotice(TentacleInboundKind.Faulted, message);
+            };
+            return transport;
+        }
+
+        /// <summary>The transport for where connections go now, made the first time it is needed.</summary>
+        private ITentacleSocket RouteSocket()
+        {
+            if (onEmbeddedRoute)
+            {
+                return embeddedSocket ?? (embeddedSocket = Listen(options.CreateEmbeddedSocket()));
+            }
+            return pairedSocket ?? (pairedSocket = Listen(options.Socket ?? new TentacleWebSocketTransport()));
+        }
+
+        /// <summary>
+        /// Where Tentacle is for where connections go now: in this process, or
+        /// the app's endpoints, as the options give them or as its discovery file
+        /// says, read again each time.
+        /// </summary>
+        private TentacleEndpoints RouteEndpoints()
+        {
+            if (onEmbeddedRoute && options.ResolveEmbedded != null) return TentacleEndpoints.Embedded();
+            return options.Endpoints ?? TentacleEndpoints.Resolve(options.DataDirectory);
+        }
+
+        /// <summary>
+        /// Moves the client to the app or to Tentacle's core in this process, as
+        /// its modes now say, and stops that core once the client has left it,
+        /// so the player's platforms are not kept connected beside the app.
+        /// Called as the client starts holding a connection, never while it
+        /// holds one.
+        /// </summary>
+        private void FollowMode()
+        {
+            var embedded = options.ResolveEmbedded();
+            if (embedded == onEmbeddedRoute) return;
+
+            var leftEmbedded = onEmbeddedRoute;
+            inbound.Clear();
+            if (procedures != null) procedures.FailAll("Tentacle changed where it connects");
+            onEmbeddedRoute = embedded;
+            socket = RouteSocket();
+            Endpoints = RouteEndpoints();
+            http.BaseUrl = Endpoints.HttpBaseUrl;
+            TentacleLog.Info(embedded ? "Tentacle: moving to Embedded mode" : "Tentacle: moving to Paired mode");
+
+            if (leftEmbedded)
+            {
+                Connections.DropHeldDisconnects("the game moved to Paired mode before a session opened");
+                if (options.StopEmbeddedCore != null) options.StopEmbeddedCore();
+            }
         }
 
         /// <summary>
@@ -178,6 +389,10 @@ namespace Tcl
             }
 
             if (wantConnection) return;
+            // The modes are read here, as each connection starts, so a game that
+            // changes one and connects again moves the session and the
+            // procedures together.
+            if (options.ResolveEmbedded != null) FollowMode();
             wantConnection = true;
             consecutiveFailures = 0;
             retryAtSeconds = options.Clock.NowSeconds;
@@ -207,6 +422,13 @@ namespace Tcl
             RunDeferred();
             DrainInbound();
             AdvanceConnection();
+            Connections.Tick();
+        }
+
+        /// <summary>The clock the client keeps its deadlines on.</summary>
+        internal ITentacleClock Clock
+        {
+            get { return options.Clock; }
         }
 
         /// <summary>
@@ -355,11 +577,30 @@ namespace Tcl
                 case "Bot_Commands":
                     Bot.HandleCommands(payload);
                     return;
+                case "Timers_Fired":
+                    Timers.HandleFired(payload);
+                    return;
+                case "Timers_Definitions":
+                    Timers.HandleDefinitions(payload);
+                    return;
                 case "Stream_ChatJoin":
-                    Stream.HandleChatJoin(payload);
+                    HandleChatJoin(payload);
                     return;
                 case "Stream_Event":
-                    Stream.HandleEvent(payload);
+                    HandleStreamEvent(payload);
+                    return;
+                case "Connections_Status":
+                    // A Twitch event a game listens to that the account keeps quiet says so.
+                    quietEvents.Check(Connections.HandleStatus(payload), Twitch.PermissionedEvents(), "Tentacle.Twitch.", false);
+                    return;
+                case "Connections_Prompt":
+                    Connections.HandlePrompt(payload);
+                    return;
+                case "Connections_Result":
+                    Connections.HandleResult(payload);
+                    return;
+                case "Connections_PermissionNeeded":
+                    Connections.HandlePermissionNeeded(payload);
                     return;
 
                 // ViewerAction_Action is deliberately unhandled: viewer actions
@@ -388,12 +629,17 @@ namespace Tcl
             SessionId = sessionId;
             consecutiveFailures = 0;
             handshakeDeadlineSeconds = 0.0;
+            reportedPasswordRefused = false;
             SetConnectionStatus(ConnectionStatus.Connected);
             TentacleLog.Info("Tentacle: connected (session " + sessionId + ")");
 
             // Tentacle forgets a session's controls when its socket closes, so a
             // new session starts with none and every registration is replayed.
             CustomControls.ReRegisterAll();
+
+            // After the status change above, whose handlers may still Connect a
+            // platform and so cancel its Disconnect.
+            Connections.SendHeldDisconnects();
 
             if (options.RefreshRegistryOnConnect)
             {
@@ -415,7 +661,24 @@ namespace Tcl
                 return;
             }
 
-            TentacleLog.Info("Tentacle: disconnected (" + reason + ")");
+            if (reason == PasswordRefusedReason)
+            {
+                // The user's to fix, on one side or the other, so it is said
+                // once, plainly, and the client keeps trying: clearing or
+                // matching the password in Tentacle lets the next attempt in.
+                if (!reportedPasswordRefused)
+                {
+                    reportedPasswordRefused = true;
+                    TentacleLog.Error("Tentacle: Tentacle has a connection password set, and "
+                        + (string.IsNullOrEmpty(ConnectionPassword) ? "this game sent none" : "the one this game sent is wrong")
+                        + ". Set Tentacle.ConnectionPassword, or Connection Password in the Tentacle settings asset, to the one "
+                        + "under Settings > System > Connection Password in Tentacle. Retrying in the background.");
+                }
+            }
+            else
+            {
+                TentacleLog.Info("Tentacle: disconnected (" + reason + ")");
+            }
             CloseSession();
 
             if (!wantConnection)
@@ -473,7 +736,7 @@ namespace Tcl
         /// <summary>Resolves the endpoints and starts opening the socket.</summary>
         private void BeginConnectAttempt()
         {
-            Endpoints = options.Endpoints ?? TentacleEndpoints.Resolve(options.DataDirectory);
+            Endpoints = RouteEndpoints();
             http.BaseUrl = Endpoints.HttpBaseUrl;
 
             SetConnectionStatus(ConnectionStatus.Connecting);
@@ -573,6 +836,7 @@ namespace Tcl
             handshakeDeadlineSeconds = 0.0;
             AbandonConnectAttempt();
             inbound.Clear();
+            if (procedures != null) procedures.FailAll("the session closed");
             Forget(socket.DisconnectAsync(), "disconnect");
         }
 
@@ -637,6 +901,90 @@ namespace Tcl
             }
         }
 
+        // The Unreal plugin's async action nodes split this into On Success and
+        // On Failure; a PlatformResponse carries either.
+        /// <summary>
+        /// Runs one Twitch or Kick API request and reports what it came to, never
+        /// throwing but for cancellation: the platform's response read by
+        /// <paramref name="parse"/>, or the status and Tentacle's message, which
+        /// is safe to show a user. A failure is logged too.
+        /// </summary>
+        internal async Task<PlatformResponse<T>> PlatformRequestAsync<T>(
+            string procedure,
+            bool isQuery,
+            JsonValue input,
+            Func<JsonValue, T> parse,
+            CancellationToken cancellationToken)
+            where T : class
+        {
+            if (disposed) return new PlatformResponse<T>(false, null, 0, "the Tentacle client is closed");
+            TentacleHttpResult result;
+            try
+            {
+                result = await http.CallProcedureAsync(procedure, isQuery, input?.ToJson(), cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                TentacleLog.Warn("Tentacle: " + procedure + " failed: " + exception.Message);
+                return new PlatformResponse<T>(false, null, 0, exception.Message);
+            }
+
+            var body = JsonValue.ParseOrNull(result.Body);
+            var envelope = body != null && body.Kind == JsonKind.Object ? body : null;
+            if (!result.IsSuccess)
+            {
+                var error = envelope?["error"];
+                var message = error != null && error.Kind == JsonKind.Object && error["message"] != null
+                    ? error["message"].AsString(result.ErrorMessage)
+                    : result.ErrorMessage ?? "the request failed";
+                TentacleLog.Warn("Tentacle: " + procedure + " failed: " + message);
+                return new PlatformResponse<T>(false, null, result.StatusCode, message);
+            }
+
+            var resultEnvelope = envelope?["result"];
+            var data = resultEnvelope != null && resultEnvelope.Kind == JsonKind.Object ? resultEnvelope["data"] : null;
+            var value = parse == null || data == null ? null : parse(data);
+            return new PlatformResponse<T>(true, value, result.StatusCode, null);
+        }
+
+        /// <summary>
+        /// Runs one tRPC call that changes the streamer's definitions and reports
+        /// what it came to, never throwing but for cancellation: NotFound when
+        /// Tentacle has nothing by the name or id it named, NameTaken when another
+        /// already has the name it asked for, and Failed for anything else -
+        /// Tentacle not running, or the change refused - with the reason logged.
+        /// </summary>
+        internal async Task<DefinitionResult> ChangeDefinitionAsync(
+            Func<TentacleHttpClient, CancellationToken, Task<TentacleHttpResult>> call,
+            string procedure,
+            CancellationToken cancellationToken)
+        {
+            if (disposed) return DefinitionResult.Failed;
+            try
+            {
+                var result = await call(http, cancellationToken).ConfigureAwait(false);
+                if (result.IsSuccess) return DefinitionResult.Success;
+                if (result.StatusCode == 404) return DefinitionResult.NotFound;
+                if (result.StatusCode == 409) return DefinitionResult.NameTaken;
+                TentacleLog.Warn("Tentacle: " + procedure + " failed (" + result.StatusCode + "): "
+                    + (result.ErrorMessage ?? result.Body));
+                return DefinitionResult.Failed;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                TentacleLog.Warn("Tentacle: " + procedure + " failed: " + exception.Message);
+                return DefinitionResult.Failed;
+            }
+        }
+
         /// <summary>Runs a tRPC call and reports only whether it succeeded.</summary>
         internal async Task<bool> CallForSuccessAsync(
             Func<TentacleHttpClient, CancellationToken, Task<TentacleHttpResult>> call,
@@ -674,6 +1022,7 @@ namespace Tcl
                 disposed = true;
             }
             wantConnection = false;
+            Connections.DropHeldDisconnects("Tentacle closed before a session opened");
 
             // Before the transport goes: an attempt still opening would otherwise
             // finish afterwards and hand this client a socket it can no longer
@@ -685,8 +1034,10 @@ namespace Tcl
             inbound.Clear();
             ClearDeferred();
             ReleasePumpWaiters();
-            socket.Dispose();
+            if (pairedSocket != null) pairedSocket.Dispose();
+            if (embeddedSocket != null) embeddedSocket.Dispose();
             http.Dispose();
+            if (routedHttpClient != null) routedHttpClient.Dispose();
 
             ConnectionStatus = ConnectionStatus.Disconnected;
             SessionId = "";
@@ -699,6 +1050,42 @@ namespace Tcl
             while (deferred.TryDequeue(out discarded))
             {
                 // Draining is the point; the work itself is no longer wanted.
+            }
+        }
+
+        // Handlers rather than HttpClients underneath: an HttpClient refuses a
+        // request another one has already sent.
+        /// <summary>
+        /// Sends each call where the client's connections go now: over the
+        /// session to Tentacle's core in this process, or over the network to
+        /// the app.
+        /// </summary>
+        private sealed class ProcedureRoute : HttpMessageHandler
+        {
+            private readonly TentacleClient owner;
+            private readonly HttpMessageInvoker overConnection;
+            private readonly HttpMessageInvoker overNetwork;
+
+            public ProcedureRoute(TentacleClient owner, TentacleConnectionProcedures procedures)
+            {
+                this.owner = owner;
+                overConnection = new HttpMessageInvoker(procedures, true);
+                overNetwork = new HttpMessageInvoker(new HttpClientHandler(), true);
+            }
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                return (owner.onEmbeddedRoute ? overConnection : overNetwork).SendAsync(request, cancellationToken);
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing)
+                {
+                    overConnection.Dispose();
+                    overNetwork.Dispose();
+                }
+                base.Dispose(disposing);
             }
         }
     }

@@ -58,6 +58,7 @@ namespace Tcl
                 case "channel.suspicious_user.message": return StreamEvent_Twitch_SuspiciousUserMessage.Parse(json);
                 case "channel.suspicious_user.update": return StreamEvent_Twitch_SuspiciousUserUpdate.Parse(json);
                 case "channel.bits.use": return StreamEvent_Twitch_BitsUse.Parse(json);
+                case "channel.custom_power_up_redemption.add": return StreamEvent_Twitch_CustomPowerUpRedemptionAdd.Parse(json);
                 case "channel.hype_train.begin": return StreamEvent_Twitch_HypeTrainBegin.Parse(json);
                 case "channel.hype_train.progress": return StreamEvent_Twitch_HypeTrainProgress.Parse(json);
                 case "channel.hype_train.end": return StreamEvent_Twitch_HypeTrainEnd.Parse(json);

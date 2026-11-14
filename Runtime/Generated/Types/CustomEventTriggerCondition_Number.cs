@@ -12,7 +12,7 @@ namespace Tcl
         public string Property;
 
         /// <summary>JSON key <c>"op"</c>.</summary>
-        public string Op;
+        public CustomEventTriggerOp_Number? Op;
 
         /// <summary>JSON key <c>"value"</c>.</summary>
         public float? Value;
@@ -28,7 +28,7 @@ namespace Tcl
 
             var result = new CustomEventTriggerCondition_Number();
             result.Property = JsonRead.ReadOptionalString(json, "property");
-            result.Op = JsonRead.ReadOptionalString(json, "op");
+            result.Op = Enums.ReadNullableCustomEventTriggerOp_Number(json, "op");
             result.Value = JsonRead.ReadNullableSingle(json, "value");
             return result;
         }

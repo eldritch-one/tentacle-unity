@@ -1,4 +1,5 @@
 // Copyright Tentacle. All Rights Reserved.
+using System;
 using System.Net.Http;
 
 namespace Tcl
@@ -90,5 +91,23 @@ namespace Tcl
         /// is what makes them work without the game asking first.
         /// </summary>
         public bool RefreshRegistryOnConnect = true;
+
+        // The three below are how Tentacle lets a game switch between Paired and
+        // Embedded mode while it runs, as Unreal's actor reads its modes each time
+        // it connects. With them, Socket is the transport to the app and
+        // Endpoints the app's, and neither is used in Embedded mode.
+        /// <summary>
+        /// Whether connections go to Tentacle's core in this process rather than
+        /// to the app, asked as the client is made and each time it starts
+        /// holding a connection. Null keeps the one way <see cref="Endpoints"/>
+        /// and <see cref="Socket"/> give.
+        /// </summary>
+        internal Func<bool> ResolveEmbedded;
+
+        /// <summary>Makes the transport to Tentacle's core in this process, the first time a connection goes there.</summary>
+        internal Func<ITentacleSocket> CreateEmbeddedSocket;
+
+        /// <summary>Stops Tentacle's core in this process, once the client has moved from it to the app.</summary>
+        internal Action StopEmbeddedCore;
     }
 }

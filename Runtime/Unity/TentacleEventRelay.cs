@@ -1,37 +1,40 @@
 // Copyright Tentacle. All Rights Reserved.
-using System;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Tcl
 {
-    // No Unreal counterpart as a type: an Unreal user binds the delegates on
-    // UTentacle_Stream straight from the Details panel, and a Unity scene has no
-    // such panel for a C# event. Every UnityEvent here is named after the event
-    // it relays, so the names are the Unreal delegates' names. The per-kind
-    // platform events are deliberately not relayed: nearly eighty UnityEvents
-    // would bury the Inspector, and the catch-alls already carry them.
+    // No Unreal counterpart as a type: an Unreal user binds the Tentacle actor's
+    // delegates straight from the Details panel, and a Unity scene has no such
+    // panel for a C# event. Every UnityEvent here is named after the event it
+    // relays, so the names are the Unreal delegates' names. Each platform's own
+    // events have a relay of their own (TentacleTwitchEventRelay,
+    // TentacleKickEventRelay) rather than a place here, because the entry point
+    // and Kick both have an OnChatMessage, and one component cannot hold two
+    // members of one name. Godot splits its relays the same way for the same
+    // reason.
     /// <summary>
-    /// Every event a scene reacts to, as UnityEvents you fill in from the
-    /// Inspector, for a project that drives things from the scene rather than
-    /// from code.
+    /// The entry point's events as UnityEvents you fill in from the Inspector,
+    /// for a project that drives things from the scene rather than from code.
     ///
     /// Each UnityEvent carries the name and the arguments of the event it
     /// relays: the connection status, a viewer arriving, every stream event and
-    /// every cross-platform "Anywhere" view of one, the end of a Twitch raid, and
-    /// every custom event. It is a convenience over <see cref="Tentacle"/>,
-    /// not a replacement: drop it on a GameObject; several may coexist.
+    /// every cross-platform stream event, every custom event, and every timer
+    /// fire. It is a convenience over <see cref="Tentacle"/>, not a replacement:
+    /// drop it on a GameObject; several may coexist.
     ///
-    /// Each platform's own events, such as <c>OnCheer_Twitch</c>, are for code:
-    /// subscribe to them on <see cref="Tentacle.Stream"/>. In the
-    /// Inspector, <see cref="OnEvent_Twitch"/> and <see cref="OnEvent_Kick"/>
-    /// carry them.
+    /// Each platform's own chat message is on <see cref="TentacleTwitchEventRelay"/>
+    /// and <see cref="TentacleKickEventRelay"/>, along with the end of Twitch's
+    /// incoming raid.
     ///
     /// Subscriptions are made in OnEnable and dropped in OnDisable, so a disabled
     /// object costs nothing and a destroyed one leaves no dangling handler.
     /// </summary>
-    [AddComponentMenu("Tentacle/Tentacle Event Relay")]
-    public sealed class TentacleEventRelay : MonoBehaviour
+    [AddComponentMenu("Tentacle/Tentacle - Event Relay")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
+    public sealed class TentacleEventRelay : MonoBehaviour, IEventRelay
     {
         [Tooltip("Raised whenever the connection to Tentacle changes status.")]
         [SerializeField]
@@ -43,97 +46,82 @@ namespace Tcl
 
         [Tooltip("Raised for every stream event, whatever its platform or kind.")]
         [SerializeField]
-        private UnityEvent<StreamEventBase, Viewer> onEventAnywhere = new UnityEvent<StreamEventBase, Viewer>();
+        private UnityEvent<StreamEventBase, Viewer> onStreamEvent = new UnityEvent<StreamEventBase, Viewer>();
 
-        [Tooltip("Raised for every Twitch event.")]
+        [Tooltip("Raised when a viewer joins chat. Only Twitch reports joins, up to 30 seconds late.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Twitch_Base, Viewer> onEventTwitch = new UnityEvent<StreamEvent_Twitch_Base, Viewer>();
-
-        [Tooltip("Raised for every Kick event.")]
-        [SerializeField]
-        private UnityEvent<StreamEvent_Kick_Base, Viewer> onEventKick = new UnityEvent<StreamEvent_Kick_Base, Viewer>();
-
-        [Tooltip("Raised when a viewer joins chat, on either platform.")]
-        [SerializeField]
-        private UnityEvent<Viewer> onChatJoinAnywhere = new UnityEvent<Viewer>();
+        private UnityEvent<Viewer> onChatJoin = new UnityEvent<Viewer>();
 
         [Tooltip("Raised for a chat message from either platform. Commands are not included.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessageAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessage =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
 
         [Tooltip("Raised for a chat message the app recognised as a command, from either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatCommandAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatCommand =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
 
         [Tooltip("Raised for a chat message or command carrying at least one emoji.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessageWithEmojisAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessageWithEmojis =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
 
         [Tooltip("Raised for a chat message or command carrying at least one emote.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessageWithEmotesAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessageWithEmotes =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
 
         [Tooltip("Raised when a viewer is banned or timed out, on either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_Ban, Viewer> onBanAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_Ban, Viewer> onBan =
             new UnityEvent<StreamEvent_Anywhere_Ban, Viewer>();
 
         [Tooltip("Raised when the channel's title, category, or similar changes. Carries no viewer.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_ChannelUpdate> onChannelUpdateAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_ChannelUpdate> onChannelUpdate =
             new UnityEvent<StreamEvent_Anywhere_ChannelUpdate>();
 
         [Tooltip("Raised when a viewer cheers bits on Twitch.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_Donation, Viewer> onDonationAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_Donation, Viewer> onDonation =
             new UnityEvent<StreamEvent_Anywhere_Donation, Viewer>();
 
         [Tooltip("Raised on a new follow, on either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_Follow, Viewer> onFollowAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_Follow, Viewer> onFollow =
             new UnityEvent<StreamEvent_Anywhere_Follow, Viewer>();
 
-        [Tooltip("Raised on a channel-points or reward redemption.")]
+        [Tooltip("Raised on a channel-points or reward redemption, on either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_Redemption, Viewer> onRedemptionAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_Redemption, Viewer> onRedemption =
             new UnityEvent<StreamEvent_Anywhere_Redemption, Viewer>();
 
-        [Tooltip("Raised on a first-time subscription.")]
+        [Tooltip("Raised on a first-time subscription, on either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_Subscription, Viewer> onSubscriptionAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_Subscription, Viewer> onSubscription =
             new UnityEvent<StreamEvent_Anywhere_Subscription, Viewer>();
 
-        [Tooltip("Raised on gifted subscriptions.")]
+        [Tooltip("Raised on gifted subscriptions, on either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer> onSubscriptionGiftAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer> onSubscriptionGift =
             new UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer>();
 
-        [Tooltip("Raised when an existing subscription is renewed or resubscribed.")]
+        [Tooltip("Raised when an existing subscription is renewed or resubscribed, on either platform.")]
         [SerializeField]
-        private UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> onSubscriptionRenewalAnywhere =
+        private UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> onSubscriptionRenewal =
             new UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer>();
-
-        [Tooltip("Raised when the game calls EndRaid_Twitch, since Twitch sends no raid-over event.")]
-        [SerializeField]
-        private UnityEvent onRaidEndedTwitch = new UnityEvent();
 
         [Tooltip("Raised for any custom event the streamer configured.")]
         [SerializeField]
         private UnityEvent<CustomEvent, Viewer> onCustomEvent = new UnityEvent<CustomEvent, Viewer>();
 
+        [Tooltip("Raised for every fire of any timer the streamer defined.")]
+        [SerializeField]
+        private UnityEvent<TimerEvent> onTimerFired = new UnityEvent<TimerEvent>();
+
         /// <summary>The client this relay subscribed to, so it unsubscribes from the same one.</summary>
         private TentacleClient subscribed;
-
-        // The same seam as CustomControlComponent.RegistryOverride.
-        /// <summary>
-        /// The client relays subscribe to, or null for the singleton's - which is
-        /// what a game always gets.
-        /// </summary>
-        internal static TentacleClient ClientOverride;
 
         /// <summary>Relays <see cref="TentacleClient.OnConnectionStatusChanged"/>.</summary>
         public UnityEvent<ConnectionStatus> OnConnectionStatusChanged
@@ -147,112 +135,100 @@ namespace Tcl
             get { return onViewerAdded; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnEvent_Anywhere"/>.</summary>
-        public UnityEvent<StreamEventBase, Viewer> OnEvent_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnStreamEvent"/>.</summary>
+        public UnityEvent<StreamEventBase, Viewer> OnStreamEvent
         {
-            get { return onEventAnywhere; }
+            get { return onStreamEvent; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnEvent_Twitch"/>.</summary>
-        public UnityEvent<StreamEvent_Twitch_Base, Viewer> OnEvent_Twitch
+        /// <summary>Relays <see cref="Tentacle.OnChatJoin"/>.</summary>
+        public UnityEvent<Viewer> OnChatJoin
         {
-            get { return onEventTwitch; }
+            get { return onChatJoin; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnEvent_Kick"/>.</summary>
-        public UnityEvent<StreamEvent_Kick_Base, Viewer> OnEvent_Kick
+        /// <summary>Relays <see cref="Tentacle.OnChatMessage"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessage
         {
-            get { return onEventKick; }
+            get { return onChatMessage; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnChatJoin_Anywhere"/>.</summary>
-        public UnityEvent<Viewer> OnChatJoin_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnChatCommand"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatCommand
         {
-            get { return onChatJoinAnywhere; }
+            get { return onChatCommand; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnChatMessage_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessage_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnChatMessageWithEmojis"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessageWithEmojis
         {
-            get { return onChatMessageAnywhere; }
+            get { return onChatMessageWithEmojis; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnChatCommand_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatCommand_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnChatMessageWithEmotes"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessageWithEmotes
         {
-            get { return onChatCommandAnywhere; }
+            get { return onChatMessageWithEmotes; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnChatMessageWithEmojis_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessageWithEmojis_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnBan"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_Ban, Viewer> OnBan
         {
-            get { return onChatMessageWithEmojisAnywhere; }
+            get { return onBan; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnChatMessageWithEmotes_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessageWithEmotes_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnChannelUpdate"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_ChannelUpdate> OnChannelUpdate
         {
-            get { return onChatMessageWithEmotesAnywhere; }
+            get { return onChannelUpdate; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnBan_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_Ban, Viewer> OnBan_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnDonation"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_Donation, Viewer> OnDonation
         {
-            get { return onBanAnywhere; }
+            get { return onDonation; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnChannelUpdate_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_ChannelUpdate> OnChannelUpdate_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnFollow"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_Follow, Viewer> OnFollow
         {
-            get { return onChannelUpdateAnywhere; }
+            get { return onFollow; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnDonation_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_Donation, Viewer> OnDonation_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnRedemption"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_Redemption, Viewer> OnRedemption
         {
-            get { return onDonationAnywhere; }
+            get { return onRedemption; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnFollow_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_Follow, Viewer> OnFollow_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnSubscription"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_Subscription, Viewer> OnSubscription
         {
-            get { return onFollowAnywhere; }
+            get { return onSubscription; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnRedemption_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_Redemption, Viewer> OnRedemption_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnSubscriptionGift"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer> OnSubscriptionGift
         {
-            get { return onRedemptionAnywhere; }
+            get { return onSubscriptionGift; }
         }
 
-        /// <summary>Relays <see cref="Tentacle_Stream.OnSubscription_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_Subscription, Viewer> OnSubscription_Anywhere
+        /// <summary>Relays <see cref="Tentacle.OnSubscriptionRenewal"/>.</summary>
+        public UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> OnSubscriptionRenewal
         {
-            get { return onSubscriptionAnywhere; }
-        }
-
-        /// <summary>Relays <see cref="Tentacle_Stream.OnSubscriptionGift_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer> OnSubscriptionGift_Anywhere
-        {
-            get { return onSubscriptionGiftAnywhere; }
-        }
-
-        /// <summary>Relays <see cref="Tentacle_Stream.OnSubscriptionRenewal_Anywhere"/>.</summary>
-        public UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> OnSubscriptionRenewal_Anywhere
-        {
-            get { return onSubscriptionRenewalAnywhere; }
-        }
-
-        /// <summary>Relays <see cref="Tentacle_Stream.OnRaidEnded_Twitch"/>.</summary>
-        public UnityEvent OnRaidEnded_Twitch
-        {
-            get { return onRaidEndedTwitch; }
+            get { return onSubscriptionRenewal; }
         }
 
         /// <summary>Relays <see cref="Tentacle_CustomEvents.OnCustomEvent"/>.</summary>
         public UnityEvent<CustomEvent, Viewer> OnCustomEvent
         {
             get { return onCustomEvent; }
+        }
+
+        /// <summary>Relays <see cref="Tentacle_Timers.OnTimerFired"/>.</summary>
+        public UnityEvent<TimerEvent> OnTimerFired
+        {
+            get { return onTimerFired; }
         }
 
         /// <summary>Starts relaying.</summary>
@@ -274,28 +250,55 @@ namespace Tcl
         internal void StartRelaying()
         {
             if (subscribed != null) return;
-            subscribed = ClientOverride ?? Tentacle.Client;
+            subscribed = TentacleRelay.Client;
 
             subscribed.OnConnectionStatusChanged += RelayConnectionStatusChanged;
             subscribed.Viewers.OnViewerAdded += RelayViewerAdded;
-            subscribed.Stream.OnEvent_Anywhere += RelayEventAnywhere;
-            subscribed.Stream.OnEvent_Twitch += RelayEventTwitch;
-            subscribed.Stream.OnEvent_Kick += RelayEventKick;
-            subscribed.Stream.OnChatJoin_Anywhere += RelayChatJoin;
-            subscribed.Stream.OnChatMessage_Anywhere += RelayChatMessage;
-            subscribed.Stream.OnChatCommand_Anywhere += RelayChatCommand;
-            subscribed.Stream.OnChatMessageWithEmojis_Anywhere += RelayChatMessageWithEmojis;
-            subscribed.Stream.OnChatMessageWithEmotes_Anywhere += RelayChatMessageWithEmotes;
-            subscribed.Stream.OnBan_Anywhere += RelayBan;
-            subscribed.Stream.OnChannelUpdate_Anywhere += RelayChannelUpdate;
-            subscribed.Stream.OnDonation_Anywhere += RelayDonation;
-            subscribed.Stream.OnFollow_Anywhere += RelayFollow;
-            subscribed.Stream.OnRedemption_Anywhere += RelayRedemption;
-            subscribed.Stream.OnSubscription_Anywhere += RelaySubscription;
-            subscribed.Stream.OnSubscriptionGift_Anywhere += RelaySubscriptionGift;
-            subscribed.Stream.OnSubscriptionRenewal_Anywhere += RelaySubscriptionRenewal;
-            subscribed.Stream.OnRaidEnded_Twitch += RelayRaidEnded;
+            subscribed.OnStreamEvent += RelayStreamEvent;
+            subscribed.OnChatJoin += RelayChatJoin;
+            subscribed.OnChatMessage += RelayChatMessage;
+            subscribed.OnChatCommand += RelayChatCommand;
+            subscribed.OnChatMessageWithEmojis += RelayChatMessageWithEmojis;
+            subscribed.OnChatMessageWithEmotes += RelayChatMessageWithEmotes;
+            subscribed.OnBan += RelayBan;
+            subscribed.OnChannelUpdate += RelayChannelUpdate;
+            subscribed.OnDonation += RelayDonation;
+            subscribed.OnFollow += RelayFollow;
+            subscribed.OnRedemption += RelayRedemption;
+            subscribed.OnSubscription += RelaySubscription;
+            subscribed.OnSubscriptionGift += RelaySubscriptionGift;
+            subscribed.OnSubscriptionRenewal += RelaySubscriptionRenewal;
             subscribed.CustomEvents.OnCustomEvent += RelayCustomEvent;
+            subscribed.Timers.OnTimerFired += RelayTimerFired;
+            QuietEventWarnings.AddRelay(this);
+        }
+
+        /// <summary>
+        /// Whether a listener is set in the Inspector on the event relaying
+        /// <paramref name="eventName"/>, which is what makes this relay's subscription
+        /// a listener to warn about when Twitch's account keeps the event quiet.
+        /// </summary>
+        bool IEventRelay.IsListened(string eventName)
+        {
+            UnityEventBase relayed;
+            switch (eventName)
+            {
+                case "OnChatJoin": relayed = onChatJoin; break;
+                case "OnChatMessage": relayed = onChatMessage; break;
+                case "OnChatCommand": relayed = onChatCommand; break;
+                case "OnChatMessageWithEmojis": relayed = onChatMessageWithEmojis; break;
+                case "OnChatMessageWithEmotes": relayed = onChatMessageWithEmotes; break;
+                case "OnBan": relayed = onBan; break;
+                case "OnChannelUpdate": relayed = onChannelUpdate; break;
+                case "OnDonation": relayed = onDonation; break;
+                case "OnFollow": relayed = onFollow; break;
+                case "OnRedemption": relayed = onRedemption; break;
+                case "OnSubscription": relayed = onSubscription; break;
+                case "OnSubscriptionGift": relayed = onSubscriptionGift; break;
+                case "OnSubscriptionRenewal": relayed = onSubscriptionRenewal; break;
+                default: return false;
+            }
+            return relayed != null && relayed.GetPersistentEventCount() > 0;
         }
 
         /// <summary>
@@ -313,113 +316,60 @@ namespace Tcl
 
             subscribed.OnConnectionStatusChanged -= RelayConnectionStatusChanged;
             subscribed.Viewers.OnViewerAdded -= RelayViewerAdded;
-            subscribed.Stream.OnEvent_Anywhere -= RelayEventAnywhere;
-            subscribed.Stream.OnEvent_Twitch -= RelayEventTwitch;
-            subscribed.Stream.OnEvent_Kick -= RelayEventKick;
-            subscribed.Stream.OnChatJoin_Anywhere -= RelayChatJoin;
-            subscribed.Stream.OnChatMessage_Anywhere -= RelayChatMessage;
-            subscribed.Stream.OnChatCommand_Anywhere -= RelayChatCommand;
-            subscribed.Stream.OnChatMessageWithEmojis_Anywhere -= RelayChatMessageWithEmojis;
-            subscribed.Stream.OnChatMessageWithEmotes_Anywhere -= RelayChatMessageWithEmotes;
-            subscribed.Stream.OnBan_Anywhere -= RelayBan;
-            subscribed.Stream.OnChannelUpdate_Anywhere -= RelayChannelUpdate;
-            subscribed.Stream.OnDonation_Anywhere -= RelayDonation;
-            subscribed.Stream.OnFollow_Anywhere -= RelayFollow;
-            subscribed.Stream.OnRedemption_Anywhere -= RelayRedemption;
-            subscribed.Stream.OnSubscription_Anywhere -= RelaySubscription;
-            subscribed.Stream.OnSubscriptionGift_Anywhere -= RelaySubscriptionGift;
-            subscribed.Stream.OnSubscriptionRenewal_Anywhere -= RelaySubscriptionRenewal;
-            subscribed.Stream.OnRaidEnded_Twitch -= RelayRaidEnded;
+            subscribed.OnStreamEvent -= RelayStreamEvent;
+            subscribed.OnChatJoin -= RelayChatJoin;
+            subscribed.OnChatMessage -= RelayChatMessage;
+            subscribed.OnChatCommand -= RelayChatCommand;
+            subscribed.OnChatMessageWithEmojis -= RelayChatMessageWithEmojis;
+            subscribed.OnChatMessageWithEmotes -= RelayChatMessageWithEmotes;
+            subscribed.OnBan -= RelayBan;
+            subscribed.OnChannelUpdate -= RelayChannelUpdate;
+            subscribed.OnDonation -= RelayDonation;
+            subscribed.OnFollow -= RelayFollow;
+            subscribed.OnRedemption -= RelayRedemption;
+            subscribed.OnSubscription -= RelaySubscription;
+            subscribed.OnSubscriptionGift -= RelaySubscriptionGift;
+            subscribed.OnSubscriptionRenewal -= RelaySubscriptionRenewal;
             subscribed.CustomEvents.OnCustomEvent -= RelayCustomEvent;
+            subscribed.Timers.OnTimerFired -= RelayTimerFired;
             subscribed = null;
+            QuietEventWarnings.RemoveRelay(this);
         }
 
-        private void RelayConnectionStatusChanged(ConnectionStatus status) { InvokeListeners(onConnectionStatusChanged, status); }
+        private void RelayConnectionStatusChanged(ConnectionStatus status) { TentacleRelay.Invoke(onConnectionStatusChanged, status); }
 
-        private void RelayViewerAdded(Viewer viewer) { InvokeListeners(onViewerAdded, viewer); }
+        private void RelayViewerAdded(Viewer viewer) { TentacleRelay.Invoke(onViewerAdded, viewer); }
 
-        private void RelayEventAnywhere(StreamEventBase e, Viewer v) { InvokeListeners(onEventAnywhere, e, v); }
+        private void RelayStreamEvent(StreamEventBase e, Viewer v) { TentacleRelay.Invoke(onStreamEvent, e, v); }
 
-        private void RelayEventTwitch(StreamEvent_Twitch_Base e, Viewer v) { InvokeListeners(onEventTwitch, e, v); }
+        private void RelayChatJoin(Viewer viewer) { TentacleRelay.Invoke(onChatJoin, viewer); }
 
-        private void RelayEventKick(StreamEvent_Kick_Base e, Viewer v) { InvokeListeners(onEventKick, e, v); }
+        private void RelayChatMessage(StreamEvent_Anywhere_ChatMessage e, Viewer v) { TentacleRelay.Invoke(onChatMessage, e, v); }
 
-        private void RelayChatJoin(Viewer viewer) { InvokeListeners(onChatJoinAnywhere, viewer); }
+        private void RelayChatCommand(StreamEvent_Anywhere_ChatMessage e, Viewer v) { TentacleRelay.Invoke(onChatCommand, e, v); }
 
-        private void RelayChatMessage(StreamEvent_Anywhere_ChatMessage e, Viewer v) { InvokeListeners(onChatMessageAnywhere, e, v); }
+        private void RelayChatMessageWithEmojis(StreamEvent_Anywhere_ChatMessage e, Viewer v) { TentacleRelay.Invoke(onChatMessageWithEmojis, e, v); }
 
-        private void RelayChatCommand(StreamEvent_Anywhere_ChatMessage e, Viewer v) { InvokeListeners(onChatCommandAnywhere, e, v); }
+        private void RelayChatMessageWithEmotes(StreamEvent_Anywhere_ChatMessage e, Viewer v) { TentacleRelay.Invoke(onChatMessageWithEmotes, e, v); }
 
-        private void RelayChatMessageWithEmojis(StreamEvent_Anywhere_ChatMessage e, Viewer v) { InvokeListeners(onChatMessageWithEmojisAnywhere, e, v); }
+        private void RelayBan(StreamEvent_Anywhere_Ban e, Viewer v) { TentacleRelay.Invoke(onBan, e, v); }
 
-        private void RelayChatMessageWithEmotes(StreamEvent_Anywhere_ChatMessage e, Viewer v) { InvokeListeners(onChatMessageWithEmotesAnywhere, e, v); }
+        private void RelayChannelUpdate(StreamEvent_Anywhere_ChannelUpdate e) { TentacleRelay.Invoke(onChannelUpdate, e); }
 
-        private void RelayBan(StreamEvent_Anywhere_Ban e, Viewer v) { InvokeListeners(onBanAnywhere, e, v); }
+        private void RelayDonation(StreamEvent_Anywhere_Donation e, Viewer v) { TentacleRelay.Invoke(onDonation, e, v); }
 
-        private void RelayChannelUpdate(StreamEvent_Anywhere_ChannelUpdate e) { InvokeListeners(onChannelUpdateAnywhere, e); }
+        private void RelayFollow(StreamEvent_Anywhere_Follow e, Viewer v) { TentacleRelay.Invoke(onFollow, e, v); }
 
-        private void RelayDonation(StreamEvent_Anywhere_Donation e, Viewer v) { InvokeListeners(onDonationAnywhere, e, v); }
+        private void RelayRedemption(StreamEvent_Anywhere_Redemption e, Viewer v) { TentacleRelay.Invoke(onRedemption, e, v); }
 
-        private void RelayFollow(StreamEvent_Anywhere_Follow e, Viewer v) { InvokeListeners(onFollowAnywhere, e, v); }
+        private void RelaySubscription(StreamEvent_Anywhere_Subscription e, Viewer v) { TentacleRelay.Invoke(onSubscription, e, v); }
 
-        private void RelayRedemption(StreamEvent_Anywhere_Redemption e, Viewer v) { InvokeListeners(onRedemptionAnywhere, e, v); }
+        private void RelaySubscriptionGift(StreamEvent_Anywhere_SubscriptionGift e, Viewer v) { TentacleRelay.Invoke(onSubscriptionGift, e, v); }
 
-        private void RelaySubscription(StreamEvent_Anywhere_Subscription e, Viewer v) { InvokeListeners(onSubscriptionAnywhere, e, v); }
+        private void RelaySubscriptionRenewal(StreamEvent_Anywhere_SubscriptionRenewal e, Viewer v) { TentacleRelay.Invoke(onSubscriptionRenewal, e, v); }
 
-        private void RelaySubscriptionGift(StreamEvent_Anywhere_SubscriptionGift e, Viewer v) { InvokeListeners(onSubscriptionGiftAnywhere, e, v); }
+        private void RelayCustomEvent(CustomEvent e, Viewer v) { TentacleRelay.Invoke(onCustomEvent, e, v); }
 
-        private void RelaySubscriptionRenewal(StreamEvent_Anywhere_SubscriptionRenewal e, Viewer v) { InvokeListeners(onSubscriptionRenewalAnywhere, e, v); }
-
-        private void RelayRaidEnded() { InvokeListeners(onRaidEndedTwitch); }
-
-        private void RelayCustomEvent(CustomEvent e, Viewer v) { InvokeListeners(onCustomEvent, e, v); }
-
-        // A UnityEvent calls its listeners in one pass, so a listener that throws
-        // still stops the ones after it on that UnityEvent; catching here keeps
-        // it from reaching the client's other subscribers.
-        /// <summary>Invokes a UnityEvent, reporting a listener that throws.</summary>
-        private static void InvokeListeners(UnityEvent unityEvent)
-        {
-            try
-            {
-                unityEvent.Invoke();
-            }
-            catch (Exception exception)
-            {
-                Report(exception);
-            }
-        }
-
-        /// <summary>Invokes a one-argument UnityEvent, reporting a listener that throws.</summary>
-        private static void InvokeListeners<T>(UnityEvent<T> unityEvent, T argument)
-        {
-            try
-            {
-                unityEvent.Invoke(argument);
-            }
-            catch (Exception exception)
-            {
-                Report(exception);
-            }
-        }
-
-        /// <summary>Invokes a two-argument UnityEvent, reporting a listener that throws.</summary>
-        private static void InvokeListeners<T1, T2>(UnityEvent<T1, T2> unityEvent, T1 first, T2 second)
-        {
-            try
-            {
-                unityEvent.Invoke(first, second);
-            }
-            catch (Exception exception)
-            {
-                Report(exception);
-            }
-        }
-
-        /// <summary>Logs a listener that threw.</summary>
-        private static void Report(Exception exception)
-        {
-            TentacleLog.Error("Tentacle: an event relay listener threw: " + exception);
-        }
+        private void RelayTimerFired(TimerEvent e) { TentacleRelay.Invoke(onTimerFired, e); }
     }
 }

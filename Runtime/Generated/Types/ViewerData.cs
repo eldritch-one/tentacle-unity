@@ -8,11 +8,11 @@ namespace Tcl
 {
     /// <summary>
     /// Full viewer data (includes properties and isMock flag).
-    /// `properties` is nested by collection id then by DEFINITION id, and includes
+    /// <c>properties</c> is nested by collection id then by DEFINITION id, and includes
     /// the effective value of every definition across the user's collections -
     /// properties with no explicit override carry their default value
-    /// (`isDefault: true`). Each value is slim (value + isDefault); resolve a
-    /// definition's name/type/default from `api.viewerProperty.getRegistry`.
+    /// (<c>isDefault: true</c>). Each value is slim (value + isDefault); resolve a
+    /// definition's name/type/default from <c>api.viewerProperty.getRegistry</c>.
     /// </summary>
     public class ViewerData : ViewerMinimal
     {

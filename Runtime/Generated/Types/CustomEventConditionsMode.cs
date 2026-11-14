@@ -6,8 +6,8 @@ using Tcl.Json;
 namespace Tcl
 {
     /// <summary>
-    /// How a custom event combines its conditions: `"any"` fires when at least one
-    /// condition matches, `"all"` only when every condition matches the same
+    /// How a custom event combines its conditions: <c>"any"</c> fires when at least one
+    /// condition matches, <c>"all"</c> only when every condition matches the same
     /// incoming event.
     /// </summary>
     public enum CustomEventConditionsMode

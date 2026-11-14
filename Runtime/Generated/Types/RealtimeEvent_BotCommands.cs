@@ -8,7 +8,6 @@ namespace Tcl
     /// <summary>
     /// Realtime bot commands: every command the streamer configured, sent as the
     /// connection opens and again whenever a command or the bot's settings change.
-    /// `client.bot` keeps the latest one.
     /// </summary>
     public class RealtimeEvent_BotCommands : RealtimeEvent
     {

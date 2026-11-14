@@ -130,5 +130,7 @@ namespace Tcl
         UserUpdate,
         /// <summary>Wire value <c>"user.whisper.message"</c>.</summary>
         UserWhisperMessage,
+        /// <summary>Wire value <c>"channel.custom_power_up_redemption.add"</c>.</summary>
+        ChannelCustomPowerUpRedemptionAdd,
     }
 }

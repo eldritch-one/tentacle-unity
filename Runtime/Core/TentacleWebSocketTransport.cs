@@ -48,6 +48,12 @@ namespace Tcl
             socket.CustomEventsEvent += data => Raise("CustomEvents_Event", data);
             socket.StreamChatJoin += data => Raise("Stream_ChatJoin", data);
             socket.StreamEvent += data => Raise("Stream_Event", data);
+            socket.TimersDefinitions += data => Raise("Timers_Definitions", data);
+            socket.TimersFired += data => Raise("Timers_Fired", data);
+            socket.ConnectionsStatus += data => Raise("Connections_Status", data);
+            socket.ConnectionsPrompt += data => Raise("Connections_Prompt", data);
+            socket.ConnectionsResult += data => Raise("Connections_Result", data);
+            socket.ConnectionsPermissionNeeded += data => Raise("Connections_PermissionNeeded", data);
 
             // ViewerActionAction is deliberately not forwarded: viewer actions
             // are an experimental app feature that neither plugin exposes yet.

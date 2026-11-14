@@ -8,7 +8,10 @@ namespace Tcl
     /// <summary>Times out the viewer who used the command.</summary>
     public class BotCommandAction_Timeout : BotCommandAction
     {
-        /// <summary>JSON key <c>"durationSeconds"</c>.</summary>
+        /// <summary>
+        /// How long the timeout lasts, in seconds.
+        /// JSON key <c>"durationSeconds"</c>.
+        /// </summary>
         public int DurationSeconds;
 
         /// <summary>JSON key <c>"reason"</c>.</summary>

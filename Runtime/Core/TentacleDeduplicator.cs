@@ -9,11 +9,11 @@ namespace Tcl
     /// Fixed-size FIFO de-duplicator for message and event ids, remembering the
     /// last 100 by default.
     ///
-    /// Tentacle replays recent stream events when a client connects, so without
-    /// this a reconnect would re-fire every handler for events the game already
-    /// reacted to. The window is a count, not a time span - the replay is
-    /// bounded by count, and a time window would need a clock the caller has no
-    /// reason to supply.
+    /// Tentacle sends stream events live and re-sends none after a reconnect,
+    /// so this is a safeguard: a handler that spawns something or credits a
+    /// viewer must never run twice for one event, however it came to arrive
+    /// twice. The window is a count, not a time span, because a time window
+    /// would need a clock the caller has no reason to supply.
     ///
     /// Features:
     /// - O(1) membership through a set, with a queue giving the eviction order

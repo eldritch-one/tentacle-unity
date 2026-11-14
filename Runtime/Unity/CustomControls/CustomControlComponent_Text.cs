@@ -12,7 +12,10 @@ namespace Tcl
     /// <see cref="OnValueCommittedFromApp"/> once they finish. Anything that costs
     /// real work - a lookup, a spawn - belongs on the commit.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Text)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Text)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Text : CustomControlComponent
     {
         [Tooltip("The text in the field.")]

@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Generated from the tentacle-web type "TentacleMsg_ServerToClient_CustomEventsEvent".</summary>
+    /// <summary>A message Tentacle sends to the game.</summary>
     public class Msg_ServerToClient_CustomEventsEvent : Msg_ServerToClient
     {
         /// <summary>JSON key <c>"data"</c>.</summary>

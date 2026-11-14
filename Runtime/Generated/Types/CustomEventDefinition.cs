@@ -24,6 +24,14 @@ namespace Tcl
         /// <summary>JSON key <c>"conditionsMode"</c>.</summary>
         public CustomEventConditionsMode ConditionsMode;
 
+        /// <summary>
+        /// Whether a stream event that fires this custom event is withheld from your
+        /// app's stream events, so it arrives only as this custom event. When false,
+        /// the stream event arrives as usual, followed by this custom event.
+        /// JSON key <c>"suppressStreamEvent"</c>.
+        /// </summary>
+        public bool SuppressStreamEvent;
+
         /// <summary>JSON key <c>"createdAt"</c>.</summary>
         public string CreatedAt = "";
 
@@ -33,7 +41,14 @@ namespace Tcl
         /// <summary>JSON key <c>"userId"</c>.</summary>
         public string UserId;
 
-        /// <summary>JSON key <c>"chatCommands"</c>.</summary>
+        /// <summary>
+        /// The chat commands that fire this custom event, without the command prefix
+        /// (<c>jump</c> for <c>!jump</c>), in the order its triggers name them. A command counts
+        /// when a trigger on a chat message requires the command to be exactly that
+        /// word; a condition that only excludes, contains or starts with something is
+        /// left out. Listed whether or not the event is enabled.
+        /// JSON key <c>"chatCommands"</c>.
+        /// </summary>
         public List<string> ChatCommands = new List<string>();
 
         /// <summary>Parses this type from a JSON object. Null when the value is not an object.</summary>
@@ -51,6 +66,7 @@ namespace Tcl
             result.Enabled = JsonRead.ReadBool(json, "enabled", result.Enabled, true, "CustomEventDefinition");
             result.Triggers = JsonRead.ReadMap(json, "triggers", JsonRead.AsAny, true, "CustomEventDefinition") ?? result.Triggers;
             result.ConditionsMode = Enums.ReadCustomEventConditionsMode(json, "conditionsMode", result.ConditionsMode, true, "CustomEventDefinition");
+            result.SuppressStreamEvent = JsonRead.ReadBool(json, "suppressStreamEvent", result.SuppressStreamEvent, true, "CustomEventDefinition");
             result.CreatedAt = JsonRead.ReadString(json, "createdAt", result.CreatedAt, true, "CustomEventDefinition");
             result.UpdatedAt = JsonRead.ReadString(json, "updatedAt", result.UpdatedAt, true, "CustomEventDefinition");
             result.UserId = JsonRead.ReadOptionalString(json, "userId");

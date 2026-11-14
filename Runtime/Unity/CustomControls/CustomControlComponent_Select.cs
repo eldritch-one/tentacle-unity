@@ -14,7 +14,10 @@ namespace Tcl
     /// spawned actors. Tentacle only ever sends back one of the strings it was
     /// given.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Select)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Select)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Select : CustomControlComponent
     {
         [Tooltip("The option currently chosen.")]

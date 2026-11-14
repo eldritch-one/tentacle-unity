@@ -17,7 +17,10 @@ namespace Tcl
         /// <summary>JSON key <c>"user_name"</c>.</summary>
         public string UserName = "";
 
-        /// <summary>JSON key <c>"email"</c>.</summary>
+        /// <summary>
+        /// Only present when the token carries the <c>user:read:email</c> scope.
+        /// JSON key <c>"email"</c>.
+        /// </summary>
         public string Email;
 
         /// <summary>JSON key <c>"email_verified"</c>.</summary>

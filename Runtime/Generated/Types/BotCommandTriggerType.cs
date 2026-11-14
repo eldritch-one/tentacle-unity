@@ -6,9 +6,9 @@ using Tcl.Json;
 namespace Tcl
 {
     /// <summary>
-    /// How a bot command is triggered: `"command"` answers a chat message that
-    /// starts with the command prefix and the command's name (for example `!dice`), and
-    /// `"phrase"` answers any chat message containing the name.
+    /// How a bot command is triggered: <c>"command"</c> answers a chat message that
+    /// starts with the command prefix and the command's name (for example <c>!dice</c>), and
+    /// <c>"phrase"</c> answers any chat message containing the name.
     /// </summary>
     public enum BotCommandTriggerType
     {

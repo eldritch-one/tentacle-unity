@@ -5,14 +5,14 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>An anonymous object type from the tentacle-web surface.</summary>
+    /// <summary>An object nested in a field of another type.</summary>
     public class CustomEventTrigger_Anywhere_SubscriptionRenewal_Condition
     {
         /// <summary>JSON key <c>"property"</c>.</summary>
         public string Property;
 
         /// <summary>JSON key <c>"op"</c>.</summary>
-        public string Op;
+        public CustomEventTriggerOp? Op;
 
         /// <summary>JSON key <c>"value"</c>.</summary>
         public JsonValue Value;
@@ -28,7 +28,7 @@ namespace Tcl
 
             var result = new CustomEventTrigger_Anywhere_SubscriptionRenewal_Condition();
             result.Property = JsonRead.ReadOptionalString(json, "property");
-            result.Op = JsonRead.ReadOptionalString(json, "op");
+            result.Op = Enums.ReadNullableCustomEventTriggerOp(json, "op");
             result.Value = JsonRead.ReadAny(json, "value", false, "CustomEventTrigger_Anywhere_SubscriptionRenewal_Condition");
             return result;
         }

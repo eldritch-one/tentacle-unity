@@ -12,7 +12,10 @@ namespace Tcl
     /// straight to a material property or used as a rect; the wire's own numeric
     /// tuple never reaches the game.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Vector4)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Vector4)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Vector4 : CustomControlComponent
     {
         [Tooltip("The vector shown in the field.")]

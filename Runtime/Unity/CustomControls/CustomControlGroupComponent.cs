@@ -17,7 +17,10 @@ namespace Tcl
     /// Nested groups resolve to the nearest one above a control, so an inner
     /// group wins over an outer.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Group)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Group)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     [DisallowMultipleComponent]
     public sealed class CustomControlGroupComponent : MonoBehaviour
     {

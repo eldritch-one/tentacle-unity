@@ -7,7 +7,7 @@ namespace Tcl
 {
     /// <summary>
     /// A skin tone an emoji was sent with, under Unicode's own (CLDR) names.
-    /// `default` is the absence of one: an emoji sent without a tone carries no
+    /// <c>default</c> is the absence of one: an emoji sent without a tone carries no
     /// skin tones at all, so this value never appears on a chat message.
     /// </summary>
     public enum EmojiSkinTone

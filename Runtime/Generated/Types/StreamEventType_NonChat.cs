@@ -144,5 +144,7 @@ namespace Tcl
         LivestreamStatusUpdated,
         /// <summary>Wire value <c>"moderation.banned"</c>.</summary>
         ModerationBanned,
+        /// <summary>Wire value <c>"channel.custom_power_up_redemption.add"</c>.</summary>
+        ChannelCustomPowerUpRedemptionAdd,
     }
 }

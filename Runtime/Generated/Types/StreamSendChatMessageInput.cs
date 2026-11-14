@@ -7,10 +7,10 @@ namespace Tcl
 {
     /// <summary>
     /// Input for sending a chat message to the connected stream chats.
-    /// Omitting `platform` sends to every connected platform. `isBot` (default
+    /// Omitting <c>platform</c> sends to every connected platform. <c>isBot</c> (default
     /// false) sends as the bot identity where the platform supports one (Kick);
-    /// on Twitch the message is sent from the broadcaster account. `viewerId`
-    /// targets a viewer by mentioning them (`@name message`) using their
+    /// on Twitch the message is sent from the broadcaster account. <c>viewerId</c>
+    /// targets a viewer by mentioning them (<c>@name message</c>) using their
     /// per-platform name.
     /// </summary>
     public class StreamSendChatMessageInput
@@ -19,7 +19,7 @@ namespace Tcl
         public string Message = "";
 
         /// <summary>JSON key <c>"platform"</c>.</summary>
-        public string Platform;
+        public StreamPlatform? Platform;
 
         /// <summary>JSON key <c>"isBot"</c>.</summary>
         public bool? IsBot;
@@ -38,7 +38,7 @@ namespace Tcl
 
             var result = new StreamSendChatMessageInput();
             result.Message = JsonRead.ReadString(json, "message", result.Message, true, "StreamSendChatMessageInput");
-            result.Platform = JsonRead.ReadOptionalString(json, "platform");
+            result.Platform = Enums.ReadNullableStreamPlatform(json, "platform");
             result.IsBot = JsonRead.ReadNullableBool(json, "isBot");
             result.ViewerId = JsonRead.ReadOptionalString(json, "viewerId");
             return result;

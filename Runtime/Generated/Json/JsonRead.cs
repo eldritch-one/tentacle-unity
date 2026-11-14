@@ -237,6 +237,55 @@ namespace Tcl.Json
             return result;
         }
 
+        /// <summary>Converts one element, returning whether it was one the converter knows.</summary>
+        public delegate bool TryConvert<T>(JsonValue value, out T result);
+
+        /// <summary>
+        /// Reads an array member into a list, as ReadList does, leaving out each
+        /// element the converter doesn't know: an enum value a newer Tentacle
+        /// added, say, which would otherwise read as the enum's first member.
+        /// </summary>
+        public static List<T> ReadKnownList<T>(JsonValue obj, string key, TryConvert<T> convert, bool required, string context)
+        {
+            var member = ReadArray(obj, key, required, context);
+            return member == null ? null : ToKnownList(member, convert);
+        }
+
+        /// <summary>Reads an object member into a dictionary, as ReadMap does, leaving out each value the converter doesn't know.</summary>
+        public static Dictionary<string, T> ReadKnownMap<T>(JsonValue obj, string key, TryConvert<T> convert, bool required, string context)
+        {
+            var member = ReadObject(obj, key, required, context);
+            return member == null ? null : ToKnownMap(member, convert);
+        }
+
+        /// <summary>Converts a JSON array to a list, as ToList does, leaving out each element the converter doesn't know.</summary>
+        public static List<T> ToKnownList<T>(JsonValue value, TryConvert<T> convert)
+        {
+            var result = new List<T>();
+            if (value == null || value.Kind != JsonKind.Array) return result;
+            foreach (var item in value.Items)
+            {
+                if (item == null || item.Kind == JsonKind.Null) continue;
+                T converted;
+                if (convert(item, out converted)) result.Add(converted);
+            }
+            return result;
+        }
+
+        /// <summary>Converts a JSON object to a dictionary, as ToMap does, leaving out each value the converter doesn't know.</summary>
+        public static Dictionary<string, T> ToKnownMap<T>(JsonValue value, TryConvert<T> convert)
+        {
+            var result = new Dictionary<string, T>(StringComparer.Ordinal);
+            if (value == null || value.Kind != JsonKind.Object) return result;
+            foreach (var member in value.Members)
+            {
+                if (member.Value == null || member.Value.Kind == JsonKind.Null) continue;
+                T converted;
+                if (convert(member.Value, out converted)) result[member.Key] = converted;
+            }
+            return result;
+        }
+
         // ====================================================================
         // Element converters - passed to ToList / ToMap
         // ====================================================================

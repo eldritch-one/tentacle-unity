@@ -11,8 +11,11 @@ namespace Tcl
         /// <summary>JSON key <c>"message"</c>.</summary>
         public string Message = "";
 
-        /// <summary>JSON key <c>"color"</c>.</summary>
-        public string Color;
+        /// <summary>
+        /// The highlight colour; the platform's default when absent.
+        /// JSON key <c>"color"</c>.
+        /// </summary>
+        public BotAnnouncementColor? Color;
 
         /// <summary>Parses this variant's fields from a JSON object already known to be of this variant.</summary>
         public static BotCommandAction_Announce ParseFromJson(JsonValue json)
@@ -25,7 +28,7 @@ namespace Tcl
 
             var result = new BotCommandAction_Announce();
             result.Message = JsonRead.ReadString(json, "message", result.Message, true, "BotCommandAction_Announce");
-            result.Color = JsonRead.ReadOptionalString(json, "color");
+            result.Color = Enums.ReadNullableBotAnnouncementColor(json, "color");
             return result;
         }
     }

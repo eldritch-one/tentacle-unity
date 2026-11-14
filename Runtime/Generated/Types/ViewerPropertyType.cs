@@ -7,13 +7,12 @@ namespace Tcl
 {
     /// <summary>
     /// Viewer property value type.
-    /// `float` and `int` are both numeric (carried as a JS `number` over the wire);
-    /// `int` values are whole numbers - the server truncates any fractional part
-    /// toward zero on write. `float` was previously named `number`.
-    /// Note: `int` values are limited to JavaScript's safe-integer range
-    /// (+/-2^53, i.e. +/-9,007,199,254,740,991), not the full 64-bit range, because
-    /// they cross the wire as JSON numbers. The Unreal plugin exposes `int` properties
-    /// as Integer64, but the same 2^53 ceiling applies end-to-end.
+    /// <c>float</c> and <c>int</c> are both numeric (carried as a JSON number over the wire);
+    /// <c>int</c> values are whole numbers - the server truncates any fractional part
+    /// toward zero on write.
+    /// Note: <c>int</c> values are limited to +/-2^53 (+/-9,007,199,254,740,991), not the
+    /// full 64-bit range, because they cross the wire as JSON numbers. The limit
+    /// holds even where an <c>int</c> property is read as a 64-bit integer.
     /// </summary>
     public enum ViewerPropertyType
     {

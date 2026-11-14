@@ -1,5 +1,7 @@
 // Copyright Tentacle. All Rights Reserved.
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Tcl.Json;
 
 namespace Tcl
@@ -13,9 +15,11 @@ namespace Tcl
     /// credentials and keeps working when the streamer moves OBS to another
     /// machine.
     ///
-    /// Fire-and-forget by construction. The protocol carries no response for an
-    /// OBS call, so there is nothing to await and nothing to report - a request
-    /// sent while OBS is not connected is dropped by the app.
+    /// Requests are fire-and-forget by construction. The protocol carries no
+    /// response for an OBS call, so there is nothing to await and nothing to
+    /// report - a request sent while OBS is not connected is dropped by the app.
+    /// Where OBS is can be set from the game too, with
+    /// <see cref="SetConnectionSettingsAsync"/>.
     /// </summary>
     public sealed class Tentacle_Obs
     {
@@ -68,6 +72,31 @@ namespace Tcl
         {
             Call("SetCurrentProgramScene", JsonValue.Object(
                 JsonValue.Member("sceneName", JsonValue.FromString(sceneName ?? ""))));
+        }
+
+        // The Unreal plugin's SetConnectionSettings, as a Task with C#'s Async.
+        /// <summary>
+        /// Tells Tentacle where OBS is - the machine it runs on (empty means this
+        /// one), its websocket port, and its websocket password (empty when it
+        /// has none) - as the OBS fields in Tentacle's settings do, and Tentacle
+        /// connects to it there. Answers Success, or Failed when Tentacle is not
+        /// running or refused the settings, such as a port outside 1 to 65535
+        /// (the reason is logged). Never throws but for cancellation.
+        /// </summary>
+        public Task<DefinitionResult> SetConnectionSettingsAsync(
+            string host,
+            int port = 4455,
+            string password = "",
+            CancellationToken cancellationToken = default)
+        {
+            var input = JsonValue.Object(
+                JsonValue.Member("host", JsonValue.FromString(host ?? "")),
+                JsonValue.Member("port", JsonValue.FromNumber(port)),
+                JsonValue.Member("password", JsonValue.FromString(password ?? ""))).ToJson();
+            return client.ChangeDefinitionAsync(
+                (http, token) => http.SetConnectionSettingsAsync(input, token),
+                "obs.setConnectionSettings",
+                cancellationToken);
         }
     }
 }

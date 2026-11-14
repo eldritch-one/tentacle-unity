@@ -6,7 +6,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>An anonymous object type from the tentacle-web surface.</summary>
+    /// <summary>An object nested in a field of another type.</summary>
     public class TwitchChatMessageFragment_Emote
     {
         /// <summary>JSON key <c>"id"</c>.</summary>

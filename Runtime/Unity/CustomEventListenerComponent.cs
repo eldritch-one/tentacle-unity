@@ -22,7 +22,10 @@ namespace Tcl
     /// each time an event arrives, so names added while the game runs take
     /// effect at once.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Event Listener")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Event Listener")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public sealed class CustomEventListenerComponent : MonoBehaviour
     {
         [Tooltip("The custom event names to react to, as they are named in Tentacle.")]

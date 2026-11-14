@@ -12,16 +12,28 @@ namespace Tcl
     /// </summary>
     public class BotCommands
     {
-        /// <summary>JSON key <c>"botEnabled"</c>.</summary>
+        /// <summary>
+        /// Whether the bot answers in chat at all. When false, no command answers.
+        /// JSON key <c>"botEnabled"</c>.
+        /// </summary>
         public bool BotEnabled;
 
-        /// <summary>JSON key <c>"commandPrefix"</c>.</summary>
+        /// <summary>
+        /// What a chat message starts with to be read as a command, such as <c>!</c>.
+        /// JSON key <c>"commandPrefix"</c>.
+        /// </summary>
         public string CommandPrefix = "";
 
-        /// <summary>JSON key <c>"globalCooldownSeconds"</c>.</summary>
+        /// <summary>
+        /// The bot-wide cooldown that spaces out every command, in seconds.
+        /// JSON key <c>"globalCooldownSeconds"</c>.
+        /// </summary>
         public int GlobalCooldownSeconds;
 
-        /// <summary>JSON key <c>"commands"</c>.</summary>
+        /// <summary>
+        /// Every command and phrase, enabled or not, ordered by name.
+        /// JSON key <c>"commands"</c>.
+        /// </summary>
         public List<BotCommand> Commands = new List<BotCommand>();
 
         /// <summary>Parses this type from a JSON object. Null when the value is not an object.</summary>

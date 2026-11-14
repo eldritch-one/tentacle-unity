@@ -14,7 +14,10 @@ namespace Tcl
     /// not part of the app's picker, so it is dropped on the way out and comes
     /// back opaque.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Color)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Color)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Color : CustomControlComponent
     {
         [Tooltip("The colour shown in the picker.")]

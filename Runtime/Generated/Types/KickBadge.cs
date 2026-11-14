@@ -8,7 +8,12 @@ namespace Tcl
     /// <summary>Kick badge.</summary>
     public class KickBadge
     {
-        /// <summary>JSON key <c>"text"</c>.</summary>
+        /// <summary>
+        /// Display label, e.g. "Subscriber". Optional: Kick's realtime (Pusher)
+        /// transport delivers some badges as just a <c>type</c> (e.g. moderator) with no
+        /// <c>text</c>, whereas webhook payloads include it.
+        /// JSON key <c>"text"</c>.
+        /// </summary>
         public string Text;
 
         /// <summary>JSON key <c>"type"</c>.</summary>

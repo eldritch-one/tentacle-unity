@@ -22,7 +22,7 @@ namespace Tcl
             }
 
             var result = new StreamSendChatMessageOutput();
-            result.SentTo = JsonRead.ReadList(json, "sentTo", Enums.AsStreamPlatform, true, "StreamSendChatMessageOutput") ?? result.SentTo;
+            result.SentTo = JsonRead.ReadKnownList<StreamPlatform>(json, "sentTo", Enums.TryAsStreamPlatform, true, "StreamSendChatMessageOutput") ?? result.SentTo;
             return result;
         }
 

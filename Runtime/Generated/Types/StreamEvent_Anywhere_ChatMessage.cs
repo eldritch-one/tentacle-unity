@@ -21,7 +21,10 @@ namespace Tcl
         /// <summary>JSON key <c>"$emotes"</c>.</summary>
         public Dictionary<string, ChatMessageEmote> Emotes = new Dictionary<string, ChatMessageEmote>();
 
-        /// <summary>JSON key <c>"$html"</c>.</summary>
+        /// <summary>
+        /// The message as HTML, each emote an image and the rest of the text escaped, so it is safe to render as markup.
+        /// JSON key <c>"$html"</c>.
+        /// </summary>
         public string Html = "";
 
         /// <summary>JSON key <c>"$senderUserId"</c>.</summary>

@@ -1,4 +1,5 @@
 // Copyright Tentacle. All Rights Reserved.
+using System.Collections.Generic;
 using Tcl.Json;
 
 namespace Tcl
@@ -63,15 +64,30 @@ namespace Tcl
             return true;
         }
 
+        /// <summary>
+        /// The connection password Tentacle's user set under Settings > System,
+        /// sent as it is, never trimmed or truncated. Empty sends none, which is
+        /// all Tentacle asks for until a password is set.
+        /// </summary>
+        public string Password = "";
+
         /// <summary>Builds the `data` payload of a `Session_Hello` frame.</summary>
         public JsonValue ToHelloPayload()
         {
-            return JsonValue.Object(
+            var members = new List<KeyValuePair<string, JsonValue>>
+            {
                 JsonValue.Member("engine", JsonValue.FromString(Clamp(Engine))),
                 JsonValue.Member("engineVersion", JsonValue.FromString(Clamp(EngineVersion))),
                 JsonValue.Member("pluginVersion", JsonValue.FromString(Clamp(PluginVersion))),
                 JsonValue.Member("instanceId", JsonValue.FromString(Clamp(InstanceId))),
-                JsonValue.Member("label", JsonValue.FromString(Clamp(Label))));
+                JsonValue.Member("label", JsonValue.FromString(Clamp(Label))),
+            };
+            // Never clamped: a password with a space at either end is still that password.
+            if (!string.IsNullOrEmpty(Password))
+            {
+                members.Add(JsonValue.Member("password", JsonValue.FromString(Password)));
+            }
+            return JsonValue.Object(members.ToArray());
         }
 
         /// <summary>Trims and truncates one field to what the server accepts.</summary>

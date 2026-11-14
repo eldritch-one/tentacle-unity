@@ -6,7 +6,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Generated from the tentacle-web type "TentacleMsg_ClientToServer_ObsCall".</summary>
+    /// <summary>A message the game sends to Tentacle.</summary>
     public class Msg_ClientToServer_ObsCall : Msg_ClientToServer
     {
         /// <summary>JSON key <c>"requestType"</c>.</summary>

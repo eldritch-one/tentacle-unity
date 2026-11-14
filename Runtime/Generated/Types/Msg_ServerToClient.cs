@@ -33,7 +33,14 @@ namespace Tcl
                 case "CustomEvents_Event": return Msg_ServerToClient_CustomEventsEvent.ParseFromJson(json);
                 case "Stream_ChatJoin": return Msg_ServerToClient_StreamChatJoin.ParseFromJson(json);
                 case "Stream_Event": return Msg_ServerToClient_StreamEvent.ParseFromJson(json);
+                case "Timers_Definitions": return Msg_ServerToClient_TimersDefinitions.ParseFromJson(json);
+                case "Timers_Fired": return Msg_ServerToClient_TimersFired.ParseFromJson(json);
                 case "ViewerAction_Action": return Msg_ServerToClient_ViewerActionAction.ParseFromJson(json);
+                case "Connections_Status": return Msg_ServerToClient_ConnectionsStatus.ParseFromJson(json);
+                case "Connections_Prompt": return Msg_ServerToClient_ConnectionsPrompt.ParseFromJson(json);
+                case "Connections_Result": return Msg_ServerToClient_ConnectionsResult.ParseFromJson(json);
+                case "Connections_PermissionNeeded": return Msg_ServerToClient_ConnectionsPermissionNeeded.ParseFromJson(json);
+                case "Rpc_Response": return Msg_ServerToClient_RpcResponse.ParseFromJson(json);
             }
 
             Log.Warn("Tentacle: unknown Msg_ServerToClient discriminant \"type\" = \"" + discriminant + "\"");

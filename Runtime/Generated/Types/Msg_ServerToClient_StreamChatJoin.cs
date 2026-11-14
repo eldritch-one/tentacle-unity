@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Generated from the tentacle-web type "TentacleMsg_ServerToClient_StreamChatJoin".</summary>
+    /// <summary>A message Tentacle sends to the game.</summary>
     public class Msg_ServerToClient_StreamChatJoin : Msg_ServerToClient
     {
         /// <summary>JSON key <c>"viewer"</c>.</summary>

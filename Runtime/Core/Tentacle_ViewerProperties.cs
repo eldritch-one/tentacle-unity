@@ -25,8 +25,9 @@ namespace Tcl
     /// - Writes are optimistic: the local value changes immediately and survives
     ///   a viewer snapshot that predates the write - and gives way again if the
     ///   write turns out never to have reached Tentacle
-    /// - Definitions are never created from here; a name the streamer has not
-    ///   defined is an error the caller sees, not a silent new property
+    /// - A name nobody has defined is an error the caller sees, not a silent new
+    ///   property; a game that wants one of its own creates it, with
+    ///   <see cref="CreateProperty_IntAsync"/> and the rest
     /// - Every remote call degrades into a false / null result, never an
     ///   exception into a game loop
     /// </summary>
@@ -678,6 +679,304 @@ namespace Tcl
             // On the pumping thread, for the reason ResetCollectionValuesAsync
             // gives.
             return await client.RunOnPumpAsync(() => ResetLocally(collection, definition)).ConfigureAwait(false);
+        }
+
+        // The Unreal plugin's CreateCollection, RenameCollection, DeleteCollection,
+        // CreateProperty_<Type>, SetPropertyDefault_<Type>, RenameProperty, and
+        // DeleteProperty. Each names what it acts on through the registry, under
+        // the usual case rule, and sends Tentacle its id; each reloads the
+        // registry after a change is made, so the name it introduced resolves as
+        // soon as the task completes.
+
+        /// <summary>
+        /// Creates a collection. Configuring viewer properties in Tentacle and
+        /// shipping its export is the easier way to give a game the properties
+        /// it needs; this is for ones the game decides on as it runs. Answers
+        /// Success, NameTaken when another collection has the name, or Failed
+        /// (the reason is logged). Never throws but for cancellation.
+        ///
+        /// After a change is made the registry is reloaded, and the task
+        /// completes once the new one is applied, in the next Pump. Await it
+        /// rather than blocking the pumping thread on it. The same holds for
+        /// every change below.
+        /// </summary>
+        public Task<DefinitionResult> CreateCollectionAsync(string collectionName, CancellationToken cancellationToken = default)
+        {
+            var input = JsonValue.Object(JsonValue.Member("name", JsonValue.FromString(collectionName ?? ""))).ToJson();
+            return ChangeAsync(
+                (http, token) => http.CreateCollectionAsync(input, token), "viewerProperty.createCollection", cancellationToken);
+        }
+
+        /// <summary>
+        /// Renames a collection. Answers Success, NotFound, NameTaken when
+        /// another collection has the new name, or Failed.
+        /// </summary>
+        public Task<DefinitionResult> RenameCollectionAsync(
+            string collectionName,
+            string newName,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            DefinitionResult unresolved;
+            var collection = ResolveCollection(collectionName, caseSensitive, out unresolved);
+            if (collection == null) return Task.FromResult(unresolved);
+            var input = JsonValue.Object(
+                JsonValue.Member("collectionId", JsonValue.FromString(collection.Id)),
+                JsonValue.Member("name", JsonValue.FromString(newName ?? ""))).ToJson();
+            return ChangeAsync(
+                (http, token) => http.RenameCollectionAsync(input, token), "viewerProperty.renameCollection", cancellationToken);
+        }
+
+        /// <summary>
+        /// Deletes a collection, its properties, and every viewer's values for
+        /// them. Answers Success, NotFound, or Failed.
+        /// </summary>
+        public Task<DefinitionResult> DeleteCollectionAsync(
+            string collectionName,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            DefinitionResult unresolved;
+            var collection = ResolveCollection(collectionName, caseSensitive, out unresolved);
+            if (collection == null) return Task.FromResult(unresolved);
+            var input = JsonValue.Object(JsonValue.Member("collectionId", JsonValue.FromString(collection.Id))).ToJson();
+            return ChangeAsync(
+                (http, token) => http.DeleteCollectionAsync(input, token), "viewerProperty.deleteCollection", cancellationToken);
+        }
+
+        /// <summary>
+        /// Creates a whole-number property in a collection, which every viewer
+        /// has at <paramref name="defaultValue"/> until a value of their own is
+        /// written. Answers Success, NotFound when there is no such collection,
+        /// NameTaken when the collection already has a property by that name,
+        /// or Failed.
+        /// </summary>
+        public Task<DefinitionResult> CreateProperty_IntAsync(
+            string collectionName,
+            string propertyName,
+            long defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return CreatePropertyAsync(collectionName, propertyName, "int", JsonValue.FromNumber(defaultValue), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>Creates a floating-point property in a collection; see <see cref="CreateProperty_IntAsync"/>.</summary>
+        public Task<DefinitionResult> CreateProperty_FloatAsync(
+            string collectionName,
+            string propertyName,
+            double defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return CreatePropertyAsync(collectionName, propertyName, "float", JsonValue.FromNumber(defaultValue), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>Creates a boolean property in a collection; see <see cref="CreateProperty_IntAsync"/>.</summary>
+        public Task<DefinitionResult> CreateProperty_BoolAsync(
+            string collectionName,
+            string propertyName,
+            bool defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return CreatePropertyAsync(collectionName, propertyName, "bool", JsonValue.FromBool(defaultValue), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>Creates a string property in a collection; see <see cref="CreateProperty_IntAsync"/>.</summary>
+        public Task<DefinitionResult> CreateProperty_StringAsync(
+            string collectionName,
+            string propertyName,
+            string defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return CreatePropertyAsync(collectionName, propertyName, "string", JsonValue.FromString(defaultValue ?? ""), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>
+        /// Changes a whole-number property's default, which every viewer without
+        /// a value of their own then has. Answers Success, NotFound, or Failed,
+        /// including when the property is not a whole-number one (the log says
+        /// which type it is).
+        /// </summary>
+        public Task<DefinitionResult> SetPropertyDefault_IntAsync(
+            string collectionName,
+            string propertyName,
+            long defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return SetPropertyDefaultAsync(collectionName, propertyName, ViewerPropertyType.Int, JsonValue.FromNumber(defaultValue), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>Changes a floating-point property's default; see <see cref="SetPropertyDefault_IntAsync"/>.</summary>
+        public Task<DefinitionResult> SetPropertyDefault_FloatAsync(
+            string collectionName,
+            string propertyName,
+            double defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return SetPropertyDefaultAsync(collectionName, propertyName, ViewerPropertyType.Float, JsonValue.FromNumber(defaultValue), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>Changes a boolean property's default; see <see cref="SetPropertyDefault_IntAsync"/>.</summary>
+        public Task<DefinitionResult> SetPropertyDefault_BoolAsync(
+            string collectionName,
+            string propertyName,
+            bool defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return SetPropertyDefaultAsync(collectionName, propertyName, ViewerPropertyType.Bool, JsonValue.FromBool(defaultValue), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>Changes a string property's default; see <see cref="SetPropertyDefault_IntAsync"/>.</summary>
+        public Task<DefinitionResult> SetPropertyDefault_StringAsync(
+            string collectionName,
+            string propertyName,
+            string defaultValue,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            return SetPropertyDefaultAsync(collectionName, propertyName, ViewerPropertyType.String, JsonValue.FromString(defaultValue ?? ""), caseSensitive, cancellationToken);
+        }
+
+        /// <summary>
+        /// Renames a property, keeping every viewer's value for it. Answers
+        /// Success, NotFound, NameTaken when the collection has another
+        /// property by the new name, or Failed.
+        /// </summary>
+        public Task<DefinitionResult> RenamePropertyAsync(
+            string collectionName,
+            string propertyName,
+            string newName,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            DefinitionResult unresolved;
+            var definition = ResolveProperty(collectionName, propertyName, caseSensitive, out unresolved);
+            if (definition == null) return Task.FromResult(unresolved);
+            var input = JsonValue.Object(
+                JsonValue.Member("definitionId", JsonValue.FromString(definition.Id)),
+                JsonValue.Member("name", JsonValue.FromString(newName ?? ""))).ToJson();
+            return ChangeAsync(
+                (http, token) => http.RenameDefinitionAsync(input, token), "viewerProperty.renameDefinition", cancellationToken);
+        }
+
+        /// <summary>
+        /// Deletes a property and every viewer's value for it. Answers Success,
+        /// NotFound, or Failed.
+        /// </summary>
+        public Task<DefinitionResult> DeletePropertyAsync(
+            string collectionName,
+            string propertyName,
+            bool caseSensitive = false,
+            CancellationToken cancellationToken = default)
+        {
+            DefinitionResult unresolved;
+            var definition = ResolveProperty(collectionName, propertyName, caseSensitive, out unresolved);
+            if (definition == null) return Task.FromResult(unresolved);
+            var input = JsonValue.Object(JsonValue.Member("definitionId", JsonValue.FromString(definition.Id))).ToJson();
+            return ChangeAsync(
+                (http, token) => http.DeleteDefinitionAsync(input, token), "viewerProperty.deleteDefinition", cancellationToken);
+        }
+
+        /// <summary>Creates a property of one type in a collection named through the registry.</summary>
+        private Task<DefinitionResult> CreatePropertyAsync(
+            string collectionName,
+            string propertyName,
+            string type,
+            JsonValue defaultValue,
+            bool caseSensitive,
+            CancellationToken cancellationToken)
+        {
+            DefinitionResult unresolved;
+            var collection = ResolveCollection(collectionName, caseSensitive, out unresolved);
+            if (collection == null) return Task.FromResult(unresolved);
+            var input = JsonValue.Object(
+                JsonValue.Member("collectionId", JsonValue.FromString(collection.Id)),
+                JsonValue.Member("name", JsonValue.FromString(propertyName ?? "")),
+                JsonValue.Member("type", JsonValue.FromString(type)),
+                JsonValue.Member("defaultValue", defaultValue)).ToJson();
+            return ChangeAsync(
+                (http, token) => http.CreateDefinitionAsync(input, token), "viewerProperty.createDefinition", cancellationToken);
+        }
+
+        /// <summary>
+        /// Changes a property's default, after checking it is of the type the
+        /// caller wrote it as: Tentacle would store a value of another type as
+        /// given.
+        /// </summary>
+        private Task<DefinitionResult> SetPropertyDefaultAsync(
+            string collectionName,
+            string propertyName,
+            ViewerPropertyType type,
+            JsonValue defaultValue,
+            bool caseSensitive,
+            CancellationToken cancellationToken)
+        {
+            DefinitionResult unresolved;
+            var definition = ResolveProperty(collectionName, propertyName, caseSensitive, out unresolved);
+            if (definition == null) return Task.FromResult(unresolved);
+            if (definition.Type != type)
+            {
+                TentacleLog.Warn("Tentacle: viewer property \"" + collectionName + "/" + propertyName + "\" is of type "
+                    + definition.Type + ", so its default cannot be set as " + type + "; nothing changed");
+                return Task.FromResult(DefinitionResult.Failed);
+            }
+            var input = JsonValue.Object(
+                JsonValue.Member("definitionId", JsonValue.FromString(definition.Id)),
+                JsonValue.Member("defaultValue", defaultValue)).ToJson();
+            return ChangeAsync(
+                (http, token) => http.UpdateDefinitionAsync(input, token), "viewerProperty.updateDefinition", cancellationToken);
+        }
+
+        /// <summary>
+        /// The collection with this name, or null with why: NotFound when there
+        /// is no such collection, Failed when the registry has not loaded, which
+        /// says nothing about the name (a load is requested, as a read would).
+        /// </summary>
+        private ViewerPropertyCollection ResolveCollection(
+            string collectionName, bool caseSensitive, out DefinitionResult unresolved)
+        {
+            unresolved = DefinitionResult.Failed;
+            if (!IsInitialLoadComplete)
+            {
+                TentacleLog.Warn("Tentacle: the viewer property registry has not loaded yet, so the collection \""
+                    + collectionName + "\" cannot be found; a load has been requested");
+                ScheduleRegistryRefresh();
+                return null;
+            }
+            var collection = FindCollectionByName(collectionName, caseSensitive);
+            if (collection == null) unresolved = DefinitionResult.NotFound;
+            return collection;
+        }
+
+        /// <summary>The property with this name in this collection, or null with why, as for a collection.</summary>
+        private ViewerPropertyDefinition ResolveProperty(
+            string collectionName, string propertyName, bool caseSensitive, out DefinitionResult unresolved)
+        {
+            var collection = ResolveCollection(collectionName, caseSensitive, out unresolved);
+            if (collection == null) return null;
+            var definition = FindDefinitionIn(collection, propertyName, caseSensitive);
+            if (definition == null) unresolved = DefinitionResult.NotFound;
+            return definition;
+        }
+
+        /// <summary>Makes one change, and reloads the registry once it is made.</summary>
+        private async Task<DefinitionResult> ChangeAsync(
+            Func<TentacleHttpClient, CancellationToken, Task<TentacleHttpResult>> call,
+            string procedure,
+            CancellationToken cancellationToken)
+        {
+            var result = await client.ChangeDefinitionAsync(call, procedure, cancellationToken).ConfigureAwait(false);
+            // A reload that fails keeps the registry the game had and is logged;
+            // the change was still made, so it still answers Success.
+            if (result == DefinitionResult.Success)
+                await RefreshRegistryAsync(cancellationToken).ConfigureAwait(false);
+            return result;
         }
 
         // The Unreal plugin's FetchViewersByDefinition, in its parameter order.

@@ -12,7 +12,7 @@ namespace Tcl
         public string Platform;
 
         /// <summary>JSON key <c>"event"</c>.</summary>
-        public string Event;
+        public StreamEventType_Twitch? Event;
 
         /// <summary>Parses this type from a JSON object. Null when the value is not an object.</summary>
         public static new CustomEventTrigger_Twitch_Event Parse(JsonValue json)
@@ -29,7 +29,7 @@ namespace Tcl
             result.CreatedAt = JsonRead.ReadString(json, "createdAt", result.CreatedAt, true, "CustomEventTrigger_Twitch_Event");
             result.UpdatedAt = JsonRead.ReadString(json, "updatedAt", result.UpdatedAt, true, "CustomEventTrigger_Twitch_Event");
             result.Platform = JsonRead.ReadOptionalString(json, "platform");
-            result.Event = JsonRead.ReadOptionalString(json, "event");
+            result.Event = Enums.ReadNullableStreamEventType_Twitch(json, "event");
             return result;
         }
 

@@ -12,7 +12,10 @@ namespace Tcl
     /// straight to a transform or a material property; the wire's own numeric
     /// tuple never reaches the game.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Vector2)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Vector2)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Vector2 : CustomControlComponent
     {
         [Tooltip("The vector shown in the field.")]

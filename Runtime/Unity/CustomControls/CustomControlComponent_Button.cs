@@ -11,7 +11,10 @@ namespace Tcl
     /// or to OnMouseDown and OnMouseUp when the press itself matters - holding a
     /// horn down, say.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Button)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Button)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Button : CustomControlComponent
     {
         /// <inheritdoc/>

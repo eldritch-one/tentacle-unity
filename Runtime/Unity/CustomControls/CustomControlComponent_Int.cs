@@ -12,7 +12,10 @@ namespace Tcl
     /// the fractional part, for counts, indices, and anything a decimal would be
     /// wrong for.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Int)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Int)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Int : CustomControlComponent
     {
         [Tooltip("The whole number shown in the field.")]

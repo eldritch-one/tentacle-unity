@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Twitch bits use event (cheer, power-up, or combo).</summary>
+    /// <summary>Twitch bits use event (a cheer, a Power-up, or a custom Power-up).</summary>
     public class StreamEvent_Twitch_BitsUse : StreamEvent_Twitch_Base
     {
         /// <summary>JSON key <c>"user_id"</c>.</summary>
@@ -34,6 +34,12 @@ namespace Tcl
 
         /// <summary>JSON key <c>"power_up"</c>.</summary>
         public StreamEvent_Twitch_BitsUse_Power_Up PowerUp;
+
+        /// <summary>
+        /// The custom Power-up the viewer used, when <c>type</c> is <c>"custom_power_up"</c>.
+        /// JSON key <c>"custom_power_up"</c>.
+        /// </summary>
+        public StreamEvent_Twitch_BitsUse_Custom_Power_Up CustomPowerUp;
 
         /// <summary>JSON key <c>"message"</c>.</summary>
         public StreamEvent_Twitch_BitsUse_Message Message;
@@ -65,6 +71,10 @@ namespace Tcl
             {
                 var member = JsonRead.ReadObject(json, "power_up", false, "StreamEvent_Twitch_BitsUse");
                 if (member != null) result.PowerUp = StreamEvent_Twitch_BitsUse_Power_Up.Parse(member);
+            }
+            {
+                var member = JsonRead.ReadObject(json, "custom_power_up", false, "StreamEvent_Twitch_BitsUse");
+                if (member != null) result.CustomPowerUp = StreamEvent_Twitch_BitsUse_Custom_Power_Up.Parse(member);
             }
             {
                 var member = JsonRead.ReadObject(json, "message", false, "StreamEvent_Twitch_BitsUse");

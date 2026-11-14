@@ -32,6 +32,12 @@ namespace Tcl
         /// <summary>Bearer token sent with every request. Null or empty sends no Authorization header.</summary>
         public string AccessToken { get; set; }
 
+        /// <summary>
+        /// The connection password the user set in Tentacle's Settings > System,
+        /// sent with every request. Null or empty, the default, sends none.
+        /// </summary>
+        public string ConnectionPassword { get; set; }
+
         /// <summary>Creates a client with its own HttpClient.</summary>
         public TentacleHttpClient(string baseUrl, string accessToken = null)
             : this(baseUrl, accessToken, null)
@@ -105,6 +111,12 @@ namespace Tcl
         public Task<TentacleHttpResult> UpdateDefinitionAsync(string inputJson = null, CancellationToken cancellationToken = default)
         {
             return SendMutationAsync("viewerProperty.updateDefinition", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>viewerProperty.renameDefinition</c> (mutate, category ViewerProperty).</summary>
+        public Task<TentacleHttpResult> RenameDefinitionAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("viewerProperty.renameDefinition", inputJson, cancellationToken);
         }
 
         /// <summary>Calls <c>viewerProperty.deleteDefinition</c> (mutate, category ViewerProperty).</summary>
@@ -195,6 +207,66 @@ namespace Tcl
         public Task<TentacleHttpResult> GetViewerAsync(string inputJson = null, CancellationToken cancellationToken = default)
         {
             return SendQueryAsync("viewer.getViewer", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.create</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> CreateTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.create", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.update</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> UpdateTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.update", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.delete</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> DeleteTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.delete", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.start</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> StartTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.start", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.pause</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> PauseTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.pause", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.reset</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> ResetTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.reset", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>timers.fire</c> (mutate, category Timers).</summary>
+        public Task<TentacleHttpResult> FireTimerAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("timers.fire", inputJson, cancellationToken);
+        }
+
+        /// <summary>Calls <c>obs.setConnectionSettings</c> (mutate, category Obs).</summary>
+        public Task<TentacleHttpResult> SetConnectionSettingsAsync(string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return SendMutationAsync("obs.setConnectionSettings", inputJson, cancellationToken);
+        }
+
+        /// <summary>
+        /// Calls any procedure by its path: a query as GET with the input in the
+        /// query string, a mutation as POST with it as the body. The Twitch and
+        /// Kick API requests go through this.
+        /// </summary>
+        public Task<TentacleHttpResult> CallProcedureAsync(string procedure, bool isQuery, string inputJson = null, CancellationToken cancellationToken = default)
+        {
+            return isQuery
+                ? SendQueryAsync(procedure, inputJson, cancellationToken)
+                : SendMutationAsync(procedure, inputJson, cancellationToken);
         }
 
         /// <summary>Issues a tRPC query as GET with the input in the query string.</summary>
@@ -290,6 +362,11 @@ namespace Tcl
             if (!string.IsNullOrEmpty(token))
             {
                 request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
+            }
+            var password = ConnectionPassword;
+            if (!string.IsNullOrEmpty(password))
+            {
+                request.Headers.TryAddWithoutValidation("x-tentacle-password", password);
             }
 
             try

@@ -9,19 +9,37 @@ namespace Tcl
     /// <summary>
     /// Realtime stream event.
     /// Chat messages flow through this kind as well: they appear with
-    /// `payload.$type === "channel.chat.message"` (Twitch) or `"chat.message.sent"`
-    /// (Kick) and the chat-specific `$`-prefixed fields baked onto the payload.
+    /// <c>payload.$type === "channel.chat.message"</c> (Twitch) or <c>"chat.message.sent"</c>
+    /// (Kick) and the chat-specific <c>$</c>-prefixed fields baked onto the payload.
     /// </summary>
     public class RealtimeEvent_StreamEvent : RealtimeEvent
     {
         /// <summary>JSON key <c>"payload"</c>.</summary>
         public StreamEventBase Payload;
 
-        /// <summary>JSON key <c>"viewer"</c>.</summary>
+        /// <summary>
+        /// The viewer the event is about, already resolved, so a client needs no
+        /// lookup of its own. Absent when the event names no viewer (a channel update)
+        /// or the lookup found none.
+        /// JSON key <c>"viewer"</c>.
+        /// </summary>
         public ViewerData Viewer;
 
-        /// <summary>JSON key <c>"triggeredCustomEventNames"</c>.</summary>
+        /// <summary>
+        /// The custom events this stream event fired, if any, whether or not they
+        /// suppress it. Absent when it fired none.
+        /// JSON key <c>"triggeredCustomEventNames"</c>.
+        /// </summary>
         public List<string> TriggeredCustomEventNames;
+
+        /// <summary>
+        /// True when one of the custom events this stream event fired is set to
+        /// suppress it. Tentacle decides this once for every client, so a client
+        /// applies the same suppression instead of re-running the trigger rules.
+        /// Absent when the event is not suppressed.
+        /// JSON key <c>"suppressed"</c>.
+        /// </summary>
+        public bool? Suppressed;
 
         /// <summary>Parses this variant's fields from a JSON object already known to be of this variant.</summary>
         public static RealtimeEvent_StreamEvent ParseFromJson(JsonValue json)
@@ -42,6 +60,7 @@ namespace Tcl
                 if (member != null) result.Viewer = ViewerData.Parse(member);
             }
             result.TriggeredCustomEventNames = JsonRead.ReadList(json, "triggeredCustomEventNames", JsonRead.AsString, false, "RealtimeEvent_StreamEvent") ?? result.TriggeredCustomEventNames;
+            result.Suppressed = JsonRead.ReadNullableBool(json, "suppressed");
             return result;
         }
     }

@@ -13,7 +13,10 @@ namespace Tcl
     /// against a track - not what the game can constrain. The step is what one
     /// spinner click or arrow key moves the value by.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Number)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Number)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Number : CustomControlComponent
     {
         [Tooltip("The number shown in the field.")]

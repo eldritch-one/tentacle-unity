@@ -5,19 +5,31 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Generated from the tentacle-web type "TentacleMsg_ClientToServer_StreamSendChatMessage".</summary>
+    /// <summary>A message the game sends to Tentacle.</summary>
     public class Msg_ClientToServer_StreamSendChatMessage : Msg_ClientToServer
     {
-        /// <summary>JSON key <c>"message"</c>.</summary>
+        /// <summary>
+        /// 1-500 characters.
+        /// JSON key <c>"message"</c>.
+        /// </summary>
         public string Message = "";
 
-        /// <summary>JSON key <c>"platform"</c>.</summary>
-        public string Platform;
+        /// <summary>
+        /// Omit to send to every connected platform.
+        /// JSON key <c>"platform"</c>.
+        /// </summary>
+        public StreamPlatform? Platform;
 
-        /// <summary>JSON key <c>"isBot"</c>.</summary>
+        /// <summary>
+        /// Send as the bot identity where the platform supports one. Defaults to false.
+        /// JSON key <c>"isBot"</c>.
+        /// </summary>
         public bool? IsBot;
 
-        /// <summary>JSON key <c>"viewerId"</c>.</summary>
+        /// <summary>
+        /// Mention a viewer (<c>@name message</c>) using their per-platform name.
+        /// JSON key <c>"viewerId"</c>.
+        /// </summary>
         public string ViewerId;
 
         /// <summary>Parses this variant's fields from a JSON object already known to be of this variant.</summary>
@@ -35,7 +47,7 @@ namespace Tcl
             if (payload != null)
             {
                 result.Message = JsonRead.ReadString(payload, "message", result.Message, true, "Msg_ClientToServer_StreamSendChatMessage");
-                result.Platform = JsonRead.ReadOptionalString(payload, "platform");
+                result.Platform = Enums.ReadNullableStreamPlatform(payload, "platform");
                 result.IsBot = JsonRead.ReadNullableBool(payload, "isBot");
                 result.ViewerId = JsonRead.ReadOptionalString(payload, "viewerId");
             }

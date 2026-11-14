@@ -38,6 +38,9 @@ namespace Tcl
     ///   refuse or clamp an inbound value, and a refused value leaves both the
     ///   component and Tentacle's copy alone
     /// </summary>
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public abstract class CustomControlComponent : MonoBehaviour
     {
         [Tooltip("Name shown beside the control in Tentacle.")]

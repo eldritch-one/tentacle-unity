@@ -31,6 +31,13 @@ namespace Tcl
                 case "CustomControls_UnregisterControl": return Msg_ClientToServer_CustomControlsUnregisterControl.ParseFromJson(json);
                 case "Obs_Call": return Msg_ClientToServer_ObsCall.ParseFromJson(json);
                 case "Stream_SendChatMessage": return Msg_ClientToServer_StreamSendChatMessage.ParseFromJson(json);
+                case "Twitch_SendChatMessage": return Msg_ClientToServer_TwitchSendChatMessage.ParseFromJson(json);
+                case "Kick_PostChatMessage": return Msg_ClientToServer_KickPostChatMessage.ParseFromJson(json);
+                case "Connections_Connect": return Msg_ClientToServer_ConnectionsConnect.ParseFromJson(json);
+                case "Connections_CancelConnect": return Msg_ClientToServer_ConnectionsCancelConnect.ParseFromJson(json);
+                case "Connections_DeclinePermissions": return Msg_ClientToServer_ConnectionsDeclinePermissions.ParseFromJson(json);
+                case "Connections_Disconnect": return Msg_ClientToServer_ConnectionsDisconnect.ParseFromJson(json);
+                case "Rpc_Request": return Msg_ClientToServer_RpcRequest.ParseFromJson(json);
             }
 
             Log.Warn("Tentacle: unknown Msg_ClientToServer discriminant \"type\" = \"" + discriminant + "\"");

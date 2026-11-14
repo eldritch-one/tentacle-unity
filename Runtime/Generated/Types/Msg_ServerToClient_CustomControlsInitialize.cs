@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Generated from the tentacle-web type "TentacleMsg_ServerToClient_CustomControlsInitialize".</summary>
+    /// <summary>A message Tentacle sends to the game.</summary>
     public class Msg_ServerToClient_CustomControlsInitialize : Msg_ServerToClient
     {
         /// <summary>Parses this variant's fields from a JSON object already known to be of this variant.</summary>

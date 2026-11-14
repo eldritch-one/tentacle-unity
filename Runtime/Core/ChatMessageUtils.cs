@@ -10,7 +10,8 @@ namespace Tcl
     // Unreal implementation's IsValid guard.
     /// <summary>
     /// Counting emojis and emotes on a chat message, turning an emoji into its
-    /// code points, and naming its image file in the open emoji image sets.
+    /// code points, naming its image file in the open emoji image sets, and
+    /// reading the roles a Twitch chat message's badges stand for.
     ///
     /// Lookups run against the cross-platform
     /// <see cref="StreamEvent_Anywhere_ChatMessage"/> view, they match on the
@@ -108,6 +109,40 @@ namespace Tcl
         public static bool HasEmotes(this StreamEvent_Anywhere_ChatMessage message)
         {
             return message != null && message.Emotes != null && message.Emotes.Count > 0;
+        }
+
+        /// <summary>
+        /// Whether a Twitch chat message wears a badge of this set, such as
+        /// <c>bits</c>. Ignores case unless asked not to. False for a null message.
+        /// </summary>
+        public static bool HasBadge_Twitch(
+            this StreamEvent_Twitch_ChatMessage message, string setId, bool caseSensitive = false)
+        {
+            return message != null && TentacleBadges.AnyTwitch(message.Badges, new[] { setId }, caseSensitive);
+        }
+
+        /// <summary>Whether a Twitch chat message is the broadcaster's.</summary>
+        public static bool IsBroadcaster_Twitch(this StreamEvent_Twitch_ChatMessage message)
+        {
+            return message != null && TentacleBadges.AnyTwitch(message.Badges, TentacleBadges.TwitchBroadcaster);
+        }
+
+        /// <summary>Whether a Twitch chat message is a moderator's, Lead Moderators included.</summary>
+        public static bool IsModerator_Twitch(this StreamEvent_Twitch_ChatMessage message)
+        {
+            return message != null && TentacleBadges.AnyTwitch(message.Badges, TentacleBadges.TwitchModerator);
+        }
+
+        /// <summary>Whether a Twitch chat message is a VIP's.</summary>
+        public static bool IsVip_Twitch(this StreamEvent_Twitch_ChatMessage message)
+        {
+            return message != null && TentacleBadges.AnyTwitch(message.Badges, TentacleBadges.TwitchVip);
+        }
+
+        /// <summary>Whether a Twitch chat message wears the subscriber or founder badge.</summary>
+        public static bool IsSubscriber_Twitch(this StreamEvent_Twitch_ChatMessage message)
+        {
+            return message != null && TentacleBadges.AnyTwitch(message.Badges, TentacleBadges.TwitchSubscriber);
         }
 
         /// <summary>

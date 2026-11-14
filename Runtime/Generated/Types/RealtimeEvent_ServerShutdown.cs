@@ -8,10 +8,9 @@ namespace Tcl
     /// <summary>
     /// Realtime server shutdown notification.
     /// Emitted when the Tentacle server is performing a graceful shutdown (e.g.
-    /// during a deployment). `client.realtime` acts on it: once the connection
-    /// closes it comes straight back when `reconnectImmediately` is true, and waits
-    /// out the usual backoff when it is false. The event still reaches `onEvent`, so
-    /// a consumer can show that Tentacle is restarting.
+    /// during a deployment). Once the connection closes, a client reconnects
+    /// straight away when <c>reconnectImmediately</c> is true, and waits out its usual
+    /// backoff when it is false.
     /// </summary>
     public class RealtimeEvent_ServerShutdown : RealtimeEvent
     {

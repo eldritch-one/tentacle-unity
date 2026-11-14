@@ -23,7 +23,12 @@ namespace Tcl
         /// <summary>JSON key <c>"mention"</c>.</summary>
         public TwitchChatMessageFragment_Mention Mention;
 
-        /// <summary>JSON key <c>"gif"</c>.</summary>
+        /// <summary>
+        /// Set on <c>"gif"</c> fragments. Unlike the other subfields the key is absent
+        /// (rather than null) on messages that carry no GIF, including every message
+        /// from before Twitch shipped chat GIFs.
+        /// JSON key <c>"gif"</c>.
+        /// </summary>
         public TwitchChatMessageFragment_Gif Gif;
 
         /// <summary>Parses this type from a JSON object. Null when the value is not an object.</summary>

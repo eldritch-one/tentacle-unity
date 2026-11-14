@@ -8,7 +8,7 @@ namespace Tcl
     /// <summary>
     /// Realtime custom event definitions: every custom event the streamer
     /// configured, sent as the connection opens and again whenever one is created,
-    /// changed or removed. `client.customEvents` keeps the latest one.
+    /// changed or removed.
     /// </summary>
     public class RealtimeEvent_CustomEventDefinitions : RealtimeEvent
     {

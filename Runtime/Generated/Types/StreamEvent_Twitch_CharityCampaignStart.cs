@@ -7,8 +7,8 @@ namespace Tcl
 {
     /// <summary>
     /// Twitch charity campaign start event.
-    /// Note: charity events carry `broadcaster_id` / `broadcaster_login` /
-    /// `broadcaster_name` (no `_user_` infix), unlike every other channel event.
+    /// Note: charity events carry <c>broadcaster_id</c> / <c>broadcaster_login</c> /
+    /// <c>broadcaster_name</c> (no <c>_user_</c> infix), unlike every other channel event.
     /// </summary>
     public class StreamEvent_Twitch_CharityCampaignStart : StreamEvent_Twitch_Base
     {

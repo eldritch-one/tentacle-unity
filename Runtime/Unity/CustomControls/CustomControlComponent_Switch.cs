@@ -12,7 +12,10 @@ namespace Tcl
     /// <see cref="OnValueCommittedFromApp"/> both fire on the same flip. Listen
     /// to whichever reads better where you use it.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Switch)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Switch)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Switch : CustomControlComponent
     {
         [Tooltip("Whether the switch is on.")]

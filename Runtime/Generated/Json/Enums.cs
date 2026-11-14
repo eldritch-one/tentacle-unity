@@ -10,27 +10,186 @@ namespace Tcl.Json
     ///
     /// Features:
     /// - Total: an unknown wire value is reported and falls back to the first member
+    /// - TryTo and TryAs say whether a value is known, which containers use to leave an unknown one out
     /// - Optional readers return null instead of a fallback member
     /// - No reflection, so enum handling survives IL2CPP managed stripping
     /// </summary>
     public static class Enums
     {
-        /// <summary>Converts a wire string to <see cref="OrderDirection"/>.</summary>
-        public static OrderDirection ToOrderDirection(string value)
+        /// <summary>
+        /// Converts a wire string to <see cref="KickApiRedemptionStatus"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToKickApiRedemptionStatus(string value, out KickApiRedemptionStatus result)
         {
             switch (value)
             {
-                case "asc": return OrderDirection.Asc;
-                case "desc": return OrderDirection.Desc;
+                case "pending": result = KickApiRedemptionStatus.Pending; return true;
+                case "accepted": result = KickApiRedemptionStatus.Accepted; return true;
+                case "rejected": result = KickApiRedemptionStatus.Rejected; return true;
             }
+            result = KickApiRedemptionStatus.Pending;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="KickApiRedemptionStatus"/>.</summary>
+        public static KickApiRedemptionStatus ToKickApiRedemptionStatus(string value)
+        {
+            KickApiRedemptionStatus result;
+            if (TryToKickApiRedemptionStatus(value, out result)) return result;
+            Log.Warn("Tentacle: unknown KickApiRedemptionStatus value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="KickApiRedemptionStatus"/>.</summary>
+        public static KickApiRedemptionStatus AsKickApiRedemptionStatus(JsonValue value)
+        {
+            return ToKickApiRedemptionStatus(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="KickApiRedemptionStatus"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsKickApiRedemptionStatus(JsonValue value, out KickApiRedemptionStatus result)
+        {
+            return TryToKickApiRedemptionStatus(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="KickApiRedemptionStatus"/> member, or returns the fallback.</summary>
+        public static KickApiRedemptionStatus ReadKickApiRedemptionStatus(JsonValue obj, string key, KickApiRedemptionStatus fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToKickApiRedemptionStatus(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="KickApiRedemptionStatus"/> member, or null when absent.</summary>
+        public static KickApiRedemptionStatus? ReadNullableKickApiRedemptionStatus(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (KickApiRedemptionStatus?)null : ToKickApiRedemptionStatus(raw);
+        }
+
+        /// <summary>Converts a <see cref="KickApiRedemptionStatus"/> to its wire string.</summary>
+        public static string ToWire(KickApiRedemptionStatus value)
+        {
+            switch (value)
+            {
+                case KickApiRedemptionStatus.Pending: return "pending";
+                case KickApiRedemptionStatus.Accepted: return "accepted";
+                case KickApiRedemptionStatus.Rejected: return "rejected";
+            }
+            return "pending";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="KickChatMessageType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToKickChatMessageType(string value, out KickChatMessageType result)
+        {
+            switch (value)
+            {
+                case "user": result = KickChatMessageType.User; return true;
+                case "bot": result = KickChatMessageType.Bot; return true;
+            }
+            result = KickChatMessageType.User;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="KickChatMessageType"/>.</summary>
+        public static KickChatMessageType ToKickChatMessageType(string value)
+        {
+            KickChatMessageType result;
+            if (TryToKickChatMessageType(value, out result)) return result;
+            Log.Warn("Tentacle: unknown KickChatMessageType value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="KickChatMessageType"/>.</summary>
+        public static KickChatMessageType AsKickChatMessageType(JsonValue value)
+        {
+            return ToKickChatMessageType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="KickChatMessageType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsKickChatMessageType(JsonValue value, out KickChatMessageType result)
+        {
+            return TryToKickChatMessageType(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="KickChatMessageType"/> member, or returns the fallback.</summary>
+        public static KickChatMessageType ReadKickChatMessageType(JsonValue obj, string key, KickChatMessageType fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToKickChatMessageType(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="KickChatMessageType"/> member, or null when absent.</summary>
+        public static KickChatMessageType? ReadNullableKickChatMessageType(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (KickChatMessageType?)null : ToKickChatMessageType(raw);
+        }
+
+        /// <summary>Converts a <see cref="KickChatMessageType"/> to its wire string.</summary>
+        public static string ToWire(KickChatMessageType value)
+        {
+            switch (value)
+            {
+                case KickChatMessageType.User: return "user";
+                case KickChatMessageType.Bot: return "bot";
+            }
+            return "user";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="OrderDirection"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToOrderDirection(string value, out OrderDirection result)
+        {
+            switch (value)
+            {
+                case "asc": result = OrderDirection.Asc; return true;
+                case "desc": result = OrderDirection.Desc; return true;
+            }
+            result = OrderDirection.Asc;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="OrderDirection"/>.</summary>
+        public static OrderDirection ToOrderDirection(string value)
+        {
+            OrderDirection result;
+            if (TryToOrderDirection(value, out result)) return result;
             Log.Warn("Tentacle: unknown OrderDirection value \"" + value + "\"");
-            return OrderDirection.Asc;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="OrderDirection"/>.</summary>
         public static OrderDirection AsOrderDirection(JsonValue value)
         {
             return ToOrderDirection(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="OrderDirection"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsOrderDirection(JsonValue value, out OrderDirection result)
+        {
+            return TryToOrderDirection(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="OrderDirection"/> member, or returns the fallback.</summary>
@@ -49,22 +208,55 @@ namespace Tcl.Json
             return raw == null ? (OrderDirection?)null : ToOrderDirection(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="StreamPlatform"/>.</summary>
-        public static StreamPlatform ToStreamPlatform(string value)
+        /// <summary>Converts a <see cref="OrderDirection"/> to its wire string.</summary>
+        public static string ToWire(OrderDirection value)
         {
             switch (value)
             {
-                case "twitch": return StreamPlatform.Twitch;
-                case "kick": return StreamPlatform.Kick;
+                case OrderDirection.Asc: return "asc";
+                case OrderDirection.Desc: return "desc";
             }
+            return "asc";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="StreamPlatform"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamPlatform(string value, out StreamPlatform result)
+        {
+            switch (value)
+            {
+                case "twitch": result = StreamPlatform.Twitch; return true;
+                case "kick": result = StreamPlatform.Kick; return true;
+            }
+            result = StreamPlatform.Twitch;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamPlatform"/>.</summary>
+        public static StreamPlatform ToStreamPlatform(string value)
+        {
+            StreamPlatform result;
+            if (TryToStreamPlatform(value, out result)) return result;
             Log.Warn("Tentacle: unknown StreamPlatform value \"" + value + "\"");
-            return StreamPlatform.Twitch;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="StreamPlatform"/>.</summary>
         public static StreamPlatform AsStreamPlatform(JsonValue value)
         {
             return ToStreamPlatform(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamPlatform"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamPlatform(JsonValue value, out StreamPlatform result)
+        {
+            return TryToStreamPlatform(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="StreamPlatform"/> member, or returns the fallback.</summary>
@@ -83,24 +275,57 @@ namespace Tcl.Json
             return raw == null ? (StreamPlatform?)null : ToStreamPlatform(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="ViewerPropertyType"/>.</summary>
-        public static ViewerPropertyType ToViewerPropertyType(string value)
+        /// <summary>Converts a <see cref="StreamPlatform"/> to its wire string.</summary>
+        public static string ToWire(StreamPlatform value)
         {
             switch (value)
             {
-                case "string": return ViewerPropertyType.String;
-                case "bool": return ViewerPropertyType.Bool;
-                case "float": return ViewerPropertyType.Float;
-                case "int": return ViewerPropertyType.Int;
+                case StreamPlatform.Twitch: return "twitch";
+                case StreamPlatform.Kick: return "kick";
             }
+            return "twitch";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="ViewerPropertyType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToViewerPropertyType(string value, out ViewerPropertyType result)
+        {
+            switch (value)
+            {
+                case "string": result = ViewerPropertyType.String; return true;
+                case "bool": result = ViewerPropertyType.Bool; return true;
+                case "float": result = ViewerPropertyType.Float; return true;
+                case "int": result = ViewerPropertyType.Int; return true;
+            }
+            result = ViewerPropertyType.String;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="ViewerPropertyType"/>.</summary>
+        public static ViewerPropertyType ToViewerPropertyType(string value)
+        {
+            ViewerPropertyType result;
+            if (TryToViewerPropertyType(value, out result)) return result;
             Log.Warn("Tentacle: unknown ViewerPropertyType value \"" + value + "\"");
-            return ViewerPropertyType.String;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="ViewerPropertyType"/>.</summary>
         public static ViewerPropertyType AsViewerPropertyType(JsonValue value)
         {
             return ToViewerPropertyType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="ViewerPropertyType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsViewerPropertyType(JsonValue value, out ViewerPropertyType result)
+        {
+            return TryToViewerPropertyType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="ViewerPropertyType"/> member, or returns the fallback.</summary>
@@ -119,22 +344,57 @@ namespace Tcl.Json
             return raw == null ? (ViewerPropertyType?)null : ToViewerPropertyType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="ViewerActivityType"/>.</summary>
-        public static ViewerActivityType ToViewerActivityType(string value)
+        /// <summary>Converts a <see cref="ViewerPropertyType"/> to its wire string.</summary>
+        public static string ToWire(ViewerPropertyType value)
         {
             switch (value)
             {
-                case "joined": return ViewerActivityType.Joined;
-                case "left": return ViewerActivityType.Left;
+                case ViewerPropertyType.String: return "string";
+                case ViewerPropertyType.Bool: return "bool";
+                case ViewerPropertyType.Float: return "float";
+                case ViewerPropertyType.Int: return "int";
             }
+            return "string";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="ViewerActivityType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToViewerActivityType(string value, out ViewerActivityType result)
+        {
+            switch (value)
+            {
+                case "joined": result = ViewerActivityType.Joined; return true;
+                case "left": result = ViewerActivityType.Left; return true;
+            }
+            result = ViewerActivityType.Joined;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="ViewerActivityType"/>.</summary>
+        public static ViewerActivityType ToViewerActivityType(string value)
+        {
+            ViewerActivityType result;
+            if (TryToViewerActivityType(value, out result)) return result;
             Log.Warn("Tentacle: unknown ViewerActivityType value \"" + value + "\"");
-            return ViewerActivityType.Joined;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="ViewerActivityType"/>.</summary>
         public static ViewerActivityType AsViewerActivityType(JsonValue value)
         {
             return ToViewerActivityType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="ViewerActivityType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsViewerActivityType(JsonValue value, out ViewerActivityType result)
+        {
+            return TryToViewerActivityType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="ViewerActivityType"/> member, or returns the fallback.</summary>
@@ -153,26 +413,59 @@ namespace Tcl.Json
             return raw == null ? (ViewerActivityType?)null : ToViewerActivityType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="EmojiSkinTone"/>.</summary>
-        public static EmojiSkinTone ToEmojiSkinTone(string value)
+        /// <summary>Converts a <see cref="ViewerActivityType"/> to its wire string.</summary>
+        public static string ToWire(ViewerActivityType value)
         {
             switch (value)
             {
-                case "default": return EmojiSkinTone.Default;
-                case "light": return EmojiSkinTone.Light;
-                case "medium_light": return EmojiSkinTone.MediumLight;
-                case "medium": return EmojiSkinTone.Medium;
-                case "medium_dark": return EmojiSkinTone.MediumDark;
-                case "dark": return EmojiSkinTone.Dark;
+                case ViewerActivityType.Joined: return "joined";
+                case ViewerActivityType.Left: return "left";
             }
+            return "joined";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="EmojiSkinTone"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToEmojiSkinTone(string value, out EmojiSkinTone result)
+        {
+            switch (value)
+            {
+                case "default": result = EmojiSkinTone.Default; return true;
+                case "light": result = EmojiSkinTone.Light; return true;
+                case "medium_light": result = EmojiSkinTone.MediumLight; return true;
+                case "medium": result = EmojiSkinTone.Medium; return true;
+                case "medium_dark": result = EmojiSkinTone.MediumDark; return true;
+                case "dark": result = EmojiSkinTone.Dark; return true;
+            }
+            result = EmojiSkinTone.Default;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="EmojiSkinTone"/>.</summary>
+        public static EmojiSkinTone ToEmojiSkinTone(string value)
+        {
+            EmojiSkinTone result;
+            if (TryToEmojiSkinTone(value, out result)) return result;
             Log.Warn("Tentacle: unknown EmojiSkinTone value \"" + value + "\"");
-            return EmojiSkinTone.Default;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="EmojiSkinTone"/>.</summary>
         public static EmojiSkinTone AsEmojiSkinTone(JsonValue value)
         {
             return ToEmojiSkinTone(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="EmojiSkinTone"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsEmojiSkinTone(JsonValue value, out EmojiSkinTone result)
+        {
+            return TryToEmojiSkinTone(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="EmojiSkinTone"/> member, or returns the fallback.</summary>
@@ -191,23 +484,60 @@ namespace Tcl.Json
             return raw == null ? (EmojiSkinTone?)null : ToEmojiSkinTone(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="EmojiImageSet"/>.</summary>
-        public static EmojiImageSet ToEmojiImageSet(string value)
+        /// <summary>Converts a <see cref="EmojiSkinTone"/> to its wire string.</summary>
+        public static string ToWire(EmojiSkinTone value)
         {
             switch (value)
             {
-                case "noto": return EmojiImageSet.Noto;
-                case "twemoji": return EmojiImageSet.Twemoji;
-                case "open_moji": return EmojiImageSet.OpenMoji;
+                case EmojiSkinTone.Default: return "default";
+                case EmojiSkinTone.Light: return "light";
+                case EmojiSkinTone.MediumLight: return "medium_light";
+                case EmojiSkinTone.Medium: return "medium";
+                case EmojiSkinTone.MediumDark: return "medium_dark";
+                case EmojiSkinTone.Dark: return "dark";
             }
+            return "default";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="EmojiImageSet"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToEmojiImageSet(string value, out EmojiImageSet result)
+        {
+            switch (value)
+            {
+                case "noto": result = EmojiImageSet.Noto; return true;
+                case "twemoji": result = EmojiImageSet.Twemoji; return true;
+                case "open_moji": result = EmojiImageSet.OpenMoji; return true;
+            }
+            result = EmojiImageSet.Noto;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="EmojiImageSet"/>.</summary>
+        public static EmojiImageSet ToEmojiImageSet(string value)
+        {
+            EmojiImageSet result;
+            if (TryToEmojiImageSet(value, out result)) return result;
             Log.Warn("Tentacle: unknown EmojiImageSet value \"" + value + "\"");
-            return EmojiImageSet.Noto;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="EmojiImageSet"/>.</summary>
         public static EmojiImageSet AsEmojiImageSet(JsonValue value)
         {
             return ToEmojiImageSet(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="EmojiImageSet"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsEmojiImageSet(JsonValue value, out EmojiImageSet result)
+        {
+            return TryToEmojiImageSet(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="EmojiImageSet"/> member, or returns the fallback.</summary>
@@ -226,23 +556,57 @@ namespace Tcl.Json
             return raw == null ? (EmojiImageSet?)null : ToEmojiImageSet(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchBroadcasterType"/>.</summary>
-        public static TwitchBroadcasterType ToTwitchBroadcasterType(string value)
+        /// <summary>Converts a <see cref="EmojiImageSet"/> to its wire string.</summary>
+        public static string ToWire(EmojiImageSet value)
         {
             switch (value)
             {
-                case "": return TwitchBroadcasterType.None;
-                case "partner": return TwitchBroadcasterType.Partner;
-                case "affiliate": return TwitchBroadcasterType.Affiliate;
+                case EmojiImageSet.Noto: return "noto";
+                case EmojiImageSet.Twemoji: return "twemoji";
+                case EmojiImageSet.OpenMoji: return "open_moji";
             }
+            return "noto";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchBroadcasterType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchBroadcasterType(string value, out TwitchBroadcasterType result)
+        {
+            switch (value)
+            {
+                case "": result = TwitchBroadcasterType.None; return true;
+                case "partner": result = TwitchBroadcasterType.Partner; return true;
+                case "affiliate": result = TwitchBroadcasterType.Affiliate; return true;
+            }
+            result = TwitchBroadcasterType.None;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchBroadcasterType"/>.</summary>
+        public static TwitchBroadcasterType ToTwitchBroadcasterType(string value)
+        {
+            TwitchBroadcasterType result;
+            if (TryToTwitchBroadcasterType(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchBroadcasterType value \"" + value + "\"");
-            return TwitchBroadcasterType.None;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchBroadcasterType"/>.</summary>
         public static TwitchBroadcasterType AsTwitchBroadcasterType(JsonValue value)
         {
             return ToTwitchBroadcasterType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchBroadcasterType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchBroadcasterType(JsonValue value, out TwitchBroadcasterType result)
+        {
+            return TryToTwitchBroadcasterType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchBroadcasterType"/> member, or returns the fallback.</summary>
@@ -261,22 +625,56 @@ namespace Tcl.Json
             return raw == null ? (TwitchBroadcasterType?)null : ToTwitchBroadcasterType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchEmoteFormat"/>.</summary>
-        public static TwitchEmoteFormat ToTwitchEmoteFormat(string value)
+        /// <summary>Converts a <see cref="TwitchBroadcasterType"/> to its wire string.</summary>
+        public static string ToWire(TwitchBroadcasterType value)
         {
             switch (value)
             {
-                case "static": return TwitchEmoteFormat.Static;
-                case "animated": return TwitchEmoteFormat.Animated;
+                case TwitchBroadcasterType.None: return "";
+                case TwitchBroadcasterType.Partner: return "partner";
+                case TwitchBroadcasterType.Affiliate: return "affiliate";
             }
+            return "";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchEmoteFormat"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchEmoteFormat(string value, out TwitchEmoteFormat result)
+        {
+            switch (value)
+            {
+                case "static": result = TwitchEmoteFormat.Static; return true;
+                case "animated": result = TwitchEmoteFormat.Animated; return true;
+            }
+            result = TwitchEmoteFormat.Static;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchEmoteFormat"/>.</summary>
+        public static TwitchEmoteFormat ToTwitchEmoteFormat(string value)
+        {
+            TwitchEmoteFormat result;
+            if (TryToTwitchEmoteFormat(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchEmoteFormat value \"" + value + "\"");
-            return TwitchEmoteFormat.Static;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchEmoteFormat"/>.</summary>
         public static TwitchEmoteFormat AsTwitchEmoteFormat(JsonValue value)
         {
             return ToTwitchEmoteFormat(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchEmoteFormat"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchEmoteFormat(JsonValue value, out TwitchEmoteFormat result)
+        {
+            return TryToTwitchEmoteFormat(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchEmoteFormat"/> member, or returns the fallback.</summary>
@@ -295,23 +693,56 @@ namespace Tcl.Json
             return raw == null ? (TwitchEmoteFormat?)null : ToTwitchEmoteFormat(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchEmoteScale"/>.</summary>
-        public static TwitchEmoteScale ToTwitchEmoteScale(string value)
+        /// <summary>Converts a <see cref="TwitchEmoteFormat"/> to its wire string.</summary>
+        public static string ToWire(TwitchEmoteFormat value)
         {
             switch (value)
             {
-                case "1.0": return TwitchEmoteScale.V_1_0;
-                case "2.0": return TwitchEmoteScale.V_2_0;
-                case "3.0": return TwitchEmoteScale.V_3_0;
+                case TwitchEmoteFormat.Static: return "static";
+                case TwitchEmoteFormat.Animated: return "animated";
             }
+            return "static";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchEmoteScale"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchEmoteScale(string value, out TwitchEmoteScale result)
+        {
+            switch (value)
+            {
+                case "1.0": result = TwitchEmoteScale.V_1_0; return true;
+                case "2.0": result = TwitchEmoteScale.V_2_0; return true;
+                case "3.0": result = TwitchEmoteScale.V_3_0; return true;
+            }
+            result = TwitchEmoteScale.V_1_0;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchEmoteScale"/>.</summary>
+        public static TwitchEmoteScale ToTwitchEmoteScale(string value)
+        {
+            TwitchEmoteScale result;
+            if (TryToTwitchEmoteScale(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchEmoteScale value \"" + value + "\"");
-            return TwitchEmoteScale.V_1_0;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchEmoteScale"/>.</summary>
         public static TwitchEmoteScale AsTwitchEmoteScale(JsonValue value)
         {
             return ToTwitchEmoteScale(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchEmoteScale"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchEmoteScale(JsonValue value, out TwitchEmoteScale result)
+        {
+            return TryToTwitchEmoteScale(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchEmoteScale"/> member, or returns the fallback.</summary>
@@ -330,22 +761,56 @@ namespace Tcl.Json
             return raw == null ? (TwitchEmoteScale?)null : ToTwitchEmoteScale(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchEmoteThemeMode"/>.</summary>
-        public static TwitchEmoteThemeMode ToTwitchEmoteThemeMode(string value)
+        /// <summary>Converts a <see cref="TwitchEmoteScale"/> to its wire string.</summary>
+        public static string ToWire(TwitchEmoteScale value)
         {
             switch (value)
             {
-                case "light": return TwitchEmoteThemeMode.Light;
-                case "dark": return TwitchEmoteThemeMode.Dark;
+                case TwitchEmoteScale.V_1_0: return "1.0";
+                case TwitchEmoteScale.V_2_0: return "2.0";
+                case TwitchEmoteScale.V_3_0: return "3.0";
             }
+            return "1.0";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchEmoteThemeMode"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchEmoteThemeMode(string value, out TwitchEmoteThemeMode result)
+        {
+            switch (value)
+            {
+                case "light": result = TwitchEmoteThemeMode.Light; return true;
+                case "dark": result = TwitchEmoteThemeMode.Dark; return true;
+            }
+            result = TwitchEmoteThemeMode.Light;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchEmoteThemeMode"/>.</summary>
+        public static TwitchEmoteThemeMode ToTwitchEmoteThemeMode(string value)
+        {
+            TwitchEmoteThemeMode result;
+            if (TryToTwitchEmoteThemeMode(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchEmoteThemeMode value \"" + value + "\"");
-            return TwitchEmoteThemeMode.Light;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchEmoteThemeMode"/>.</summary>
         public static TwitchEmoteThemeMode AsTwitchEmoteThemeMode(JsonValue value)
         {
             return ToTwitchEmoteThemeMode(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchEmoteThemeMode"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchEmoteThemeMode(JsonValue value, out TwitchEmoteThemeMode result)
+        {
+            return TryToTwitchEmoteThemeMode(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchEmoteThemeMode"/> member, or returns the fallback.</summary>
@@ -364,23 +829,56 @@ namespace Tcl.Json
             return raw == null ? (TwitchEmoteThemeMode?)null : ToTwitchEmoteThemeMode(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchEmoteType"/>.</summary>
-        public static TwitchEmoteType ToTwitchEmoteType(string value)
+        /// <summary>Converts a <see cref="TwitchEmoteThemeMode"/> to its wire string.</summary>
+        public static string ToWire(TwitchEmoteThemeMode value)
         {
             switch (value)
             {
-                case "bitstier": return TwitchEmoteType.Bitstier;
-                case "follower": return TwitchEmoteType.Follower;
-                case "subscriptions": return TwitchEmoteType.Subscriptions;
+                case TwitchEmoteThemeMode.Light: return "light";
+                case TwitchEmoteThemeMode.Dark: return "dark";
             }
+            return "light";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchEmoteType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchEmoteType(string value, out TwitchEmoteType result)
+        {
+            switch (value)
+            {
+                case "bitstier": result = TwitchEmoteType.Bitstier; return true;
+                case "follower": result = TwitchEmoteType.Follower; return true;
+                case "subscriptions": result = TwitchEmoteType.Subscriptions; return true;
+            }
+            result = TwitchEmoteType.Bitstier;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchEmoteType"/>.</summary>
+        public static TwitchEmoteType ToTwitchEmoteType(string value)
+        {
+            TwitchEmoteType result;
+            if (TryToTwitchEmoteType(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchEmoteType value \"" + value + "\"");
-            return TwitchEmoteType.Bitstier;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchEmoteType"/>.</summary>
         public static TwitchEmoteType AsTwitchEmoteType(JsonValue value)
         {
             return ToTwitchEmoteType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchEmoteType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchEmoteType(JsonValue value, out TwitchEmoteType result)
+        {
+            return TryToTwitchEmoteType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchEmoteType"/> member, or returns the fallback.</summary>
@@ -399,24 +897,58 @@ namespace Tcl.Json
             return raw == null ? (TwitchEmoteType?)null : ToTwitchEmoteType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchRewardRedemptionStatus"/>.</summary>
-        public static TwitchRewardRedemptionStatus ToTwitchRewardRedemptionStatus(string value)
+        /// <summary>Converts a <see cref="TwitchEmoteType"/> to its wire string.</summary>
+        public static string ToWire(TwitchEmoteType value)
         {
             switch (value)
             {
-                case "unfulfilled": return TwitchRewardRedemptionStatus.Unfulfilled;
-                case "unknown": return TwitchRewardRedemptionStatus.Unknown;
-                case "fulfilled": return TwitchRewardRedemptionStatus.Fulfilled;
-                case "canceled": return TwitchRewardRedemptionStatus.Canceled;
+                case TwitchEmoteType.Bitstier: return "bitstier";
+                case TwitchEmoteType.Follower: return "follower";
+                case TwitchEmoteType.Subscriptions: return "subscriptions";
             }
+            return "bitstier";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchRewardRedemptionStatus"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchRewardRedemptionStatus(string value, out TwitchRewardRedemptionStatus result)
+        {
+            switch (value)
+            {
+                case "unfulfilled": result = TwitchRewardRedemptionStatus.Unfulfilled; return true;
+                case "unknown": result = TwitchRewardRedemptionStatus.Unknown; return true;
+                case "fulfilled": result = TwitchRewardRedemptionStatus.Fulfilled; return true;
+                case "canceled": result = TwitchRewardRedemptionStatus.Canceled; return true;
+            }
+            result = TwitchRewardRedemptionStatus.Unfulfilled;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchRewardRedemptionStatus"/>.</summary>
+        public static TwitchRewardRedemptionStatus ToTwitchRewardRedemptionStatus(string value)
+        {
+            TwitchRewardRedemptionStatus result;
+            if (TryToTwitchRewardRedemptionStatus(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchRewardRedemptionStatus value \"" + value + "\"");
-            return TwitchRewardRedemptionStatus.Unfulfilled;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchRewardRedemptionStatus"/>.</summary>
         public static TwitchRewardRedemptionStatus AsTwitchRewardRedemptionStatus(JsonValue value)
         {
             return ToTwitchRewardRedemptionStatus(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchRewardRedemptionStatus"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchRewardRedemptionStatus(JsonValue value, out TwitchRewardRedemptionStatus result)
+        {
+            return TryToTwitchRewardRedemptionStatus(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchRewardRedemptionStatus"/> member, or returns the fallback.</summary>
@@ -435,24 +967,59 @@ namespace Tcl.Json
             return raw == null ? (TwitchRewardRedemptionStatus?)null : ToTwitchRewardRedemptionStatus(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchSubscriptionTier"/>.</summary>
-        public static TwitchSubscriptionTier ToTwitchSubscriptionTier(string value)
+        /// <summary>Converts a <see cref="TwitchRewardRedemptionStatus"/> to its wire string.</summary>
+        public static string ToWire(TwitchRewardRedemptionStatus value)
         {
             switch (value)
             {
-                case "": return TwitchSubscriptionTier.None;
-                case "1000": return TwitchSubscriptionTier.V_1000;
-                case "2000": return TwitchSubscriptionTier.V_2000;
-                case "3000": return TwitchSubscriptionTier.V_3000;
+                case TwitchRewardRedemptionStatus.Unfulfilled: return "unfulfilled";
+                case TwitchRewardRedemptionStatus.Unknown: return "unknown";
+                case TwitchRewardRedemptionStatus.Fulfilled: return "fulfilled";
+                case TwitchRewardRedemptionStatus.Canceled: return "canceled";
             }
+            return "unfulfilled";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchSubscriptionTier"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchSubscriptionTier(string value, out TwitchSubscriptionTier result)
+        {
+            switch (value)
+            {
+                case "": result = TwitchSubscriptionTier.None; return true;
+                case "1000": result = TwitchSubscriptionTier.V_1000; return true;
+                case "2000": result = TwitchSubscriptionTier.V_2000; return true;
+                case "3000": result = TwitchSubscriptionTier.V_3000; return true;
+            }
+            result = TwitchSubscriptionTier.None;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchSubscriptionTier"/>.</summary>
+        public static TwitchSubscriptionTier ToTwitchSubscriptionTier(string value)
+        {
+            TwitchSubscriptionTier result;
+            if (TryToTwitchSubscriptionTier(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchSubscriptionTier value \"" + value + "\"");
-            return TwitchSubscriptionTier.None;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchSubscriptionTier"/>.</summary>
         public static TwitchSubscriptionTier AsTwitchSubscriptionTier(JsonValue value)
         {
             return ToTwitchSubscriptionTier(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchSubscriptionTier"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchSubscriptionTier(JsonValue value, out TwitchSubscriptionTier result)
+        {
+            return TryToTwitchSubscriptionTier(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchSubscriptionTier"/> member, or returns the fallback.</summary>
@@ -471,25 +1038,60 @@ namespace Tcl.Json
             return raw == null ? (TwitchSubscriptionTier?)null : ToTwitchSubscriptionTier(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchUserType"/>.</summary>
-        public static TwitchUserType ToTwitchUserType(string value)
+        /// <summary>Converts a <see cref="TwitchSubscriptionTier"/> to its wire string.</summary>
+        public static string ToWire(TwitchSubscriptionTier value)
         {
             switch (value)
             {
-                case "": return TwitchUserType.None;
-                case "mod": return TwitchUserType.Mod;
-                case "staff": return TwitchUserType.Staff;
-                case "admin": return TwitchUserType.Admin;
-                case "global_mod": return TwitchUserType.GlobalMod;
+                case TwitchSubscriptionTier.None: return "";
+                case TwitchSubscriptionTier.V_1000: return "1000";
+                case TwitchSubscriptionTier.V_2000: return "2000";
+                case TwitchSubscriptionTier.V_3000: return "3000";
             }
+            return "";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchUserType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchUserType(string value, out TwitchUserType result)
+        {
+            switch (value)
+            {
+                case "": result = TwitchUserType.None; return true;
+                case "mod": result = TwitchUserType.Mod; return true;
+                case "staff": result = TwitchUserType.Staff; return true;
+                case "admin": result = TwitchUserType.Admin; return true;
+                case "global_mod": result = TwitchUserType.GlobalMod; return true;
+            }
+            result = TwitchUserType.None;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchUserType"/>.</summary>
+        public static TwitchUserType ToTwitchUserType(string value)
+        {
+            TwitchUserType result;
+            if (TryToTwitchUserType(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchUserType value \"" + value + "\"");
-            return TwitchUserType.None;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchUserType"/>.</summary>
         public static TwitchUserType AsTwitchUserType(JsonValue value)
         {
             return ToTwitchUserType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchUserType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchUserType(JsonValue value, out TwitchUserType result)
+        {
+            return TryToTwitchUserType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchUserType"/> member, or returns the fallback.</summary>
@@ -508,81 +1110,118 @@ namespace Tcl.Json
             return raw == null ? (TwitchUserType?)null : ToTwitchUserType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="StreamEventType_Twitch"/>.</summary>
-        public static StreamEventType_Twitch ToStreamEventType_Twitch(string value)
+        /// <summary>Converts a <see cref="TwitchUserType"/> to its wire string.</summary>
+        public static string ToWire(TwitchUserType value)
         {
             switch (value)
             {
-                case "channel.ad_break.begin": return StreamEventType_Twitch.ChannelAdBreakBegin;
-                case "channel.ban": return StreamEventType_Twitch.ChannelBan;
-                case "channel.bits.use": return StreamEventType_Twitch.ChannelBitsUse;
-                case "channel.channel_points_automatic_reward_redemption.add": return StreamEventType_Twitch.ChannelChannelPointsAutomaticRewardRedemptionAdd;
-                case "channel.channel_points_custom_reward.add": return StreamEventType_Twitch.ChannelChannelPointsCustomRewardAdd;
-                case "channel.channel_points_custom_reward.remove": return StreamEventType_Twitch.ChannelChannelPointsCustomRewardRemove;
-                case "channel.channel_points_custom_reward.update": return StreamEventType_Twitch.ChannelChannelPointsCustomRewardUpdate;
-                case "channel.channel_points_custom_reward_redemption.add": return StreamEventType_Twitch.ChannelChannelPointsCustomRewardRedemptionAdd;
-                case "channel.channel_points_custom_reward_redemption.update": return StreamEventType_Twitch.ChannelChannelPointsCustomRewardRedemptionUpdate;
-                case "channel.charity_campaign.donate": return StreamEventType_Twitch.ChannelCharityCampaignDonate;
-                case "channel.charity_campaign.progress": return StreamEventType_Twitch.ChannelCharityCampaignProgress;
-                case "channel.charity_campaign.start": return StreamEventType_Twitch.ChannelCharityCampaignStart;
-                case "channel.charity_campaign.stop": return StreamEventType_Twitch.ChannelCharityCampaignStop;
-                case "channel.chat.clear": return StreamEventType_Twitch.ChannelChatClear;
-                case "channel.chat.clear_user_messages": return StreamEventType_Twitch.ChannelChatClearUserMessages;
-                case "channel.chat.message": return StreamEventType_Twitch.ChannelChatMessage;
-                case "channel.chat.message_delete": return StreamEventType_Twitch.ChannelChatMessageDelete;
-                case "channel.chat_settings.update": return StreamEventType_Twitch.ChannelChatSettingsUpdate;
-                case "channel.cheer": return StreamEventType_Twitch.ChannelCheer;
-                case "channel.follow": return StreamEventType_Twitch.ChannelFollow;
-                case "channel.goal.begin": return StreamEventType_Twitch.ChannelGoalBegin;
-                case "channel.goal.end": return StreamEventType_Twitch.ChannelGoalEnd;
-                case "channel.goal.progress": return StreamEventType_Twitch.ChannelGoalProgress;
-                case "channel.hype_train.begin": return StreamEventType_Twitch.ChannelHypeTrainBegin;
-                case "channel.hype_train.end": return StreamEventType_Twitch.ChannelHypeTrainEnd;
-                case "channel.hype_train.progress": return StreamEventType_Twitch.ChannelHypeTrainProgress;
-                case "channel.moderator.add": return StreamEventType_Twitch.ChannelModeratorAdd;
-                case "channel.moderator.remove": return StreamEventType_Twitch.ChannelModeratorRemove;
-                case "channel.poll.begin": return StreamEventType_Twitch.ChannelPollBegin;
-                case "channel.poll.end": return StreamEventType_Twitch.ChannelPollEnd;
-                case "channel.poll.progress": return StreamEventType_Twitch.ChannelPollProgress;
-                case "channel.prediction.begin": return StreamEventType_Twitch.ChannelPredictionBegin;
-                case "channel.prediction.end": return StreamEventType_Twitch.ChannelPredictionEnd;
-                case "channel.prediction.lock": return StreamEventType_Twitch.ChannelPredictionLock;
-                case "channel.prediction.progress": return StreamEventType_Twitch.ChannelPredictionProgress;
-                case "channel.raid": return StreamEventType_Twitch.ChannelRaid;
-                case "channel.shared_chat.begin": return StreamEventType_Twitch.ChannelSharedChatBegin;
-                case "channel.shared_chat.end": return StreamEventType_Twitch.ChannelSharedChatEnd;
-                case "channel.shared_chat.update": return StreamEventType_Twitch.ChannelSharedChatUpdate;
-                case "channel.shield_mode.begin": return StreamEventType_Twitch.ChannelShieldModeBegin;
-                case "channel.shield_mode.end": return StreamEventType_Twitch.ChannelShieldModeEnd;
-                case "channel.shoutout.create": return StreamEventType_Twitch.ChannelShoutoutCreate;
-                case "channel.shoutout.receive": return StreamEventType_Twitch.ChannelShoutoutReceive;
-                case "channel.subscribe": return StreamEventType_Twitch.ChannelSubscribe;
-                case "channel.subscription.end": return StreamEventType_Twitch.ChannelSubscriptionEnd;
-                case "channel.subscription.gift": return StreamEventType_Twitch.ChannelSubscriptionGift;
-                case "channel.subscription.message": return StreamEventType_Twitch.ChannelSubscriptionMessage;
-                case "channel.suspicious_user.message": return StreamEventType_Twitch.ChannelSuspiciousUserMessage;
-                case "channel.suspicious_user.update": return StreamEventType_Twitch.ChannelSuspiciousUserUpdate;
-                case "channel.unban": return StreamEventType_Twitch.ChannelUnban;
-                case "channel.unban_request.create": return StreamEventType_Twitch.ChannelUnbanRequestCreate;
-                case "channel.unban_request.resolve": return StreamEventType_Twitch.ChannelUnbanRequestResolve;
-                case "channel.update": return StreamEventType_Twitch.ChannelUpdate;
-                case "channel.vip.add": return StreamEventType_Twitch.ChannelVipAdd;
-                case "channel.vip.remove": return StreamEventType_Twitch.ChannelVipRemove;
-                case "channel.warning.acknowledge": return StreamEventType_Twitch.ChannelWarningAcknowledge;
-                case "channel.warning.send": return StreamEventType_Twitch.ChannelWarningSend;
-                case "stream.offline": return StreamEventType_Twitch.StreamOffline;
-                case "stream.online": return StreamEventType_Twitch.StreamOnline;
-                case "user.update": return StreamEventType_Twitch.UserUpdate;
-                case "user.whisper.message": return StreamEventType_Twitch.UserWhisperMessage;
+                case TwitchUserType.None: return "";
+                case TwitchUserType.Mod: return "mod";
+                case TwitchUserType.Staff: return "staff";
+                case TwitchUserType.Admin: return "admin";
+                case TwitchUserType.GlobalMod: return "global_mod";
             }
+            return "";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="StreamEventType_Twitch"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamEventType_Twitch(string value, out StreamEventType_Twitch result)
+        {
+            switch (value)
+            {
+                case "channel.ad_break.begin": result = StreamEventType_Twitch.ChannelAdBreakBegin; return true;
+                case "channel.ban": result = StreamEventType_Twitch.ChannelBan; return true;
+                case "channel.bits.use": result = StreamEventType_Twitch.ChannelBitsUse; return true;
+                case "channel.channel_points_automatic_reward_redemption.add": result = StreamEventType_Twitch.ChannelChannelPointsAutomaticRewardRedemptionAdd; return true;
+                case "channel.channel_points_custom_reward.add": result = StreamEventType_Twitch.ChannelChannelPointsCustomRewardAdd; return true;
+                case "channel.channel_points_custom_reward.remove": result = StreamEventType_Twitch.ChannelChannelPointsCustomRewardRemove; return true;
+                case "channel.channel_points_custom_reward.update": result = StreamEventType_Twitch.ChannelChannelPointsCustomRewardUpdate; return true;
+                case "channel.channel_points_custom_reward_redemption.add": result = StreamEventType_Twitch.ChannelChannelPointsCustomRewardRedemptionAdd; return true;
+                case "channel.channel_points_custom_reward_redemption.update": result = StreamEventType_Twitch.ChannelChannelPointsCustomRewardRedemptionUpdate; return true;
+                case "channel.charity_campaign.donate": result = StreamEventType_Twitch.ChannelCharityCampaignDonate; return true;
+                case "channel.charity_campaign.progress": result = StreamEventType_Twitch.ChannelCharityCampaignProgress; return true;
+                case "channel.charity_campaign.start": result = StreamEventType_Twitch.ChannelCharityCampaignStart; return true;
+                case "channel.charity_campaign.stop": result = StreamEventType_Twitch.ChannelCharityCampaignStop; return true;
+                case "channel.chat.clear": result = StreamEventType_Twitch.ChannelChatClear; return true;
+                case "channel.chat.clear_user_messages": result = StreamEventType_Twitch.ChannelChatClearUserMessages; return true;
+                case "channel.chat.message": result = StreamEventType_Twitch.ChannelChatMessage; return true;
+                case "channel.chat.message_delete": result = StreamEventType_Twitch.ChannelChatMessageDelete; return true;
+                case "channel.chat_settings.update": result = StreamEventType_Twitch.ChannelChatSettingsUpdate; return true;
+                case "channel.cheer": result = StreamEventType_Twitch.ChannelCheer; return true;
+                case "channel.follow": result = StreamEventType_Twitch.ChannelFollow; return true;
+                case "channel.goal.begin": result = StreamEventType_Twitch.ChannelGoalBegin; return true;
+                case "channel.goal.end": result = StreamEventType_Twitch.ChannelGoalEnd; return true;
+                case "channel.goal.progress": result = StreamEventType_Twitch.ChannelGoalProgress; return true;
+                case "channel.hype_train.begin": result = StreamEventType_Twitch.ChannelHypeTrainBegin; return true;
+                case "channel.hype_train.end": result = StreamEventType_Twitch.ChannelHypeTrainEnd; return true;
+                case "channel.hype_train.progress": result = StreamEventType_Twitch.ChannelHypeTrainProgress; return true;
+                case "channel.moderator.add": result = StreamEventType_Twitch.ChannelModeratorAdd; return true;
+                case "channel.moderator.remove": result = StreamEventType_Twitch.ChannelModeratorRemove; return true;
+                case "channel.poll.begin": result = StreamEventType_Twitch.ChannelPollBegin; return true;
+                case "channel.poll.end": result = StreamEventType_Twitch.ChannelPollEnd; return true;
+                case "channel.poll.progress": result = StreamEventType_Twitch.ChannelPollProgress; return true;
+                case "channel.prediction.begin": result = StreamEventType_Twitch.ChannelPredictionBegin; return true;
+                case "channel.prediction.end": result = StreamEventType_Twitch.ChannelPredictionEnd; return true;
+                case "channel.prediction.lock": result = StreamEventType_Twitch.ChannelPredictionLock; return true;
+                case "channel.prediction.progress": result = StreamEventType_Twitch.ChannelPredictionProgress; return true;
+                case "channel.raid": result = StreamEventType_Twitch.ChannelRaid; return true;
+                case "channel.shared_chat.begin": result = StreamEventType_Twitch.ChannelSharedChatBegin; return true;
+                case "channel.shared_chat.end": result = StreamEventType_Twitch.ChannelSharedChatEnd; return true;
+                case "channel.shared_chat.update": result = StreamEventType_Twitch.ChannelSharedChatUpdate; return true;
+                case "channel.shield_mode.begin": result = StreamEventType_Twitch.ChannelShieldModeBegin; return true;
+                case "channel.shield_mode.end": result = StreamEventType_Twitch.ChannelShieldModeEnd; return true;
+                case "channel.shoutout.create": result = StreamEventType_Twitch.ChannelShoutoutCreate; return true;
+                case "channel.shoutout.receive": result = StreamEventType_Twitch.ChannelShoutoutReceive; return true;
+                case "channel.subscribe": result = StreamEventType_Twitch.ChannelSubscribe; return true;
+                case "channel.subscription.end": result = StreamEventType_Twitch.ChannelSubscriptionEnd; return true;
+                case "channel.subscription.gift": result = StreamEventType_Twitch.ChannelSubscriptionGift; return true;
+                case "channel.subscription.message": result = StreamEventType_Twitch.ChannelSubscriptionMessage; return true;
+                case "channel.suspicious_user.message": result = StreamEventType_Twitch.ChannelSuspiciousUserMessage; return true;
+                case "channel.suspicious_user.update": result = StreamEventType_Twitch.ChannelSuspiciousUserUpdate; return true;
+                case "channel.unban": result = StreamEventType_Twitch.ChannelUnban; return true;
+                case "channel.unban_request.create": result = StreamEventType_Twitch.ChannelUnbanRequestCreate; return true;
+                case "channel.unban_request.resolve": result = StreamEventType_Twitch.ChannelUnbanRequestResolve; return true;
+                case "channel.update": result = StreamEventType_Twitch.ChannelUpdate; return true;
+                case "channel.vip.add": result = StreamEventType_Twitch.ChannelVipAdd; return true;
+                case "channel.vip.remove": result = StreamEventType_Twitch.ChannelVipRemove; return true;
+                case "channel.warning.acknowledge": result = StreamEventType_Twitch.ChannelWarningAcknowledge; return true;
+                case "channel.warning.send": result = StreamEventType_Twitch.ChannelWarningSend; return true;
+                case "stream.offline": result = StreamEventType_Twitch.StreamOffline; return true;
+                case "stream.online": result = StreamEventType_Twitch.StreamOnline; return true;
+                case "user.update": result = StreamEventType_Twitch.UserUpdate; return true;
+                case "user.whisper.message": result = StreamEventType_Twitch.UserWhisperMessage; return true;
+                case "channel.custom_power_up_redemption.add": result = StreamEventType_Twitch.ChannelCustomPowerUpRedemptionAdd; return true;
+            }
+            result = StreamEventType_Twitch.ChannelAdBreakBegin;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamEventType_Twitch"/>.</summary>
+        public static StreamEventType_Twitch ToStreamEventType_Twitch(string value)
+        {
+            StreamEventType_Twitch result;
+            if (TryToStreamEventType_Twitch(value, out result)) return result;
             Log.Warn("Tentacle: unknown StreamEventType_Twitch value \"" + value + "\"");
-            return StreamEventType_Twitch.ChannelAdBreakBegin;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="StreamEventType_Twitch"/>.</summary>
         public static StreamEventType_Twitch AsStreamEventType_Twitch(JsonValue value)
         {
             return ToStreamEventType_Twitch(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamEventType_Twitch"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamEventType_Twitch(JsonValue value, out StreamEventType_Twitch result)
+        {
+            return TryToStreamEventType_Twitch(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="StreamEventType_Twitch"/> member, or returns the fallback.</summary>
@@ -601,26 +1240,119 @@ namespace Tcl.Json
             return raw == null ? (StreamEventType_Twitch?)null : ToStreamEventType_Twitch(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchChatMessageType"/>.</summary>
-        public static TwitchChatMessageType ToTwitchChatMessageType(string value)
+        /// <summary>Converts a <see cref="StreamEventType_Twitch"/> to its wire string.</summary>
+        public static string ToWire(StreamEventType_Twitch value)
         {
             switch (value)
             {
-                case "text": return TwitchChatMessageType.Text;
-                case "channel_points_highlighted": return TwitchChatMessageType.ChannelPointsHighlighted;
-                case "channel_points_sub_only": return TwitchChatMessageType.ChannelPointsSubOnly;
-                case "user_intro": return TwitchChatMessageType.UserIntro;
-                case "power_ups_message_effect": return TwitchChatMessageType.PowerUpsMessageEffect;
-                case "power_ups_gigantified_emote": return TwitchChatMessageType.PowerUpsGigantifiedEmote;
+                case StreamEventType_Twitch.ChannelAdBreakBegin: return "channel.ad_break.begin";
+                case StreamEventType_Twitch.ChannelBan: return "channel.ban";
+                case StreamEventType_Twitch.ChannelBitsUse: return "channel.bits.use";
+                case StreamEventType_Twitch.ChannelChannelPointsAutomaticRewardRedemptionAdd: return "channel.channel_points_automatic_reward_redemption.add";
+                case StreamEventType_Twitch.ChannelChannelPointsCustomRewardAdd: return "channel.channel_points_custom_reward.add";
+                case StreamEventType_Twitch.ChannelChannelPointsCustomRewardRemove: return "channel.channel_points_custom_reward.remove";
+                case StreamEventType_Twitch.ChannelChannelPointsCustomRewardUpdate: return "channel.channel_points_custom_reward.update";
+                case StreamEventType_Twitch.ChannelChannelPointsCustomRewardRedemptionAdd: return "channel.channel_points_custom_reward_redemption.add";
+                case StreamEventType_Twitch.ChannelChannelPointsCustomRewardRedemptionUpdate: return "channel.channel_points_custom_reward_redemption.update";
+                case StreamEventType_Twitch.ChannelCharityCampaignDonate: return "channel.charity_campaign.donate";
+                case StreamEventType_Twitch.ChannelCharityCampaignProgress: return "channel.charity_campaign.progress";
+                case StreamEventType_Twitch.ChannelCharityCampaignStart: return "channel.charity_campaign.start";
+                case StreamEventType_Twitch.ChannelCharityCampaignStop: return "channel.charity_campaign.stop";
+                case StreamEventType_Twitch.ChannelChatClear: return "channel.chat.clear";
+                case StreamEventType_Twitch.ChannelChatClearUserMessages: return "channel.chat.clear_user_messages";
+                case StreamEventType_Twitch.ChannelChatMessage: return "channel.chat.message";
+                case StreamEventType_Twitch.ChannelChatMessageDelete: return "channel.chat.message_delete";
+                case StreamEventType_Twitch.ChannelChatSettingsUpdate: return "channel.chat_settings.update";
+                case StreamEventType_Twitch.ChannelCheer: return "channel.cheer";
+                case StreamEventType_Twitch.ChannelFollow: return "channel.follow";
+                case StreamEventType_Twitch.ChannelGoalBegin: return "channel.goal.begin";
+                case StreamEventType_Twitch.ChannelGoalEnd: return "channel.goal.end";
+                case StreamEventType_Twitch.ChannelGoalProgress: return "channel.goal.progress";
+                case StreamEventType_Twitch.ChannelHypeTrainBegin: return "channel.hype_train.begin";
+                case StreamEventType_Twitch.ChannelHypeTrainEnd: return "channel.hype_train.end";
+                case StreamEventType_Twitch.ChannelHypeTrainProgress: return "channel.hype_train.progress";
+                case StreamEventType_Twitch.ChannelModeratorAdd: return "channel.moderator.add";
+                case StreamEventType_Twitch.ChannelModeratorRemove: return "channel.moderator.remove";
+                case StreamEventType_Twitch.ChannelPollBegin: return "channel.poll.begin";
+                case StreamEventType_Twitch.ChannelPollEnd: return "channel.poll.end";
+                case StreamEventType_Twitch.ChannelPollProgress: return "channel.poll.progress";
+                case StreamEventType_Twitch.ChannelPredictionBegin: return "channel.prediction.begin";
+                case StreamEventType_Twitch.ChannelPredictionEnd: return "channel.prediction.end";
+                case StreamEventType_Twitch.ChannelPredictionLock: return "channel.prediction.lock";
+                case StreamEventType_Twitch.ChannelPredictionProgress: return "channel.prediction.progress";
+                case StreamEventType_Twitch.ChannelRaid: return "channel.raid";
+                case StreamEventType_Twitch.ChannelSharedChatBegin: return "channel.shared_chat.begin";
+                case StreamEventType_Twitch.ChannelSharedChatEnd: return "channel.shared_chat.end";
+                case StreamEventType_Twitch.ChannelSharedChatUpdate: return "channel.shared_chat.update";
+                case StreamEventType_Twitch.ChannelShieldModeBegin: return "channel.shield_mode.begin";
+                case StreamEventType_Twitch.ChannelShieldModeEnd: return "channel.shield_mode.end";
+                case StreamEventType_Twitch.ChannelShoutoutCreate: return "channel.shoutout.create";
+                case StreamEventType_Twitch.ChannelShoutoutReceive: return "channel.shoutout.receive";
+                case StreamEventType_Twitch.ChannelSubscribe: return "channel.subscribe";
+                case StreamEventType_Twitch.ChannelSubscriptionEnd: return "channel.subscription.end";
+                case StreamEventType_Twitch.ChannelSubscriptionGift: return "channel.subscription.gift";
+                case StreamEventType_Twitch.ChannelSubscriptionMessage: return "channel.subscription.message";
+                case StreamEventType_Twitch.ChannelSuspiciousUserMessage: return "channel.suspicious_user.message";
+                case StreamEventType_Twitch.ChannelSuspiciousUserUpdate: return "channel.suspicious_user.update";
+                case StreamEventType_Twitch.ChannelUnban: return "channel.unban";
+                case StreamEventType_Twitch.ChannelUnbanRequestCreate: return "channel.unban_request.create";
+                case StreamEventType_Twitch.ChannelUnbanRequestResolve: return "channel.unban_request.resolve";
+                case StreamEventType_Twitch.ChannelUpdate: return "channel.update";
+                case StreamEventType_Twitch.ChannelVipAdd: return "channel.vip.add";
+                case StreamEventType_Twitch.ChannelVipRemove: return "channel.vip.remove";
+                case StreamEventType_Twitch.ChannelWarningAcknowledge: return "channel.warning.acknowledge";
+                case StreamEventType_Twitch.ChannelWarningSend: return "channel.warning.send";
+                case StreamEventType_Twitch.StreamOffline: return "stream.offline";
+                case StreamEventType_Twitch.StreamOnline: return "stream.online";
+                case StreamEventType_Twitch.UserUpdate: return "user.update";
+                case StreamEventType_Twitch.UserWhisperMessage: return "user.whisper.message";
+                case StreamEventType_Twitch.ChannelCustomPowerUpRedemptionAdd: return "channel.custom_power_up_redemption.add";
             }
+            return "channel.ad_break.begin";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchChatMessageType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchChatMessageType(string value, out TwitchChatMessageType result)
+        {
+            switch (value)
+            {
+                case "text": result = TwitchChatMessageType.Text; return true;
+                case "channel_points_highlighted": result = TwitchChatMessageType.ChannelPointsHighlighted; return true;
+                case "channel_points_sub_only": result = TwitchChatMessageType.ChannelPointsSubOnly; return true;
+                case "user_intro": result = TwitchChatMessageType.UserIntro; return true;
+                case "power_ups_message_effect": result = TwitchChatMessageType.PowerUpsMessageEffect; return true;
+                case "power_ups_gigantified_emote": result = TwitchChatMessageType.PowerUpsGigantifiedEmote; return true;
+            }
+            result = TwitchChatMessageType.Text;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchChatMessageType"/>.</summary>
+        public static TwitchChatMessageType ToTwitchChatMessageType(string value)
+        {
+            TwitchChatMessageType result;
+            if (TryToTwitchChatMessageType(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchChatMessageType value \"" + value + "\"");
-            return TwitchChatMessageType.Text;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchChatMessageType"/>.</summary>
         public static TwitchChatMessageType AsTwitchChatMessageType(JsonValue value)
         {
             return ToTwitchChatMessageType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchChatMessageType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchChatMessageType(JsonValue value, out TwitchChatMessageType result)
+        {
+            return TryToTwitchChatMessageType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchChatMessageType"/> member, or returns the fallback.</summary>
@@ -639,23 +1371,60 @@ namespace Tcl.Json
             return raw == null ? (TwitchChatMessageType?)null : ToTwitchChatMessageType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchUnbanRequestStatus"/>.</summary>
-        public static TwitchUnbanRequestStatus ToTwitchUnbanRequestStatus(string value)
+        /// <summary>Converts a <see cref="TwitchChatMessageType"/> to its wire string.</summary>
+        public static string ToWire(TwitchChatMessageType value)
         {
             switch (value)
             {
-                case "canceled": return TwitchUnbanRequestStatus.Canceled;
-                case "approved": return TwitchUnbanRequestStatus.Approved;
-                case "denied": return TwitchUnbanRequestStatus.Denied;
+                case TwitchChatMessageType.Text: return "text";
+                case TwitchChatMessageType.ChannelPointsHighlighted: return "channel_points_highlighted";
+                case TwitchChatMessageType.ChannelPointsSubOnly: return "channel_points_sub_only";
+                case TwitchChatMessageType.UserIntro: return "user_intro";
+                case TwitchChatMessageType.PowerUpsMessageEffect: return "power_ups_message_effect";
+                case TwitchChatMessageType.PowerUpsGigantifiedEmote: return "power_ups_gigantified_emote";
             }
+            return "text";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchUnbanRequestStatus"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchUnbanRequestStatus(string value, out TwitchUnbanRequestStatus result)
+        {
+            switch (value)
+            {
+                case "canceled": result = TwitchUnbanRequestStatus.Canceled; return true;
+                case "approved": result = TwitchUnbanRequestStatus.Approved; return true;
+                case "denied": result = TwitchUnbanRequestStatus.Denied; return true;
+            }
+            result = TwitchUnbanRequestStatus.Canceled;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchUnbanRequestStatus"/>.</summary>
+        public static TwitchUnbanRequestStatus ToTwitchUnbanRequestStatus(string value)
+        {
+            TwitchUnbanRequestStatus result;
+            if (TryToTwitchUnbanRequestStatus(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchUnbanRequestStatus value \"" + value + "\"");
-            return TwitchUnbanRequestStatus.Canceled;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchUnbanRequestStatus"/>.</summary>
         public static TwitchUnbanRequestStatus AsTwitchUnbanRequestStatus(JsonValue value)
         {
             return ToTwitchUnbanRequestStatus(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchUnbanRequestStatus"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchUnbanRequestStatus(JsonValue value, out TwitchUnbanRequestStatus result)
+        {
+            return TryToTwitchUnbanRequestStatus(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchUnbanRequestStatus"/> member, or returns the fallback.</summary>
@@ -674,23 +1443,58 @@ namespace Tcl.Json
             return raw == null ? (TwitchUnbanRequestStatus?)null : ToTwitchUnbanRequestStatus(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchSuspiciousUserLowTrustStatus"/>.</summary>
-        public static TwitchSuspiciousUserLowTrustStatus ToTwitchSuspiciousUserLowTrustStatus(string value)
+        /// <summary>Converts a <see cref="TwitchUnbanRequestStatus"/> to its wire string.</summary>
+        public static string ToWire(TwitchUnbanRequestStatus value)
         {
             switch (value)
             {
-                case "no_treatment": return TwitchSuspiciousUserLowTrustStatus.NoTreatment;
-                case "active_monitoring": return TwitchSuspiciousUserLowTrustStatus.ActiveMonitoring;
-                case "restricted": return TwitchSuspiciousUserLowTrustStatus.Restricted;
+                case TwitchUnbanRequestStatus.Canceled: return "canceled";
+                case TwitchUnbanRequestStatus.Approved: return "approved";
+                case TwitchUnbanRequestStatus.Denied: return "denied";
             }
+            return "canceled";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchSuspiciousUserLowTrustStatus"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchSuspiciousUserLowTrustStatus(string value, out TwitchSuspiciousUserLowTrustStatus result)
+        {
+            switch (value)
+            {
+                case "no_treatment": result = TwitchSuspiciousUserLowTrustStatus.NoTreatment; return true;
+                case "active_monitoring": result = TwitchSuspiciousUserLowTrustStatus.ActiveMonitoring; return true;
+                case "restricted": result = TwitchSuspiciousUserLowTrustStatus.Restricted; return true;
+                case "none": result = TwitchSuspiciousUserLowTrustStatus.None; return true;
+            }
+            result = TwitchSuspiciousUserLowTrustStatus.NoTreatment;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchSuspiciousUserLowTrustStatus"/>.</summary>
+        public static TwitchSuspiciousUserLowTrustStatus ToTwitchSuspiciousUserLowTrustStatus(string value)
+        {
+            TwitchSuspiciousUserLowTrustStatus result;
+            if (TryToTwitchSuspiciousUserLowTrustStatus(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchSuspiciousUserLowTrustStatus value \"" + value + "\"");
-            return TwitchSuspiciousUserLowTrustStatus.NoTreatment;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchSuspiciousUserLowTrustStatus"/>.</summary>
         public static TwitchSuspiciousUserLowTrustStatus AsTwitchSuspiciousUserLowTrustStatus(JsonValue value)
         {
             return ToTwitchSuspiciousUserLowTrustStatus(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchSuspiciousUserLowTrustStatus"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchSuspiciousUserLowTrustStatus(JsonValue value, out TwitchSuspiciousUserLowTrustStatus result)
+        {
+            return TryToTwitchSuspiciousUserLowTrustStatus(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchSuspiciousUserLowTrustStatus"/> member, or returns the fallback.</summary>
@@ -709,23 +1513,58 @@ namespace Tcl.Json
             return raw == null ? (TwitchSuspiciousUserLowTrustStatus?)null : ToTwitchSuspiciousUserLowTrustStatus(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchHypeTrainType"/>.</summary>
-        public static TwitchHypeTrainType ToTwitchHypeTrainType(string value)
+        /// <summary>Converts a <see cref="TwitchSuspiciousUserLowTrustStatus"/> to its wire string.</summary>
+        public static string ToWire(TwitchSuspiciousUserLowTrustStatus value)
         {
             switch (value)
             {
-                case "regular": return TwitchHypeTrainType.Regular;
-                case "treasure": return TwitchHypeTrainType.Treasure;
-                case "golden_kappa": return TwitchHypeTrainType.GoldenKappa;
+                case TwitchSuspiciousUserLowTrustStatus.NoTreatment: return "no_treatment";
+                case TwitchSuspiciousUserLowTrustStatus.ActiveMonitoring: return "active_monitoring";
+                case TwitchSuspiciousUserLowTrustStatus.Restricted: return "restricted";
+                case TwitchSuspiciousUserLowTrustStatus.None: return "none";
             }
+            return "no_treatment";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchHypeTrainType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchHypeTrainType(string value, out TwitchHypeTrainType result)
+        {
+            switch (value)
+            {
+                case "regular": result = TwitchHypeTrainType.Regular; return true;
+                case "treasure": result = TwitchHypeTrainType.Treasure; return true;
+                case "golden_kappa": result = TwitchHypeTrainType.GoldenKappa; return true;
+            }
+            result = TwitchHypeTrainType.Regular;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchHypeTrainType"/>.</summary>
+        public static TwitchHypeTrainType ToTwitchHypeTrainType(string value)
+        {
+            TwitchHypeTrainType result;
+            if (TryToTwitchHypeTrainType(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchHypeTrainType value \"" + value + "\"");
-            return TwitchHypeTrainType.Regular;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchHypeTrainType"/>.</summary>
         public static TwitchHypeTrainType AsTwitchHypeTrainType(JsonValue value)
         {
             return ToTwitchHypeTrainType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchHypeTrainType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchHypeTrainType(JsonValue value, out TwitchHypeTrainType result)
+        {
+            return TryToTwitchHypeTrainType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchHypeTrainType"/> member, or returns the fallback.</summary>
@@ -744,25 +1583,59 @@ namespace Tcl.Json
             return raw == null ? (TwitchHypeTrainType?)null : ToTwitchHypeTrainType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchGoalType"/>.</summary>
-        public static TwitchGoalType ToTwitchGoalType(string value)
+        /// <summary>Converts a <see cref="TwitchHypeTrainType"/> to its wire string.</summary>
+        public static string ToWire(TwitchHypeTrainType value)
         {
             switch (value)
             {
-                case "follow": return TwitchGoalType.Follow;
-                case "subscription": return TwitchGoalType.Subscription;
-                case "subscription_count": return TwitchGoalType.SubscriptionCount;
-                case "new_subscription": return TwitchGoalType.NewSubscription;
-                case "new_subscription_count": return TwitchGoalType.NewSubscriptionCount;
+                case TwitchHypeTrainType.Regular: return "regular";
+                case TwitchHypeTrainType.Treasure: return "treasure";
+                case TwitchHypeTrainType.GoldenKappa: return "golden_kappa";
             }
+            return "regular";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchGoalType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchGoalType(string value, out TwitchGoalType result)
+        {
+            switch (value)
+            {
+                case "follow": result = TwitchGoalType.Follow; return true;
+                case "subscription": result = TwitchGoalType.Subscription; return true;
+                case "subscription_count": result = TwitchGoalType.SubscriptionCount; return true;
+                case "new_subscription": result = TwitchGoalType.NewSubscription; return true;
+                case "new_subscription_count": result = TwitchGoalType.NewSubscriptionCount; return true;
+            }
+            result = TwitchGoalType.Follow;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchGoalType"/>.</summary>
+        public static TwitchGoalType ToTwitchGoalType(string value)
+        {
+            TwitchGoalType result;
+            if (TryToTwitchGoalType(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchGoalType value \"" + value + "\"");
-            return TwitchGoalType.Follow;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchGoalType"/>.</summary>
         public static TwitchGoalType AsTwitchGoalType(JsonValue value)
         {
             return ToTwitchGoalType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchGoalType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchGoalType(JsonValue value, out TwitchGoalType result)
+        {
+            return TryToTwitchGoalType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchGoalType"/> member, or returns the fallback.</summary>
@@ -781,22 +1654,58 @@ namespace Tcl.Json
             return raw == null ? (TwitchGoalType?)null : ToTwitchGoalType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="TwitchPredictionColor"/>.</summary>
-        public static TwitchPredictionColor ToTwitchPredictionColor(string value)
+        /// <summary>Converts a <see cref="TwitchGoalType"/> to its wire string.</summary>
+        public static string ToWire(TwitchGoalType value)
         {
             switch (value)
             {
-                case "blue": return TwitchPredictionColor.Blue;
-                case "pink": return TwitchPredictionColor.Pink;
+                case TwitchGoalType.Follow: return "follow";
+                case TwitchGoalType.Subscription: return "subscription";
+                case TwitchGoalType.SubscriptionCount: return "subscription_count";
+                case TwitchGoalType.NewSubscription: return "new_subscription";
+                case TwitchGoalType.NewSubscriptionCount: return "new_subscription_count";
             }
+            return "follow";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TwitchPredictionColor"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTwitchPredictionColor(string value, out TwitchPredictionColor result)
+        {
+            switch (value)
+            {
+                case "blue": result = TwitchPredictionColor.Blue; return true;
+                case "pink": result = TwitchPredictionColor.Pink; return true;
+            }
+            result = TwitchPredictionColor.Blue;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TwitchPredictionColor"/>.</summary>
+        public static TwitchPredictionColor ToTwitchPredictionColor(string value)
+        {
+            TwitchPredictionColor result;
+            if (TryToTwitchPredictionColor(value, out result)) return result;
             Log.Warn("Tentacle: unknown TwitchPredictionColor value \"" + value + "\"");
-            return TwitchPredictionColor.Blue;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="TwitchPredictionColor"/>.</summary>
         public static TwitchPredictionColor AsTwitchPredictionColor(JsonValue value)
         {
             return ToTwitchPredictionColor(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TwitchPredictionColor"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTwitchPredictionColor(JsonValue value, out TwitchPredictionColor result)
+        {
+            return TryToTwitchPredictionColor(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="TwitchPredictionColor"/> member, or returns the fallback.</summary>
@@ -815,29 +1724,62 @@ namespace Tcl.Json
             return raw == null ? (TwitchPredictionColor?)null : ToTwitchPredictionColor(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="StreamEventType_Kick"/>.</summary>
-        public static StreamEventType_Kick ToStreamEventType_Kick(string value)
+        /// <summary>Converts a <see cref="TwitchPredictionColor"/> to its wire string.</summary>
+        public static string ToWire(TwitchPredictionColor value)
         {
             switch (value)
             {
-                case "channel.followed": return StreamEventType_Kick.ChannelFollowed;
-                case "channel.reward.redemption.updated": return StreamEventType_Kick.ChannelRewardRedemptionUpdated;
-                case "channel.subscription.gifts": return StreamEventType_Kick.ChannelSubscriptionGifts;
-                case "channel.subscription.new": return StreamEventType_Kick.ChannelSubscriptionNew;
-                case "channel.subscription.renewal": return StreamEventType_Kick.ChannelSubscriptionRenewal;
-                case "chat.message.sent": return StreamEventType_Kick.ChatMessageSent;
-                case "livestream.metadata.updated": return StreamEventType_Kick.LivestreamMetadataUpdated;
-                case "livestream.status.updated": return StreamEventType_Kick.LivestreamStatusUpdated;
-                case "moderation.banned": return StreamEventType_Kick.ModerationBanned;
+                case TwitchPredictionColor.Blue: return "blue";
+                case TwitchPredictionColor.Pink: return "pink";
             }
+            return "blue";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="StreamEventType_Kick"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamEventType_Kick(string value, out StreamEventType_Kick result)
+        {
+            switch (value)
+            {
+                case "channel.followed": result = StreamEventType_Kick.ChannelFollowed; return true;
+                case "channel.reward.redemption.updated": result = StreamEventType_Kick.ChannelRewardRedemptionUpdated; return true;
+                case "channel.subscription.gifts": result = StreamEventType_Kick.ChannelSubscriptionGifts; return true;
+                case "channel.subscription.new": result = StreamEventType_Kick.ChannelSubscriptionNew; return true;
+                case "channel.subscription.renewal": result = StreamEventType_Kick.ChannelSubscriptionRenewal; return true;
+                case "chat.message.sent": result = StreamEventType_Kick.ChatMessageSent; return true;
+                case "livestream.metadata.updated": result = StreamEventType_Kick.LivestreamMetadataUpdated; return true;
+                case "livestream.status.updated": result = StreamEventType_Kick.LivestreamStatusUpdated; return true;
+                case "moderation.banned": result = StreamEventType_Kick.ModerationBanned; return true;
+            }
+            result = StreamEventType_Kick.ChannelFollowed;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamEventType_Kick"/>.</summary>
+        public static StreamEventType_Kick ToStreamEventType_Kick(string value)
+        {
+            StreamEventType_Kick result;
+            if (TryToStreamEventType_Kick(value, out result)) return result;
             Log.Warn("Tentacle: unknown StreamEventType_Kick value \"" + value + "\"");
-            return StreamEventType_Kick.ChannelFollowed;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="StreamEventType_Kick"/>.</summary>
         public static StreamEventType_Kick AsStreamEventType_Kick(JsonValue value)
         {
             return ToStreamEventType_Kick(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamEventType_Kick"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamEventType_Kick(JsonValue value, out StreamEventType_Kick result)
+        {
+            return TryToStreamEventType_Kick(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="StreamEventType_Kick"/> member, or returns the fallback.</summary>
@@ -856,35 +1798,75 @@ namespace Tcl.Json
             return raw == null ? (StreamEventType_Kick?)null : ToStreamEventType_Kick(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="KickBadgeType"/>.</summary>
-        public static KickBadgeType ToKickBadgeType(string value)
+        /// <summary>Converts a <see cref="StreamEventType_Kick"/> to its wire string.</summary>
+        public static string ToWire(StreamEventType_Kick value)
         {
             switch (value)
             {
-                case "staff": return KickBadgeType.Staff;
-                case "broadcaster": return KickBadgeType.Broadcaster;
-                case "founder": return KickBadgeType.Founder;
-                case "moderator": return KickBadgeType.Moderator;
-                case "og": return KickBadgeType.Og;
-                case "sidekick": return KickBadgeType.Sidekick;
-                case "sub_gifter": return KickBadgeType.SubGifter;
-                case "sub_gifter100": return KickBadgeType.SubGifter100;
-                case "sub_gifter200": return KickBadgeType.SubGifter200;
-                case "sub_gifter25": return KickBadgeType.SubGifter25;
-                case "sub_gifter50": return KickBadgeType.SubGifter50;
-                case "subscriber": return KickBadgeType.Subscriber;
-                case "trainwreckstv": return KickBadgeType.Trainwreckstv;
-                case "verified": return KickBadgeType.Verified;
-                case "vip": return KickBadgeType.Vip;
+                case StreamEventType_Kick.ChannelFollowed: return "channel.followed";
+                case StreamEventType_Kick.ChannelRewardRedemptionUpdated: return "channel.reward.redemption.updated";
+                case StreamEventType_Kick.ChannelSubscriptionGifts: return "channel.subscription.gifts";
+                case StreamEventType_Kick.ChannelSubscriptionNew: return "channel.subscription.new";
+                case StreamEventType_Kick.ChannelSubscriptionRenewal: return "channel.subscription.renewal";
+                case StreamEventType_Kick.ChatMessageSent: return "chat.message.sent";
+                case StreamEventType_Kick.LivestreamMetadataUpdated: return "livestream.metadata.updated";
+                case StreamEventType_Kick.LivestreamStatusUpdated: return "livestream.status.updated";
+                case StreamEventType_Kick.ModerationBanned: return "moderation.banned";
             }
+            return "channel.followed";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="KickBadgeType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToKickBadgeType(string value, out KickBadgeType result)
+        {
+            switch (value)
+            {
+                case "staff": result = KickBadgeType.Staff; return true;
+                case "broadcaster": result = KickBadgeType.Broadcaster; return true;
+                case "founder": result = KickBadgeType.Founder; return true;
+                case "moderator": result = KickBadgeType.Moderator; return true;
+                case "og": result = KickBadgeType.Og; return true;
+                case "sidekick": result = KickBadgeType.Sidekick; return true;
+                case "sub_gifter": result = KickBadgeType.SubGifter; return true;
+                case "sub_gifter100": result = KickBadgeType.SubGifter100; return true;
+                case "sub_gifter200": result = KickBadgeType.SubGifter200; return true;
+                case "sub_gifter25": result = KickBadgeType.SubGifter25; return true;
+                case "sub_gifter50": result = KickBadgeType.SubGifter50; return true;
+                case "subscriber": result = KickBadgeType.Subscriber; return true;
+                case "trainwreckstv": result = KickBadgeType.Trainwreckstv; return true;
+                case "verified": result = KickBadgeType.Verified; return true;
+                case "vip": result = KickBadgeType.Vip; return true;
+            }
+            result = KickBadgeType.Staff;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="KickBadgeType"/>.</summary>
+        public static KickBadgeType ToKickBadgeType(string value)
+        {
+            KickBadgeType result;
+            if (TryToKickBadgeType(value, out result)) return result;
             Log.Warn("Tentacle: unknown KickBadgeType value \"" + value + "\"");
-            return KickBadgeType.Staff;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="KickBadgeType"/>.</summary>
         public static KickBadgeType AsKickBadgeType(JsonValue value)
         {
             return ToKickBadgeType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="KickBadgeType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsKickBadgeType(JsonValue value, out KickBadgeType result)
+        {
+            return TryToKickBadgeType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="KickBadgeType"/> member, or returns the fallback.</summary>
@@ -903,90 +1885,137 @@ namespace Tcl.Json
             return raw == null ? (KickBadgeType?)null : ToKickBadgeType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="StreamEventType"/>.</summary>
-        public static StreamEventType ToStreamEventType(string value)
+        /// <summary>Converts a <see cref="KickBadgeType"/> to its wire string.</summary>
+        public static string ToWire(KickBadgeType value)
         {
             switch (value)
             {
-                case "channel.ad_break.begin": return StreamEventType.ChannelAdBreakBegin;
-                case "channel.ban": return StreamEventType.ChannelBan;
-                case "channel.bits.use": return StreamEventType.ChannelBitsUse;
-                case "channel.channel_points_automatic_reward_redemption.add": return StreamEventType.ChannelChannelPointsAutomaticRewardRedemptionAdd;
-                case "channel.channel_points_custom_reward.add": return StreamEventType.ChannelChannelPointsCustomRewardAdd;
-                case "channel.channel_points_custom_reward.remove": return StreamEventType.ChannelChannelPointsCustomRewardRemove;
-                case "channel.channel_points_custom_reward.update": return StreamEventType.ChannelChannelPointsCustomRewardUpdate;
-                case "channel.channel_points_custom_reward_redemption.add": return StreamEventType.ChannelChannelPointsCustomRewardRedemptionAdd;
-                case "channel.channel_points_custom_reward_redemption.update": return StreamEventType.ChannelChannelPointsCustomRewardRedemptionUpdate;
-                case "channel.charity_campaign.donate": return StreamEventType.ChannelCharityCampaignDonate;
-                case "channel.charity_campaign.progress": return StreamEventType.ChannelCharityCampaignProgress;
-                case "channel.charity_campaign.start": return StreamEventType.ChannelCharityCampaignStart;
-                case "channel.charity_campaign.stop": return StreamEventType.ChannelCharityCampaignStop;
-                case "channel.chat.clear": return StreamEventType.ChannelChatClear;
-                case "channel.chat.clear_user_messages": return StreamEventType.ChannelChatClearUserMessages;
-                case "channel.chat.message": return StreamEventType.ChannelChatMessage;
-                case "channel.chat.message_delete": return StreamEventType.ChannelChatMessageDelete;
-                case "channel.chat_settings.update": return StreamEventType.ChannelChatSettingsUpdate;
-                case "channel.cheer": return StreamEventType.ChannelCheer;
-                case "channel.follow": return StreamEventType.ChannelFollow;
-                case "channel.goal.begin": return StreamEventType.ChannelGoalBegin;
-                case "channel.goal.end": return StreamEventType.ChannelGoalEnd;
-                case "channel.goal.progress": return StreamEventType.ChannelGoalProgress;
-                case "channel.hype_train.begin": return StreamEventType.ChannelHypeTrainBegin;
-                case "channel.hype_train.end": return StreamEventType.ChannelHypeTrainEnd;
-                case "channel.hype_train.progress": return StreamEventType.ChannelHypeTrainProgress;
-                case "channel.moderator.add": return StreamEventType.ChannelModeratorAdd;
-                case "channel.moderator.remove": return StreamEventType.ChannelModeratorRemove;
-                case "channel.poll.begin": return StreamEventType.ChannelPollBegin;
-                case "channel.poll.end": return StreamEventType.ChannelPollEnd;
-                case "channel.poll.progress": return StreamEventType.ChannelPollProgress;
-                case "channel.prediction.begin": return StreamEventType.ChannelPredictionBegin;
-                case "channel.prediction.end": return StreamEventType.ChannelPredictionEnd;
-                case "channel.prediction.lock": return StreamEventType.ChannelPredictionLock;
-                case "channel.prediction.progress": return StreamEventType.ChannelPredictionProgress;
-                case "channel.raid": return StreamEventType.ChannelRaid;
-                case "channel.shared_chat.begin": return StreamEventType.ChannelSharedChatBegin;
-                case "channel.shared_chat.end": return StreamEventType.ChannelSharedChatEnd;
-                case "channel.shared_chat.update": return StreamEventType.ChannelSharedChatUpdate;
-                case "channel.shield_mode.begin": return StreamEventType.ChannelShieldModeBegin;
-                case "channel.shield_mode.end": return StreamEventType.ChannelShieldModeEnd;
-                case "channel.shoutout.create": return StreamEventType.ChannelShoutoutCreate;
-                case "channel.shoutout.receive": return StreamEventType.ChannelShoutoutReceive;
-                case "channel.subscribe": return StreamEventType.ChannelSubscribe;
-                case "channel.subscription.end": return StreamEventType.ChannelSubscriptionEnd;
-                case "channel.subscription.gift": return StreamEventType.ChannelSubscriptionGift;
-                case "channel.subscription.message": return StreamEventType.ChannelSubscriptionMessage;
-                case "channel.suspicious_user.message": return StreamEventType.ChannelSuspiciousUserMessage;
-                case "channel.suspicious_user.update": return StreamEventType.ChannelSuspiciousUserUpdate;
-                case "channel.unban": return StreamEventType.ChannelUnban;
-                case "channel.unban_request.create": return StreamEventType.ChannelUnbanRequestCreate;
-                case "channel.unban_request.resolve": return StreamEventType.ChannelUnbanRequestResolve;
-                case "channel.update": return StreamEventType.ChannelUpdate;
-                case "channel.vip.add": return StreamEventType.ChannelVipAdd;
-                case "channel.vip.remove": return StreamEventType.ChannelVipRemove;
-                case "channel.warning.acknowledge": return StreamEventType.ChannelWarningAcknowledge;
-                case "channel.warning.send": return StreamEventType.ChannelWarningSend;
-                case "stream.offline": return StreamEventType.StreamOffline;
-                case "stream.online": return StreamEventType.StreamOnline;
-                case "user.update": return StreamEventType.UserUpdate;
-                case "user.whisper.message": return StreamEventType.UserWhisperMessage;
-                case "channel.followed": return StreamEventType.ChannelFollowed;
-                case "channel.reward.redemption.updated": return StreamEventType.ChannelRewardRedemptionUpdated;
-                case "channel.subscription.gifts": return StreamEventType.ChannelSubscriptionGifts;
-                case "channel.subscription.new": return StreamEventType.ChannelSubscriptionNew;
-                case "channel.subscription.renewal": return StreamEventType.ChannelSubscriptionRenewal;
-                case "chat.message.sent": return StreamEventType.ChatMessageSent;
-                case "livestream.metadata.updated": return StreamEventType.LivestreamMetadataUpdated;
-                case "livestream.status.updated": return StreamEventType.LivestreamStatusUpdated;
-                case "moderation.banned": return StreamEventType.ModerationBanned;
+                case KickBadgeType.Staff: return "staff";
+                case KickBadgeType.Broadcaster: return "broadcaster";
+                case KickBadgeType.Founder: return "founder";
+                case KickBadgeType.Moderator: return "moderator";
+                case KickBadgeType.Og: return "og";
+                case KickBadgeType.Sidekick: return "sidekick";
+                case KickBadgeType.SubGifter: return "sub_gifter";
+                case KickBadgeType.SubGifter100: return "sub_gifter100";
+                case KickBadgeType.SubGifter200: return "sub_gifter200";
+                case KickBadgeType.SubGifter25: return "sub_gifter25";
+                case KickBadgeType.SubGifter50: return "sub_gifter50";
+                case KickBadgeType.Subscriber: return "subscriber";
+                case KickBadgeType.Trainwreckstv: return "trainwreckstv";
+                case KickBadgeType.Verified: return "verified";
+                case KickBadgeType.Vip: return "vip";
             }
+            return "staff";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="StreamEventType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamEventType(string value, out StreamEventType result)
+        {
+            switch (value)
+            {
+                case "channel.ad_break.begin": result = StreamEventType.ChannelAdBreakBegin; return true;
+                case "channel.ban": result = StreamEventType.ChannelBan; return true;
+                case "channel.bits.use": result = StreamEventType.ChannelBitsUse; return true;
+                case "channel.channel_points_automatic_reward_redemption.add": result = StreamEventType.ChannelChannelPointsAutomaticRewardRedemptionAdd; return true;
+                case "channel.channel_points_custom_reward.add": result = StreamEventType.ChannelChannelPointsCustomRewardAdd; return true;
+                case "channel.channel_points_custom_reward.remove": result = StreamEventType.ChannelChannelPointsCustomRewardRemove; return true;
+                case "channel.channel_points_custom_reward.update": result = StreamEventType.ChannelChannelPointsCustomRewardUpdate; return true;
+                case "channel.channel_points_custom_reward_redemption.add": result = StreamEventType.ChannelChannelPointsCustomRewardRedemptionAdd; return true;
+                case "channel.channel_points_custom_reward_redemption.update": result = StreamEventType.ChannelChannelPointsCustomRewardRedemptionUpdate; return true;
+                case "channel.charity_campaign.donate": result = StreamEventType.ChannelCharityCampaignDonate; return true;
+                case "channel.charity_campaign.progress": result = StreamEventType.ChannelCharityCampaignProgress; return true;
+                case "channel.charity_campaign.start": result = StreamEventType.ChannelCharityCampaignStart; return true;
+                case "channel.charity_campaign.stop": result = StreamEventType.ChannelCharityCampaignStop; return true;
+                case "channel.chat.clear": result = StreamEventType.ChannelChatClear; return true;
+                case "channel.chat.clear_user_messages": result = StreamEventType.ChannelChatClearUserMessages; return true;
+                case "channel.chat.message": result = StreamEventType.ChannelChatMessage; return true;
+                case "channel.chat.message_delete": result = StreamEventType.ChannelChatMessageDelete; return true;
+                case "channel.chat_settings.update": result = StreamEventType.ChannelChatSettingsUpdate; return true;
+                case "channel.cheer": result = StreamEventType.ChannelCheer; return true;
+                case "channel.follow": result = StreamEventType.ChannelFollow; return true;
+                case "channel.goal.begin": result = StreamEventType.ChannelGoalBegin; return true;
+                case "channel.goal.end": result = StreamEventType.ChannelGoalEnd; return true;
+                case "channel.goal.progress": result = StreamEventType.ChannelGoalProgress; return true;
+                case "channel.hype_train.begin": result = StreamEventType.ChannelHypeTrainBegin; return true;
+                case "channel.hype_train.end": result = StreamEventType.ChannelHypeTrainEnd; return true;
+                case "channel.hype_train.progress": result = StreamEventType.ChannelHypeTrainProgress; return true;
+                case "channel.moderator.add": result = StreamEventType.ChannelModeratorAdd; return true;
+                case "channel.moderator.remove": result = StreamEventType.ChannelModeratorRemove; return true;
+                case "channel.poll.begin": result = StreamEventType.ChannelPollBegin; return true;
+                case "channel.poll.end": result = StreamEventType.ChannelPollEnd; return true;
+                case "channel.poll.progress": result = StreamEventType.ChannelPollProgress; return true;
+                case "channel.prediction.begin": result = StreamEventType.ChannelPredictionBegin; return true;
+                case "channel.prediction.end": result = StreamEventType.ChannelPredictionEnd; return true;
+                case "channel.prediction.lock": result = StreamEventType.ChannelPredictionLock; return true;
+                case "channel.prediction.progress": result = StreamEventType.ChannelPredictionProgress; return true;
+                case "channel.raid": result = StreamEventType.ChannelRaid; return true;
+                case "channel.shared_chat.begin": result = StreamEventType.ChannelSharedChatBegin; return true;
+                case "channel.shared_chat.end": result = StreamEventType.ChannelSharedChatEnd; return true;
+                case "channel.shared_chat.update": result = StreamEventType.ChannelSharedChatUpdate; return true;
+                case "channel.shield_mode.begin": result = StreamEventType.ChannelShieldModeBegin; return true;
+                case "channel.shield_mode.end": result = StreamEventType.ChannelShieldModeEnd; return true;
+                case "channel.shoutout.create": result = StreamEventType.ChannelShoutoutCreate; return true;
+                case "channel.shoutout.receive": result = StreamEventType.ChannelShoutoutReceive; return true;
+                case "channel.subscribe": result = StreamEventType.ChannelSubscribe; return true;
+                case "channel.subscription.end": result = StreamEventType.ChannelSubscriptionEnd; return true;
+                case "channel.subscription.gift": result = StreamEventType.ChannelSubscriptionGift; return true;
+                case "channel.subscription.message": result = StreamEventType.ChannelSubscriptionMessage; return true;
+                case "channel.suspicious_user.message": result = StreamEventType.ChannelSuspiciousUserMessage; return true;
+                case "channel.suspicious_user.update": result = StreamEventType.ChannelSuspiciousUserUpdate; return true;
+                case "channel.unban": result = StreamEventType.ChannelUnban; return true;
+                case "channel.unban_request.create": result = StreamEventType.ChannelUnbanRequestCreate; return true;
+                case "channel.unban_request.resolve": result = StreamEventType.ChannelUnbanRequestResolve; return true;
+                case "channel.update": result = StreamEventType.ChannelUpdate; return true;
+                case "channel.vip.add": result = StreamEventType.ChannelVipAdd; return true;
+                case "channel.vip.remove": result = StreamEventType.ChannelVipRemove; return true;
+                case "channel.warning.acknowledge": result = StreamEventType.ChannelWarningAcknowledge; return true;
+                case "channel.warning.send": result = StreamEventType.ChannelWarningSend; return true;
+                case "stream.offline": result = StreamEventType.StreamOffline; return true;
+                case "stream.online": result = StreamEventType.StreamOnline; return true;
+                case "user.update": result = StreamEventType.UserUpdate; return true;
+                case "user.whisper.message": result = StreamEventType.UserWhisperMessage; return true;
+                case "channel.followed": result = StreamEventType.ChannelFollowed; return true;
+                case "channel.reward.redemption.updated": result = StreamEventType.ChannelRewardRedemptionUpdated; return true;
+                case "channel.subscription.gifts": result = StreamEventType.ChannelSubscriptionGifts; return true;
+                case "channel.subscription.new": result = StreamEventType.ChannelSubscriptionNew; return true;
+                case "channel.subscription.renewal": result = StreamEventType.ChannelSubscriptionRenewal; return true;
+                case "chat.message.sent": result = StreamEventType.ChatMessageSent; return true;
+                case "livestream.metadata.updated": result = StreamEventType.LivestreamMetadataUpdated; return true;
+                case "livestream.status.updated": result = StreamEventType.LivestreamStatusUpdated; return true;
+                case "moderation.banned": result = StreamEventType.ModerationBanned; return true;
+                case "channel.custom_power_up_redemption.add": result = StreamEventType.ChannelCustomPowerUpRedemptionAdd; return true;
+            }
+            result = StreamEventType.ChannelAdBreakBegin;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamEventType"/>.</summary>
+        public static StreamEventType ToStreamEventType(string value)
+        {
+            StreamEventType result;
+            if (TryToStreamEventType(value, out result)) return result;
             Log.Warn("Tentacle: unknown StreamEventType value \"" + value + "\"");
-            return StreamEventType.ChannelAdBreakBegin;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="StreamEventType"/>.</summary>
         public static StreamEventType AsStreamEventType(JsonValue value)
         {
             return ToStreamEventType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamEventType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamEventType(JsonValue value, out StreamEventType result)
+        {
+            return TryToStreamEventType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="StreamEventType"/> member, or returns the fallback.</summary>
@@ -1005,22 +2034,124 @@ namespace Tcl.Json
             return raw == null ? (StreamEventType?)null : ToStreamEventType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="StreamEventType_Chat"/>.</summary>
-        public static StreamEventType_Chat ToStreamEventType_Chat(string value)
+        /// <summary>Converts a <see cref="StreamEventType"/> to its wire string.</summary>
+        public static string ToWire(StreamEventType value)
         {
             switch (value)
             {
-                case "channel.chat.message": return StreamEventType_Chat.ChannelChatMessage;
-                case "chat.message.sent": return StreamEventType_Chat.ChatMessageSent;
+                case StreamEventType.ChannelAdBreakBegin: return "channel.ad_break.begin";
+                case StreamEventType.ChannelBan: return "channel.ban";
+                case StreamEventType.ChannelBitsUse: return "channel.bits.use";
+                case StreamEventType.ChannelChannelPointsAutomaticRewardRedemptionAdd: return "channel.channel_points_automatic_reward_redemption.add";
+                case StreamEventType.ChannelChannelPointsCustomRewardAdd: return "channel.channel_points_custom_reward.add";
+                case StreamEventType.ChannelChannelPointsCustomRewardRemove: return "channel.channel_points_custom_reward.remove";
+                case StreamEventType.ChannelChannelPointsCustomRewardUpdate: return "channel.channel_points_custom_reward.update";
+                case StreamEventType.ChannelChannelPointsCustomRewardRedemptionAdd: return "channel.channel_points_custom_reward_redemption.add";
+                case StreamEventType.ChannelChannelPointsCustomRewardRedemptionUpdate: return "channel.channel_points_custom_reward_redemption.update";
+                case StreamEventType.ChannelCharityCampaignDonate: return "channel.charity_campaign.donate";
+                case StreamEventType.ChannelCharityCampaignProgress: return "channel.charity_campaign.progress";
+                case StreamEventType.ChannelCharityCampaignStart: return "channel.charity_campaign.start";
+                case StreamEventType.ChannelCharityCampaignStop: return "channel.charity_campaign.stop";
+                case StreamEventType.ChannelChatClear: return "channel.chat.clear";
+                case StreamEventType.ChannelChatClearUserMessages: return "channel.chat.clear_user_messages";
+                case StreamEventType.ChannelChatMessage: return "channel.chat.message";
+                case StreamEventType.ChannelChatMessageDelete: return "channel.chat.message_delete";
+                case StreamEventType.ChannelChatSettingsUpdate: return "channel.chat_settings.update";
+                case StreamEventType.ChannelCheer: return "channel.cheer";
+                case StreamEventType.ChannelFollow: return "channel.follow";
+                case StreamEventType.ChannelGoalBegin: return "channel.goal.begin";
+                case StreamEventType.ChannelGoalEnd: return "channel.goal.end";
+                case StreamEventType.ChannelGoalProgress: return "channel.goal.progress";
+                case StreamEventType.ChannelHypeTrainBegin: return "channel.hype_train.begin";
+                case StreamEventType.ChannelHypeTrainEnd: return "channel.hype_train.end";
+                case StreamEventType.ChannelHypeTrainProgress: return "channel.hype_train.progress";
+                case StreamEventType.ChannelModeratorAdd: return "channel.moderator.add";
+                case StreamEventType.ChannelModeratorRemove: return "channel.moderator.remove";
+                case StreamEventType.ChannelPollBegin: return "channel.poll.begin";
+                case StreamEventType.ChannelPollEnd: return "channel.poll.end";
+                case StreamEventType.ChannelPollProgress: return "channel.poll.progress";
+                case StreamEventType.ChannelPredictionBegin: return "channel.prediction.begin";
+                case StreamEventType.ChannelPredictionEnd: return "channel.prediction.end";
+                case StreamEventType.ChannelPredictionLock: return "channel.prediction.lock";
+                case StreamEventType.ChannelPredictionProgress: return "channel.prediction.progress";
+                case StreamEventType.ChannelRaid: return "channel.raid";
+                case StreamEventType.ChannelSharedChatBegin: return "channel.shared_chat.begin";
+                case StreamEventType.ChannelSharedChatEnd: return "channel.shared_chat.end";
+                case StreamEventType.ChannelSharedChatUpdate: return "channel.shared_chat.update";
+                case StreamEventType.ChannelShieldModeBegin: return "channel.shield_mode.begin";
+                case StreamEventType.ChannelShieldModeEnd: return "channel.shield_mode.end";
+                case StreamEventType.ChannelShoutoutCreate: return "channel.shoutout.create";
+                case StreamEventType.ChannelShoutoutReceive: return "channel.shoutout.receive";
+                case StreamEventType.ChannelSubscribe: return "channel.subscribe";
+                case StreamEventType.ChannelSubscriptionEnd: return "channel.subscription.end";
+                case StreamEventType.ChannelSubscriptionGift: return "channel.subscription.gift";
+                case StreamEventType.ChannelSubscriptionMessage: return "channel.subscription.message";
+                case StreamEventType.ChannelSuspiciousUserMessage: return "channel.suspicious_user.message";
+                case StreamEventType.ChannelSuspiciousUserUpdate: return "channel.suspicious_user.update";
+                case StreamEventType.ChannelUnban: return "channel.unban";
+                case StreamEventType.ChannelUnbanRequestCreate: return "channel.unban_request.create";
+                case StreamEventType.ChannelUnbanRequestResolve: return "channel.unban_request.resolve";
+                case StreamEventType.ChannelUpdate: return "channel.update";
+                case StreamEventType.ChannelVipAdd: return "channel.vip.add";
+                case StreamEventType.ChannelVipRemove: return "channel.vip.remove";
+                case StreamEventType.ChannelWarningAcknowledge: return "channel.warning.acknowledge";
+                case StreamEventType.ChannelWarningSend: return "channel.warning.send";
+                case StreamEventType.StreamOffline: return "stream.offline";
+                case StreamEventType.StreamOnline: return "stream.online";
+                case StreamEventType.UserUpdate: return "user.update";
+                case StreamEventType.UserWhisperMessage: return "user.whisper.message";
+                case StreamEventType.ChannelFollowed: return "channel.followed";
+                case StreamEventType.ChannelRewardRedemptionUpdated: return "channel.reward.redemption.updated";
+                case StreamEventType.ChannelSubscriptionGifts: return "channel.subscription.gifts";
+                case StreamEventType.ChannelSubscriptionNew: return "channel.subscription.new";
+                case StreamEventType.ChannelSubscriptionRenewal: return "channel.subscription.renewal";
+                case StreamEventType.ChatMessageSent: return "chat.message.sent";
+                case StreamEventType.LivestreamMetadataUpdated: return "livestream.metadata.updated";
+                case StreamEventType.LivestreamStatusUpdated: return "livestream.status.updated";
+                case StreamEventType.ModerationBanned: return "moderation.banned";
+                case StreamEventType.ChannelCustomPowerUpRedemptionAdd: return "channel.custom_power_up_redemption.add";
             }
+            return "channel.ad_break.begin";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="StreamEventType_Chat"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamEventType_Chat(string value, out StreamEventType_Chat result)
+        {
+            switch (value)
+            {
+                case "channel.chat.message": result = StreamEventType_Chat.ChannelChatMessage; return true;
+                case "chat.message.sent": result = StreamEventType_Chat.ChatMessageSent; return true;
+            }
+            result = StreamEventType_Chat.ChannelChatMessage;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamEventType_Chat"/>.</summary>
+        public static StreamEventType_Chat ToStreamEventType_Chat(string value)
+        {
+            StreamEventType_Chat result;
+            if (TryToStreamEventType_Chat(value, out result)) return result;
             Log.Warn("Tentacle: unknown StreamEventType_Chat value \"" + value + "\"");
-            return StreamEventType_Chat.ChannelChatMessage;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="StreamEventType_Chat"/>.</summary>
         public static StreamEventType_Chat AsStreamEventType_Chat(JsonValue value)
         {
             return ToStreamEventType_Chat(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamEventType_Chat"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamEventType_Chat(JsonValue value, out StreamEventType_Chat result)
+        {
+            return TryToStreamEventType_Chat(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="StreamEventType_Chat"/> member, or returns the fallback.</summary>
@@ -1039,88 +2170,122 @@ namespace Tcl.Json
             return raw == null ? (StreamEventType_Chat?)null : ToStreamEventType_Chat(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="StreamEventType_NonChat"/>.</summary>
-        public static StreamEventType_NonChat ToStreamEventType_NonChat(string value)
+        /// <summary>Converts a <see cref="StreamEventType_Chat"/> to its wire string.</summary>
+        public static string ToWire(StreamEventType_Chat value)
         {
             switch (value)
             {
-                case "channel.ad_break.begin": return StreamEventType_NonChat.ChannelAdBreakBegin;
-                case "channel.ban": return StreamEventType_NonChat.ChannelBan;
-                case "channel.bits.use": return StreamEventType_NonChat.ChannelBitsUse;
-                case "channel.channel_points_automatic_reward_redemption.add": return StreamEventType_NonChat.ChannelChannelPointsAutomaticRewardRedemptionAdd;
-                case "channel.channel_points_custom_reward.add": return StreamEventType_NonChat.ChannelChannelPointsCustomRewardAdd;
-                case "channel.channel_points_custom_reward.remove": return StreamEventType_NonChat.ChannelChannelPointsCustomRewardRemove;
-                case "channel.channel_points_custom_reward.update": return StreamEventType_NonChat.ChannelChannelPointsCustomRewardUpdate;
-                case "channel.channel_points_custom_reward_redemption.add": return StreamEventType_NonChat.ChannelChannelPointsCustomRewardRedemptionAdd;
-                case "channel.channel_points_custom_reward_redemption.update": return StreamEventType_NonChat.ChannelChannelPointsCustomRewardRedemptionUpdate;
-                case "channel.charity_campaign.donate": return StreamEventType_NonChat.ChannelCharityCampaignDonate;
-                case "channel.charity_campaign.progress": return StreamEventType_NonChat.ChannelCharityCampaignProgress;
-                case "channel.charity_campaign.start": return StreamEventType_NonChat.ChannelCharityCampaignStart;
-                case "channel.charity_campaign.stop": return StreamEventType_NonChat.ChannelCharityCampaignStop;
-                case "channel.chat.clear": return StreamEventType_NonChat.ChannelChatClear;
-                case "channel.chat.clear_user_messages": return StreamEventType_NonChat.ChannelChatClearUserMessages;
-                case "channel.chat.message_delete": return StreamEventType_NonChat.ChannelChatMessageDelete;
-                case "channel.chat_settings.update": return StreamEventType_NonChat.ChannelChatSettingsUpdate;
-                case "channel.cheer": return StreamEventType_NonChat.ChannelCheer;
-                case "channel.follow": return StreamEventType_NonChat.ChannelFollow;
-                case "channel.goal.begin": return StreamEventType_NonChat.ChannelGoalBegin;
-                case "channel.goal.end": return StreamEventType_NonChat.ChannelGoalEnd;
-                case "channel.goal.progress": return StreamEventType_NonChat.ChannelGoalProgress;
-                case "channel.hype_train.begin": return StreamEventType_NonChat.ChannelHypeTrainBegin;
-                case "channel.hype_train.end": return StreamEventType_NonChat.ChannelHypeTrainEnd;
-                case "channel.hype_train.progress": return StreamEventType_NonChat.ChannelHypeTrainProgress;
-                case "channel.moderator.add": return StreamEventType_NonChat.ChannelModeratorAdd;
-                case "channel.moderator.remove": return StreamEventType_NonChat.ChannelModeratorRemove;
-                case "channel.poll.begin": return StreamEventType_NonChat.ChannelPollBegin;
-                case "channel.poll.end": return StreamEventType_NonChat.ChannelPollEnd;
-                case "channel.poll.progress": return StreamEventType_NonChat.ChannelPollProgress;
-                case "channel.prediction.begin": return StreamEventType_NonChat.ChannelPredictionBegin;
-                case "channel.prediction.end": return StreamEventType_NonChat.ChannelPredictionEnd;
-                case "channel.prediction.lock": return StreamEventType_NonChat.ChannelPredictionLock;
-                case "channel.prediction.progress": return StreamEventType_NonChat.ChannelPredictionProgress;
-                case "channel.raid": return StreamEventType_NonChat.ChannelRaid;
-                case "channel.shared_chat.begin": return StreamEventType_NonChat.ChannelSharedChatBegin;
-                case "channel.shared_chat.end": return StreamEventType_NonChat.ChannelSharedChatEnd;
-                case "channel.shared_chat.update": return StreamEventType_NonChat.ChannelSharedChatUpdate;
-                case "channel.shield_mode.begin": return StreamEventType_NonChat.ChannelShieldModeBegin;
-                case "channel.shield_mode.end": return StreamEventType_NonChat.ChannelShieldModeEnd;
-                case "channel.shoutout.create": return StreamEventType_NonChat.ChannelShoutoutCreate;
-                case "channel.shoutout.receive": return StreamEventType_NonChat.ChannelShoutoutReceive;
-                case "channel.subscribe": return StreamEventType_NonChat.ChannelSubscribe;
-                case "channel.subscription.end": return StreamEventType_NonChat.ChannelSubscriptionEnd;
-                case "channel.subscription.gift": return StreamEventType_NonChat.ChannelSubscriptionGift;
-                case "channel.subscription.message": return StreamEventType_NonChat.ChannelSubscriptionMessage;
-                case "channel.suspicious_user.message": return StreamEventType_NonChat.ChannelSuspiciousUserMessage;
-                case "channel.suspicious_user.update": return StreamEventType_NonChat.ChannelSuspiciousUserUpdate;
-                case "channel.unban": return StreamEventType_NonChat.ChannelUnban;
-                case "channel.unban_request.create": return StreamEventType_NonChat.ChannelUnbanRequestCreate;
-                case "channel.unban_request.resolve": return StreamEventType_NonChat.ChannelUnbanRequestResolve;
-                case "channel.update": return StreamEventType_NonChat.ChannelUpdate;
-                case "channel.vip.add": return StreamEventType_NonChat.ChannelVipAdd;
-                case "channel.vip.remove": return StreamEventType_NonChat.ChannelVipRemove;
-                case "channel.warning.acknowledge": return StreamEventType_NonChat.ChannelWarningAcknowledge;
-                case "channel.warning.send": return StreamEventType_NonChat.ChannelWarningSend;
-                case "stream.offline": return StreamEventType_NonChat.StreamOffline;
-                case "stream.online": return StreamEventType_NonChat.StreamOnline;
-                case "user.update": return StreamEventType_NonChat.UserUpdate;
-                case "user.whisper.message": return StreamEventType_NonChat.UserWhisperMessage;
-                case "channel.followed": return StreamEventType_NonChat.ChannelFollowed;
-                case "channel.reward.redemption.updated": return StreamEventType_NonChat.ChannelRewardRedemptionUpdated;
-                case "channel.subscription.gifts": return StreamEventType_NonChat.ChannelSubscriptionGifts;
-                case "channel.subscription.new": return StreamEventType_NonChat.ChannelSubscriptionNew;
-                case "channel.subscription.renewal": return StreamEventType_NonChat.ChannelSubscriptionRenewal;
-                case "livestream.metadata.updated": return StreamEventType_NonChat.LivestreamMetadataUpdated;
-                case "livestream.status.updated": return StreamEventType_NonChat.LivestreamStatusUpdated;
-                case "moderation.banned": return StreamEventType_NonChat.ModerationBanned;
+                case StreamEventType_Chat.ChannelChatMessage: return "channel.chat.message";
+                case StreamEventType_Chat.ChatMessageSent: return "chat.message.sent";
             }
+            return "channel.chat.message";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="StreamEventType_NonChat"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamEventType_NonChat(string value, out StreamEventType_NonChat result)
+        {
+            switch (value)
+            {
+                case "channel.ad_break.begin": result = StreamEventType_NonChat.ChannelAdBreakBegin; return true;
+                case "channel.ban": result = StreamEventType_NonChat.ChannelBan; return true;
+                case "channel.bits.use": result = StreamEventType_NonChat.ChannelBitsUse; return true;
+                case "channel.channel_points_automatic_reward_redemption.add": result = StreamEventType_NonChat.ChannelChannelPointsAutomaticRewardRedemptionAdd; return true;
+                case "channel.channel_points_custom_reward.add": result = StreamEventType_NonChat.ChannelChannelPointsCustomRewardAdd; return true;
+                case "channel.channel_points_custom_reward.remove": result = StreamEventType_NonChat.ChannelChannelPointsCustomRewardRemove; return true;
+                case "channel.channel_points_custom_reward.update": result = StreamEventType_NonChat.ChannelChannelPointsCustomRewardUpdate; return true;
+                case "channel.channel_points_custom_reward_redemption.add": result = StreamEventType_NonChat.ChannelChannelPointsCustomRewardRedemptionAdd; return true;
+                case "channel.channel_points_custom_reward_redemption.update": result = StreamEventType_NonChat.ChannelChannelPointsCustomRewardRedemptionUpdate; return true;
+                case "channel.charity_campaign.donate": result = StreamEventType_NonChat.ChannelCharityCampaignDonate; return true;
+                case "channel.charity_campaign.progress": result = StreamEventType_NonChat.ChannelCharityCampaignProgress; return true;
+                case "channel.charity_campaign.start": result = StreamEventType_NonChat.ChannelCharityCampaignStart; return true;
+                case "channel.charity_campaign.stop": result = StreamEventType_NonChat.ChannelCharityCampaignStop; return true;
+                case "channel.chat.clear": result = StreamEventType_NonChat.ChannelChatClear; return true;
+                case "channel.chat.clear_user_messages": result = StreamEventType_NonChat.ChannelChatClearUserMessages; return true;
+                case "channel.chat.message_delete": result = StreamEventType_NonChat.ChannelChatMessageDelete; return true;
+                case "channel.chat_settings.update": result = StreamEventType_NonChat.ChannelChatSettingsUpdate; return true;
+                case "channel.cheer": result = StreamEventType_NonChat.ChannelCheer; return true;
+                case "channel.follow": result = StreamEventType_NonChat.ChannelFollow; return true;
+                case "channel.goal.begin": result = StreamEventType_NonChat.ChannelGoalBegin; return true;
+                case "channel.goal.end": result = StreamEventType_NonChat.ChannelGoalEnd; return true;
+                case "channel.goal.progress": result = StreamEventType_NonChat.ChannelGoalProgress; return true;
+                case "channel.hype_train.begin": result = StreamEventType_NonChat.ChannelHypeTrainBegin; return true;
+                case "channel.hype_train.end": result = StreamEventType_NonChat.ChannelHypeTrainEnd; return true;
+                case "channel.hype_train.progress": result = StreamEventType_NonChat.ChannelHypeTrainProgress; return true;
+                case "channel.moderator.add": result = StreamEventType_NonChat.ChannelModeratorAdd; return true;
+                case "channel.moderator.remove": result = StreamEventType_NonChat.ChannelModeratorRemove; return true;
+                case "channel.poll.begin": result = StreamEventType_NonChat.ChannelPollBegin; return true;
+                case "channel.poll.end": result = StreamEventType_NonChat.ChannelPollEnd; return true;
+                case "channel.poll.progress": result = StreamEventType_NonChat.ChannelPollProgress; return true;
+                case "channel.prediction.begin": result = StreamEventType_NonChat.ChannelPredictionBegin; return true;
+                case "channel.prediction.end": result = StreamEventType_NonChat.ChannelPredictionEnd; return true;
+                case "channel.prediction.lock": result = StreamEventType_NonChat.ChannelPredictionLock; return true;
+                case "channel.prediction.progress": result = StreamEventType_NonChat.ChannelPredictionProgress; return true;
+                case "channel.raid": result = StreamEventType_NonChat.ChannelRaid; return true;
+                case "channel.shared_chat.begin": result = StreamEventType_NonChat.ChannelSharedChatBegin; return true;
+                case "channel.shared_chat.end": result = StreamEventType_NonChat.ChannelSharedChatEnd; return true;
+                case "channel.shared_chat.update": result = StreamEventType_NonChat.ChannelSharedChatUpdate; return true;
+                case "channel.shield_mode.begin": result = StreamEventType_NonChat.ChannelShieldModeBegin; return true;
+                case "channel.shield_mode.end": result = StreamEventType_NonChat.ChannelShieldModeEnd; return true;
+                case "channel.shoutout.create": result = StreamEventType_NonChat.ChannelShoutoutCreate; return true;
+                case "channel.shoutout.receive": result = StreamEventType_NonChat.ChannelShoutoutReceive; return true;
+                case "channel.subscribe": result = StreamEventType_NonChat.ChannelSubscribe; return true;
+                case "channel.subscription.end": result = StreamEventType_NonChat.ChannelSubscriptionEnd; return true;
+                case "channel.subscription.gift": result = StreamEventType_NonChat.ChannelSubscriptionGift; return true;
+                case "channel.subscription.message": result = StreamEventType_NonChat.ChannelSubscriptionMessage; return true;
+                case "channel.suspicious_user.message": result = StreamEventType_NonChat.ChannelSuspiciousUserMessage; return true;
+                case "channel.suspicious_user.update": result = StreamEventType_NonChat.ChannelSuspiciousUserUpdate; return true;
+                case "channel.unban": result = StreamEventType_NonChat.ChannelUnban; return true;
+                case "channel.unban_request.create": result = StreamEventType_NonChat.ChannelUnbanRequestCreate; return true;
+                case "channel.unban_request.resolve": result = StreamEventType_NonChat.ChannelUnbanRequestResolve; return true;
+                case "channel.update": result = StreamEventType_NonChat.ChannelUpdate; return true;
+                case "channel.vip.add": result = StreamEventType_NonChat.ChannelVipAdd; return true;
+                case "channel.vip.remove": result = StreamEventType_NonChat.ChannelVipRemove; return true;
+                case "channel.warning.acknowledge": result = StreamEventType_NonChat.ChannelWarningAcknowledge; return true;
+                case "channel.warning.send": result = StreamEventType_NonChat.ChannelWarningSend; return true;
+                case "stream.offline": result = StreamEventType_NonChat.StreamOffline; return true;
+                case "stream.online": result = StreamEventType_NonChat.StreamOnline; return true;
+                case "user.update": result = StreamEventType_NonChat.UserUpdate; return true;
+                case "user.whisper.message": result = StreamEventType_NonChat.UserWhisperMessage; return true;
+                case "channel.followed": result = StreamEventType_NonChat.ChannelFollowed; return true;
+                case "channel.reward.redemption.updated": result = StreamEventType_NonChat.ChannelRewardRedemptionUpdated; return true;
+                case "channel.subscription.gifts": result = StreamEventType_NonChat.ChannelSubscriptionGifts; return true;
+                case "channel.subscription.new": result = StreamEventType_NonChat.ChannelSubscriptionNew; return true;
+                case "channel.subscription.renewal": result = StreamEventType_NonChat.ChannelSubscriptionRenewal; return true;
+                case "livestream.metadata.updated": result = StreamEventType_NonChat.LivestreamMetadataUpdated; return true;
+                case "livestream.status.updated": result = StreamEventType_NonChat.LivestreamStatusUpdated; return true;
+                case "moderation.banned": result = StreamEventType_NonChat.ModerationBanned; return true;
+                case "channel.custom_power_up_redemption.add": result = StreamEventType_NonChat.ChannelCustomPowerUpRedemptionAdd; return true;
+            }
+            result = StreamEventType_NonChat.ChannelAdBreakBegin;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamEventType_NonChat"/>.</summary>
+        public static StreamEventType_NonChat ToStreamEventType_NonChat(string value)
+        {
+            StreamEventType_NonChat result;
+            if (TryToStreamEventType_NonChat(value, out result)) return result;
             Log.Warn("Tentacle: unknown StreamEventType_NonChat value \"" + value + "\"");
-            return StreamEventType_NonChat.ChannelAdBreakBegin;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="StreamEventType_NonChat"/>.</summary>
         public static StreamEventType_NonChat AsStreamEventType_NonChat(JsonValue value)
         {
             return ToStreamEventType_NonChat(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamEventType_NonChat"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamEventType_NonChat(JsonValue value, out StreamEventType_NonChat result)
+        {
+            return TryToStreamEventType_NonChat(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="StreamEventType_NonChat"/> member, or returns the fallback.</summary>
@@ -1139,22 +2304,122 @@ namespace Tcl.Json
             return raw == null ? (StreamEventType_NonChat?)null : ToStreamEventType_NonChat(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_Boolean"/>.</summary>
-        public static CustomEventTriggerOp_Boolean ToCustomEventTriggerOp_Boolean(string value)
+        /// <summary>Converts a <see cref="StreamEventType_NonChat"/> to its wire string.</summary>
+        public static string ToWire(StreamEventType_NonChat value)
         {
             switch (value)
             {
-                case "true": return CustomEventTriggerOp_Boolean.IsTrue;
-                case "false": return CustomEventTriggerOp_Boolean.IsFalse;
+                case StreamEventType_NonChat.ChannelAdBreakBegin: return "channel.ad_break.begin";
+                case StreamEventType_NonChat.ChannelBan: return "channel.ban";
+                case StreamEventType_NonChat.ChannelBitsUse: return "channel.bits.use";
+                case StreamEventType_NonChat.ChannelChannelPointsAutomaticRewardRedemptionAdd: return "channel.channel_points_automatic_reward_redemption.add";
+                case StreamEventType_NonChat.ChannelChannelPointsCustomRewardAdd: return "channel.channel_points_custom_reward.add";
+                case StreamEventType_NonChat.ChannelChannelPointsCustomRewardRemove: return "channel.channel_points_custom_reward.remove";
+                case StreamEventType_NonChat.ChannelChannelPointsCustomRewardUpdate: return "channel.channel_points_custom_reward.update";
+                case StreamEventType_NonChat.ChannelChannelPointsCustomRewardRedemptionAdd: return "channel.channel_points_custom_reward_redemption.add";
+                case StreamEventType_NonChat.ChannelChannelPointsCustomRewardRedemptionUpdate: return "channel.channel_points_custom_reward_redemption.update";
+                case StreamEventType_NonChat.ChannelCharityCampaignDonate: return "channel.charity_campaign.donate";
+                case StreamEventType_NonChat.ChannelCharityCampaignProgress: return "channel.charity_campaign.progress";
+                case StreamEventType_NonChat.ChannelCharityCampaignStart: return "channel.charity_campaign.start";
+                case StreamEventType_NonChat.ChannelCharityCampaignStop: return "channel.charity_campaign.stop";
+                case StreamEventType_NonChat.ChannelChatClear: return "channel.chat.clear";
+                case StreamEventType_NonChat.ChannelChatClearUserMessages: return "channel.chat.clear_user_messages";
+                case StreamEventType_NonChat.ChannelChatMessageDelete: return "channel.chat.message_delete";
+                case StreamEventType_NonChat.ChannelChatSettingsUpdate: return "channel.chat_settings.update";
+                case StreamEventType_NonChat.ChannelCheer: return "channel.cheer";
+                case StreamEventType_NonChat.ChannelFollow: return "channel.follow";
+                case StreamEventType_NonChat.ChannelGoalBegin: return "channel.goal.begin";
+                case StreamEventType_NonChat.ChannelGoalEnd: return "channel.goal.end";
+                case StreamEventType_NonChat.ChannelGoalProgress: return "channel.goal.progress";
+                case StreamEventType_NonChat.ChannelHypeTrainBegin: return "channel.hype_train.begin";
+                case StreamEventType_NonChat.ChannelHypeTrainEnd: return "channel.hype_train.end";
+                case StreamEventType_NonChat.ChannelHypeTrainProgress: return "channel.hype_train.progress";
+                case StreamEventType_NonChat.ChannelModeratorAdd: return "channel.moderator.add";
+                case StreamEventType_NonChat.ChannelModeratorRemove: return "channel.moderator.remove";
+                case StreamEventType_NonChat.ChannelPollBegin: return "channel.poll.begin";
+                case StreamEventType_NonChat.ChannelPollEnd: return "channel.poll.end";
+                case StreamEventType_NonChat.ChannelPollProgress: return "channel.poll.progress";
+                case StreamEventType_NonChat.ChannelPredictionBegin: return "channel.prediction.begin";
+                case StreamEventType_NonChat.ChannelPredictionEnd: return "channel.prediction.end";
+                case StreamEventType_NonChat.ChannelPredictionLock: return "channel.prediction.lock";
+                case StreamEventType_NonChat.ChannelPredictionProgress: return "channel.prediction.progress";
+                case StreamEventType_NonChat.ChannelRaid: return "channel.raid";
+                case StreamEventType_NonChat.ChannelSharedChatBegin: return "channel.shared_chat.begin";
+                case StreamEventType_NonChat.ChannelSharedChatEnd: return "channel.shared_chat.end";
+                case StreamEventType_NonChat.ChannelSharedChatUpdate: return "channel.shared_chat.update";
+                case StreamEventType_NonChat.ChannelShieldModeBegin: return "channel.shield_mode.begin";
+                case StreamEventType_NonChat.ChannelShieldModeEnd: return "channel.shield_mode.end";
+                case StreamEventType_NonChat.ChannelShoutoutCreate: return "channel.shoutout.create";
+                case StreamEventType_NonChat.ChannelShoutoutReceive: return "channel.shoutout.receive";
+                case StreamEventType_NonChat.ChannelSubscribe: return "channel.subscribe";
+                case StreamEventType_NonChat.ChannelSubscriptionEnd: return "channel.subscription.end";
+                case StreamEventType_NonChat.ChannelSubscriptionGift: return "channel.subscription.gift";
+                case StreamEventType_NonChat.ChannelSubscriptionMessage: return "channel.subscription.message";
+                case StreamEventType_NonChat.ChannelSuspiciousUserMessage: return "channel.suspicious_user.message";
+                case StreamEventType_NonChat.ChannelSuspiciousUserUpdate: return "channel.suspicious_user.update";
+                case StreamEventType_NonChat.ChannelUnban: return "channel.unban";
+                case StreamEventType_NonChat.ChannelUnbanRequestCreate: return "channel.unban_request.create";
+                case StreamEventType_NonChat.ChannelUnbanRequestResolve: return "channel.unban_request.resolve";
+                case StreamEventType_NonChat.ChannelUpdate: return "channel.update";
+                case StreamEventType_NonChat.ChannelVipAdd: return "channel.vip.add";
+                case StreamEventType_NonChat.ChannelVipRemove: return "channel.vip.remove";
+                case StreamEventType_NonChat.ChannelWarningAcknowledge: return "channel.warning.acknowledge";
+                case StreamEventType_NonChat.ChannelWarningSend: return "channel.warning.send";
+                case StreamEventType_NonChat.StreamOffline: return "stream.offline";
+                case StreamEventType_NonChat.StreamOnline: return "stream.online";
+                case StreamEventType_NonChat.UserUpdate: return "user.update";
+                case StreamEventType_NonChat.UserWhisperMessage: return "user.whisper.message";
+                case StreamEventType_NonChat.ChannelFollowed: return "channel.followed";
+                case StreamEventType_NonChat.ChannelRewardRedemptionUpdated: return "channel.reward.redemption.updated";
+                case StreamEventType_NonChat.ChannelSubscriptionGifts: return "channel.subscription.gifts";
+                case StreamEventType_NonChat.ChannelSubscriptionNew: return "channel.subscription.new";
+                case StreamEventType_NonChat.ChannelSubscriptionRenewal: return "channel.subscription.renewal";
+                case StreamEventType_NonChat.LivestreamMetadataUpdated: return "livestream.metadata.updated";
+                case StreamEventType_NonChat.LivestreamStatusUpdated: return "livestream.status.updated";
+                case StreamEventType_NonChat.ModerationBanned: return "moderation.banned";
+                case StreamEventType_NonChat.ChannelCustomPowerUpRedemptionAdd: return "channel.custom_power_up_redemption.add";
             }
+            return "channel.ad_break.begin";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomEventTriggerOp_Boolean"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomEventTriggerOp_Boolean(string value, out CustomEventTriggerOp_Boolean result)
+        {
+            switch (value)
+            {
+                case "true": result = CustomEventTriggerOp_Boolean.IsTrue; return true;
+                case "false": result = CustomEventTriggerOp_Boolean.IsFalse; return true;
+            }
+            result = CustomEventTriggerOp_Boolean.IsTrue;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_Boolean"/>.</summary>
+        public static CustomEventTriggerOp_Boolean ToCustomEventTriggerOp_Boolean(string value)
+        {
+            CustomEventTriggerOp_Boolean result;
+            if (TryToCustomEventTriggerOp_Boolean(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomEventTriggerOp_Boolean value \"" + value + "\"");
-            return CustomEventTriggerOp_Boolean.IsTrue;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomEventTriggerOp_Boolean"/>.</summary>
         public static CustomEventTriggerOp_Boolean AsCustomEventTriggerOp_Boolean(JsonValue value)
         {
             return ToCustomEventTriggerOp_Boolean(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomEventTriggerOp_Boolean"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomEventTriggerOp_Boolean(JsonValue value, out CustomEventTriggerOp_Boolean result)
+        {
+            return TryToCustomEventTriggerOp_Boolean(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomEventTriggerOp_Boolean"/> member, or returns the fallback.</summary>
@@ -1173,25 +2438,58 @@ namespace Tcl.Json
             return raw == null ? (CustomEventTriggerOp_Boolean?)null : ToCustomEventTriggerOp_Boolean(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_String"/>.</summary>
-        public static CustomEventTriggerOp_String ToCustomEventTriggerOp_String(string value)
+        /// <summary>Converts a <see cref="CustomEventTriggerOp_Boolean"/> to its wire string.</summary>
+        public static string ToWire(CustomEventTriggerOp_Boolean value)
         {
             switch (value)
             {
-                case "=": return CustomEventTriggerOp_String.Equal;
-                case "!=": return CustomEventTriggerOp_String.NotEqual;
-                case "contains": return CustomEventTriggerOp_String.Contains;
-                case "startsWith": return CustomEventTriggerOp_String.StartsWith;
-                case "endsWith": return CustomEventTriggerOp_String.EndsWith;
+                case CustomEventTriggerOp_Boolean.IsTrue: return "true";
+                case CustomEventTriggerOp_Boolean.IsFalse: return "false";
             }
+            return "true";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomEventTriggerOp_String"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomEventTriggerOp_String(string value, out CustomEventTriggerOp_String result)
+        {
+            switch (value)
+            {
+                case "=": result = CustomEventTriggerOp_String.Equal; return true;
+                case "!=": result = CustomEventTriggerOp_String.NotEqual; return true;
+                case "contains": result = CustomEventTriggerOp_String.Contains; return true;
+                case "startsWith": result = CustomEventTriggerOp_String.StartsWith; return true;
+                case "endsWith": result = CustomEventTriggerOp_String.EndsWith; return true;
+            }
+            result = CustomEventTriggerOp_String.Equal;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_String"/>.</summary>
+        public static CustomEventTriggerOp_String ToCustomEventTriggerOp_String(string value)
+        {
+            CustomEventTriggerOp_String result;
+            if (TryToCustomEventTriggerOp_String(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomEventTriggerOp_String value \"" + value + "\"");
-            return CustomEventTriggerOp_String.Equal;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomEventTriggerOp_String"/>.</summary>
         public static CustomEventTriggerOp_String AsCustomEventTriggerOp_String(JsonValue value)
         {
             return ToCustomEventTriggerOp_String(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomEventTriggerOp_String"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomEventTriggerOp_String(JsonValue value, out CustomEventTriggerOp_String result)
+        {
+            return TryToCustomEventTriggerOp_String(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomEventTriggerOp_String"/> member, or returns the fallback.</summary>
@@ -1210,26 +2508,62 @@ namespace Tcl.Json
             return raw == null ? (CustomEventTriggerOp_String?)null : ToCustomEventTriggerOp_String(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_Number"/>.</summary>
-        public static CustomEventTriggerOp_Number ToCustomEventTriggerOp_Number(string value)
+        /// <summary>Converts a <see cref="CustomEventTriggerOp_String"/> to its wire string.</summary>
+        public static string ToWire(CustomEventTriggerOp_String value)
         {
             switch (value)
             {
-                case "=": return CustomEventTriggerOp_Number.Equal;
-                case "!=": return CustomEventTriggerOp_Number.NotEqual;
-                case ">": return CustomEventTriggerOp_Number.GreaterThan;
-                case "<": return CustomEventTriggerOp_Number.LessThan;
-                case ">=": return CustomEventTriggerOp_Number.GreaterThanOrEqual;
-                case "<=": return CustomEventTriggerOp_Number.LessThanOrEqual;
+                case CustomEventTriggerOp_String.Equal: return "=";
+                case CustomEventTriggerOp_String.NotEqual: return "!=";
+                case CustomEventTriggerOp_String.Contains: return "contains";
+                case CustomEventTriggerOp_String.StartsWith: return "startsWith";
+                case CustomEventTriggerOp_String.EndsWith: return "endsWith";
             }
+            return "=";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomEventTriggerOp_Number"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomEventTriggerOp_Number(string value, out CustomEventTriggerOp_Number result)
+        {
+            switch (value)
+            {
+                case "=": result = CustomEventTriggerOp_Number.Equal; return true;
+                case "!=": result = CustomEventTriggerOp_Number.NotEqual; return true;
+                case ">": result = CustomEventTriggerOp_Number.GreaterThan; return true;
+                case "<": result = CustomEventTriggerOp_Number.LessThan; return true;
+                case ">=": result = CustomEventTriggerOp_Number.GreaterThanOrEqual; return true;
+                case "<=": result = CustomEventTriggerOp_Number.LessThanOrEqual; return true;
+            }
+            result = CustomEventTriggerOp_Number.Equal;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_Number"/>.</summary>
+        public static CustomEventTriggerOp_Number ToCustomEventTriggerOp_Number(string value)
+        {
+            CustomEventTriggerOp_Number result;
+            if (TryToCustomEventTriggerOp_Number(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomEventTriggerOp_Number value \"" + value + "\"");
-            return CustomEventTriggerOp_Number.Equal;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomEventTriggerOp_Number"/>.</summary>
         public static CustomEventTriggerOp_Number AsCustomEventTriggerOp_Number(JsonValue value)
         {
             return ToCustomEventTriggerOp_Number(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomEventTriggerOp_Number"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomEventTriggerOp_Number(JsonValue value, out CustomEventTriggerOp_Number result)
+        {
+            return TryToCustomEventTriggerOp_Number(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomEventTriggerOp_Number"/> member, or returns the fallback.</summary>
@@ -1248,22 +2582,59 @@ namespace Tcl.Json
             return raw == null ? (CustomEventTriggerOp_Number?)null : ToCustomEventTriggerOp_Number(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_Enum"/>.</summary>
-        public static CustomEventTriggerOp_Enum ToCustomEventTriggerOp_Enum(string value)
+        /// <summary>Converts a <see cref="CustomEventTriggerOp_Number"/> to its wire string.</summary>
+        public static string ToWire(CustomEventTriggerOp_Number value)
         {
             switch (value)
             {
-                case "=": return CustomEventTriggerOp_Enum.Equal;
-                case "!=": return CustomEventTriggerOp_Enum.NotEqual;
+                case CustomEventTriggerOp_Number.Equal: return "=";
+                case CustomEventTriggerOp_Number.NotEqual: return "!=";
+                case CustomEventTriggerOp_Number.GreaterThan: return ">";
+                case CustomEventTriggerOp_Number.LessThan: return "<";
+                case CustomEventTriggerOp_Number.GreaterThanOrEqual: return ">=";
+                case CustomEventTriggerOp_Number.LessThanOrEqual: return "<=";
             }
+            return "=";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomEventTriggerOp_Enum"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomEventTriggerOp_Enum(string value, out CustomEventTriggerOp_Enum result)
+        {
+            switch (value)
+            {
+                case "=": result = CustomEventTriggerOp_Enum.Equal; return true;
+                case "!=": result = CustomEventTriggerOp_Enum.NotEqual; return true;
+            }
+            result = CustomEventTriggerOp_Enum.Equal;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp_Enum"/>.</summary>
+        public static CustomEventTriggerOp_Enum ToCustomEventTriggerOp_Enum(string value)
+        {
+            CustomEventTriggerOp_Enum result;
+            if (TryToCustomEventTriggerOp_Enum(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomEventTriggerOp_Enum value \"" + value + "\"");
-            return CustomEventTriggerOp_Enum.Equal;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomEventTriggerOp_Enum"/>.</summary>
         public static CustomEventTriggerOp_Enum AsCustomEventTriggerOp_Enum(JsonValue value)
         {
             return ToCustomEventTriggerOp_Enum(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomEventTriggerOp_Enum"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomEventTriggerOp_Enum(JsonValue value, out CustomEventTriggerOp_Enum result)
+        {
+            return TryToCustomEventTriggerOp_Enum(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomEventTriggerOp_Enum"/> member, or returns the fallback.</summary>
@@ -1282,31 +2653,64 @@ namespace Tcl.Json
             return raw == null ? (CustomEventTriggerOp_Enum?)null : ToCustomEventTriggerOp_Enum(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp"/>.</summary>
-        public static CustomEventTriggerOp ToCustomEventTriggerOp(string value)
+        /// <summary>Converts a <see cref="CustomEventTriggerOp_Enum"/> to its wire string.</summary>
+        public static string ToWire(CustomEventTriggerOp_Enum value)
         {
             switch (value)
             {
-                case "true": return CustomEventTriggerOp.IsTrue;
-                case "false": return CustomEventTriggerOp.IsFalse;
-                case "=": return CustomEventTriggerOp.Equal;
-                case "!=": return CustomEventTriggerOp.NotEqual;
-                case "contains": return CustomEventTriggerOp.Contains;
-                case "startsWith": return CustomEventTriggerOp.StartsWith;
-                case "endsWith": return CustomEventTriggerOp.EndsWith;
-                case ">": return CustomEventTriggerOp.GreaterThan;
-                case "<": return CustomEventTriggerOp.LessThan;
-                case ">=": return CustomEventTriggerOp.GreaterThanOrEqual;
-                case "<=": return CustomEventTriggerOp.LessThanOrEqual;
+                case CustomEventTriggerOp_Enum.Equal: return "=";
+                case CustomEventTriggerOp_Enum.NotEqual: return "!=";
             }
+            return "=";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomEventTriggerOp"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomEventTriggerOp(string value, out CustomEventTriggerOp result)
+        {
+            switch (value)
+            {
+                case "true": result = CustomEventTriggerOp.IsTrue; return true;
+                case "false": result = CustomEventTriggerOp.IsFalse; return true;
+                case "=": result = CustomEventTriggerOp.Equal; return true;
+                case "!=": result = CustomEventTriggerOp.NotEqual; return true;
+                case "contains": result = CustomEventTriggerOp.Contains; return true;
+                case "startsWith": result = CustomEventTriggerOp.StartsWith; return true;
+                case "endsWith": result = CustomEventTriggerOp.EndsWith; return true;
+                case ">": result = CustomEventTriggerOp.GreaterThan; return true;
+                case "<": result = CustomEventTriggerOp.LessThan; return true;
+                case ">=": result = CustomEventTriggerOp.GreaterThanOrEqual; return true;
+                case "<=": result = CustomEventTriggerOp.LessThanOrEqual; return true;
+            }
+            result = CustomEventTriggerOp.IsTrue;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomEventTriggerOp"/>.</summary>
+        public static CustomEventTriggerOp ToCustomEventTriggerOp(string value)
+        {
+            CustomEventTriggerOp result;
+            if (TryToCustomEventTriggerOp(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomEventTriggerOp value \"" + value + "\"");
-            return CustomEventTriggerOp.IsTrue;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomEventTriggerOp"/>.</summary>
         public static CustomEventTriggerOp AsCustomEventTriggerOp(JsonValue value)
         {
             return ToCustomEventTriggerOp(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomEventTriggerOp"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomEventTriggerOp(JsonValue value, out CustomEventTriggerOp result)
+        {
+            return TryToCustomEventTriggerOp(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomEventTriggerOp"/> member, or returns the fallback.</summary>
@@ -1325,22 +2729,64 @@ namespace Tcl.Json
             return raw == null ? (CustomEventTriggerOp?)null : ToCustomEventTriggerOp(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomEventConditionsMode"/>.</summary>
-        public static CustomEventConditionsMode ToCustomEventConditionsMode(string value)
+        /// <summary>Converts a <see cref="CustomEventTriggerOp"/> to its wire string.</summary>
+        public static string ToWire(CustomEventTriggerOp value)
         {
             switch (value)
             {
-                case "any": return CustomEventConditionsMode.Any;
-                case "all": return CustomEventConditionsMode.All;
+                case CustomEventTriggerOp.IsTrue: return "true";
+                case CustomEventTriggerOp.IsFalse: return "false";
+                case CustomEventTriggerOp.Equal: return "=";
+                case CustomEventTriggerOp.NotEqual: return "!=";
+                case CustomEventTriggerOp.Contains: return "contains";
+                case CustomEventTriggerOp.StartsWith: return "startsWith";
+                case CustomEventTriggerOp.EndsWith: return "endsWith";
+                case CustomEventTriggerOp.GreaterThan: return ">";
+                case CustomEventTriggerOp.LessThan: return "<";
+                case CustomEventTriggerOp.GreaterThanOrEqual: return ">=";
+                case CustomEventTriggerOp.LessThanOrEqual: return "<=";
             }
+            return "true";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomEventConditionsMode"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomEventConditionsMode(string value, out CustomEventConditionsMode result)
+        {
+            switch (value)
+            {
+                case "any": result = CustomEventConditionsMode.Any; return true;
+                case "all": result = CustomEventConditionsMode.All; return true;
+            }
+            result = CustomEventConditionsMode.Any;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomEventConditionsMode"/>.</summary>
+        public static CustomEventConditionsMode ToCustomEventConditionsMode(string value)
+        {
+            CustomEventConditionsMode result;
+            if (TryToCustomEventConditionsMode(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomEventConditionsMode value \"" + value + "\"");
-            return CustomEventConditionsMode.Any;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomEventConditionsMode"/>.</summary>
         public static CustomEventConditionsMode AsCustomEventConditionsMode(JsonValue value)
         {
             return ToCustomEventConditionsMode(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomEventConditionsMode"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomEventConditionsMode(JsonValue value, out CustomEventConditionsMode result)
+        {
+            return TryToCustomEventConditionsMode(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomEventConditionsMode"/> member, or returns the fallback.</summary>
@@ -1359,22 +2805,195 @@ namespace Tcl.Json
             return raw == null ? (CustomEventConditionsMode?)null : ToCustomEventConditionsMode(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="BotCommandTriggerType"/>.</summary>
-        public static BotCommandTriggerType ToBotCommandTriggerType(string value)
+        /// <summary>Converts a <see cref="CustomEventConditionsMode"/> to its wire string.</summary>
+        public static string ToWire(CustomEventConditionsMode value)
         {
             switch (value)
             {
-                case "command": return BotCommandTriggerType.Command;
-                case "phrase": return BotCommandTriggerType.Phrase;
+                case CustomEventConditionsMode.Any: return "any";
+                case CustomEventConditionsMode.All: return "all";
             }
+            return "any";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="TimerState"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToTimerState(string value, out TimerState result)
+        {
+            switch (value)
+            {
+                case "stopped": result = TimerState.Stopped; return true;
+                case "running": result = TimerState.Running; return true;
+                case "paused": result = TimerState.Paused; return true;
+            }
+            result = TimerState.Stopped;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="TimerState"/>.</summary>
+        public static TimerState ToTimerState(string value)
+        {
+            TimerState result;
+            if (TryToTimerState(value, out result)) return result;
+            Log.Warn("Tentacle: unknown TimerState value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="TimerState"/>.</summary>
+        public static TimerState AsTimerState(JsonValue value)
+        {
+            return ToTimerState(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="TimerState"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsTimerState(JsonValue value, out TimerState result)
+        {
+            return TryToTimerState(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="TimerState"/> member, or returns the fallback.</summary>
+        public static TimerState ReadTimerState(JsonValue obj, string key, TimerState fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToTimerState(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="TimerState"/> member, or null when absent.</summary>
+        public static TimerState? ReadNullableTimerState(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (TimerState?)null : ToTimerState(raw);
+        }
+
+        /// <summary>Converts a <see cref="TimerState"/> to its wire string.</summary>
+        public static string ToWire(TimerState value)
+        {
+            switch (value)
+            {
+                case TimerState.Stopped: return "stopped";
+                case TimerState.Running: return "running";
+                case TimerState.Paused: return "paused";
+            }
+            return "stopped";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="DefinitionResult"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToDefinitionResult(string value, out DefinitionResult result)
+        {
+            switch (value)
+            {
+                case "success": result = DefinitionResult.Success; return true;
+                case "notFound": result = DefinitionResult.NotFound; return true;
+                case "nameTaken": result = DefinitionResult.NameTaken; return true;
+                case "failed": result = DefinitionResult.Failed; return true;
+            }
+            result = DefinitionResult.Success;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="DefinitionResult"/>.</summary>
+        public static DefinitionResult ToDefinitionResult(string value)
+        {
+            DefinitionResult result;
+            if (TryToDefinitionResult(value, out result)) return result;
+            Log.Warn("Tentacle: unknown DefinitionResult value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="DefinitionResult"/>.</summary>
+        public static DefinitionResult AsDefinitionResult(JsonValue value)
+        {
+            return ToDefinitionResult(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="DefinitionResult"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsDefinitionResult(JsonValue value, out DefinitionResult result)
+        {
+            return TryToDefinitionResult(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="DefinitionResult"/> member, or returns the fallback.</summary>
+        public static DefinitionResult ReadDefinitionResult(JsonValue obj, string key, DefinitionResult fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToDefinitionResult(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="DefinitionResult"/> member, or null when absent.</summary>
+        public static DefinitionResult? ReadNullableDefinitionResult(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (DefinitionResult?)null : ToDefinitionResult(raw);
+        }
+
+        /// <summary>Converts a <see cref="DefinitionResult"/> to its wire string.</summary>
+        public static string ToWire(DefinitionResult value)
+        {
+            switch (value)
+            {
+                case DefinitionResult.Success: return "success";
+                case DefinitionResult.NotFound: return "notFound";
+                case DefinitionResult.NameTaken: return "nameTaken";
+                case DefinitionResult.Failed: return "failed";
+            }
+            return "success";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="BotCommandTriggerType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToBotCommandTriggerType(string value, out BotCommandTriggerType result)
+        {
+            switch (value)
+            {
+                case "command": result = BotCommandTriggerType.Command; return true;
+                case "phrase": result = BotCommandTriggerType.Phrase; return true;
+            }
+            result = BotCommandTriggerType.Command;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="BotCommandTriggerType"/>.</summary>
+        public static BotCommandTriggerType ToBotCommandTriggerType(string value)
+        {
+            BotCommandTriggerType result;
+            if (TryToBotCommandTriggerType(value, out result)) return result;
             Log.Warn("Tentacle: unknown BotCommandTriggerType value \"" + value + "\"");
-            return BotCommandTriggerType.Command;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="BotCommandTriggerType"/>.</summary>
         public static BotCommandTriggerType AsBotCommandTriggerType(JsonValue value)
         {
             return ToBotCommandTriggerType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="BotCommandTriggerType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsBotCommandTriggerType(JsonValue value, out BotCommandTriggerType result)
+        {
+            return TryToBotCommandTriggerType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="BotCommandTriggerType"/> member, or returns the fallback.</summary>
@@ -1393,25 +3012,58 @@ namespace Tcl.Json
             return raw == null ? (BotCommandTriggerType?)null : ToBotCommandTriggerType(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="BotCommandPermission"/>.</summary>
-        public static BotCommandPermission ToBotCommandPermission(string value)
+        /// <summary>Converts a <see cref="BotCommandTriggerType"/> to its wire string.</summary>
+        public static string ToWire(BotCommandTriggerType value)
         {
             switch (value)
             {
-                case "broadcaster": return BotCommandPermission.Broadcaster;
-                case "moderator": return BotCommandPermission.Moderator;
-                case "subscriber": return BotCommandPermission.Subscriber;
-                case "vip": return BotCommandPermission.Vip;
-                case "everyone": return BotCommandPermission.Everyone;
+                case BotCommandTriggerType.Command: return "command";
+                case BotCommandTriggerType.Phrase: return "phrase";
             }
+            return "command";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="BotCommandPermission"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToBotCommandPermission(string value, out BotCommandPermission result)
+        {
+            switch (value)
+            {
+                case "broadcaster": result = BotCommandPermission.Broadcaster; return true;
+                case "moderator": result = BotCommandPermission.Moderator; return true;
+                case "subscriber": result = BotCommandPermission.Subscriber; return true;
+                case "vip": result = BotCommandPermission.Vip; return true;
+                case "everyone": result = BotCommandPermission.Everyone; return true;
+            }
+            result = BotCommandPermission.Broadcaster;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="BotCommandPermission"/>.</summary>
+        public static BotCommandPermission ToBotCommandPermission(string value)
+        {
+            BotCommandPermission result;
+            if (TryToBotCommandPermission(value, out result)) return result;
             Log.Warn("Tentacle: unknown BotCommandPermission value \"" + value + "\"");
-            return BotCommandPermission.Broadcaster;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="BotCommandPermission"/>.</summary>
         public static BotCommandPermission AsBotCommandPermission(JsonValue value)
         {
             return ToBotCommandPermission(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="BotCommandPermission"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsBotCommandPermission(JsonValue value, out BotCommandPermission result)
+        {
+            return TryToBotCommandPermission(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="BotCommandPermission"/> member, or returns the fallback.</summary>
@@ -1430,25 +3082,61 @@ namespace Tcl.Json
             return raw == null ? (BotCommandPermission?)null : ToBotCommandPermission(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="BotAnnouncementColor"/>.</summary>
-        public static BotAnnouncementColor ToBotAnnouncementColor(string value)
+        /// <summary>Converts a <see cref="BotCommandPermission"/> to its wire string.</summary>
+        public static string ToWire(BotCommandPermission value)
         {
             switch (value)
             {
-                case "blue": return BotAnnouncementColor.Blue;
-                case "green": return BotAnnouncementColor.Green;
-                case "orange": return BotAnnouncementColor.Orange;
-                case "purple": return BotAnnouncementColor.Purple;
-                case "primary": return BotAnnouncementColor.Primary;
+                case BotCommandPermission.Broadcaster: return "broadcaster";
+                case BotCommandPermission.Moderator: return "moderator";
+                case BotCommandPermission.Subscriber: return "subscriber";
+                case BotCommandPermission.Vip: return "vip";
+                case BotCommandPermission.Everyone: return "everyone";
             }
+            return "broadcaster";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="BotAnnouncementColor"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToBotAnnouncementColor(string value, out BotAnnouncementColor result)
+        {
+            switch (value)
+            {
+                case "blue": result = BotAnnouncementColor.Blue; return true;
+                case "green": result = BotAnnouncementColor.Green; return true;
+                case "orange": result = BotAnnouncementColor.Orange; return true;
+                case "purple": result = BotAnnouncementColor.Purple; return true;
+                case "primary": result = BotAnnouncementColor.Primary; return true;
+            }
+            result = BotAnnouncementColor.Blue;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="BotAnnouncementColor"/>.</summary>
+        public static BotAnnouncementColor ToBotAnnouncementColor(string value)
+        {
+            BotAnnouncementColor result;
+            if (TryToBotAnnouncementColor(value, out result)) return result;
             Log.Warn("Tentacle: unknown BotAnnouncementColor value \"" + value + "\"");
-            return BotAnnouncementColor.Blue;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="BotAnnouncementColor"/>.</summary>
         public static BotAnnouncementColor AsBotAnnouncementColor(JsonValue value)
         {
             return ToBotAnnouncementColor(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="BotAnnouncementColor"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsBotAnnouncementColor(JsonValue value, out BotAnnouncementColor result)
+        {
+            return TryToBotAnnouncementColor(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="BotAnnouncementColor"/> member, or returns the fallback.</summary>
@@ -1467,25 +3155,61 @@ namespace Tcl.Json
             return raw == null ? (BotAnnouncementColor?)null : ToBotAnnouncementColor(raw);
         }
 
-        /// <summary>Converts a wire string to <see cref="CustomControlEventType"/>.</summary>
-        public static CustomControlEventType ToCustomControlEventType(string value)
+        /// <summary>Converts a <see cref="BotAnnouncementColor"/> to its wire string.</summary>
+        public static string ToWire(BotAnnouncementColor value)
         {
             switch (value)
             {
-                case "ValueChange": return CustomControlEventType.ValueChange;
-                case "ValueCommit": return CustomControlEventType.ValueCommit;
-                case "Click": return CustomControlEventType.Click;
-                case "MouseDown": return CustomControlEventType.MouseDown;
-                case "MouseUp": return CustomControlEventType.MouseUp;
+                case BotAnnouncementColor.Blue: return "blue";
+                case BotAnnouncementColor.Green: return "green";
+                case BotAnnouncementColor.Orange: return "orange";
+                case BotAnnouncementColor.Purple: return "purple";
+                case BotAnnouncementColor.Primary: return "primary";
             }
+            return "blue";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="CustomControlEventType"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToCustomControlEventType(string value, out CustomControlEventType result)
+        {
+            switch (value)
+            {
+                case "ValueChange": result = CustomControlEventType.ValueChange; return true;
+                case "ValueCommit": result = CustomControlEventType.ValueCommit; return true;
+                case "Click": result = CustomControlEventType.Click; return true;
+                case "MouseDown": result = CustomControlEventType.MouseDown; return true;
+                case "MouseUp": result = CustomControlEventType.MouseUp; return true;
+            }
+            result = CustomControlEventType.ValueChange;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="CustomControlEventType"/>.</summary>
+        public static CustomControlEventType ToCustomControlEventType(string value)
+        {
+            CustomControlEventType result;
+            if (TryToCustomControlEventType(value, out result)) return result;
             Log.Warn("Tentacle: unknown CustomControlEventType value \"" + value + "\"");
-            return CustomControlEventType.ValueChange;
+            return result;
         }
 
         /// <summary>Converts one container element to <see cref="CustomControlEventType"/>.</summary>
         public static CustomControlEventType AsCustomControlEventType(JsonValue value)
         {
             return ToCustomControlEventType(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="CustomControlEventType"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsCustomControlEventType(JsonValue value, out CustomControlEventType result)
+        {
+            return TryToCustomControlEventType(JsonRead.AsString(value), out result);
         }
 
         /// <summary>Reads a <see cref="CustomControlEventType"/> member, or returns the fallback.</summary>
@@ -1502,6 +3226,398 @@ namespace Tcl.Json
         {
             var raw = JsonRead.ReadOptionalString(obj, key);
             return raw == null ? (CustomControlEventType?)null : ToCustomControlEventType(raw);
+        }
+
+        /// <summary>Converts a <see cref="CustomControlEventType"/> to its wire string.</summary>
+        public static string ToWire(CustomControlEventType value)
+        {
+            switch (value)
+            {
+                case CustomControlEventType.ValueChange: return "ValueChange";
+                case CustomControlEventType.ValueCommit: return "ValueCommit";
+                case CustomControlEventType.Click: return "Click";
+                case CustomControlEventType.MouseDown: return "MouseDown";
+                case CustomControlEventType.MouseUp: return "MouseUp";
+            }
+            return "ValueChange";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="PlatformConnectionStatus"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToPlatformConnectionStatus(string value, out PlatformConnectionStatus result)
+        {
+            switch (value)
+            {
+                case "disconnected": result = PlatformConnectionStatus.Disconnected; return true;
+                case "connecting": result = PlatformConnectionStatus.Connecting; return true;
+                case "connected": result = PlatformConnectionStatus.Connected; return true;
+            }
+            result = PlatformConnectionStatus.Disconnected;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="PlatformConnectionStatus"/>.</summary>
+        public static PlatformConnectionStatus ToPlatformConnectionStatus(string value)
+        {
+            PlatformConnectionStatus result;
+            if (TryToPlatformConnectionStatus(value, out result)) return result;
+            Log.Warn("Tentacle: unknown PlatformConnectionStatus value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="PlatformConnectionStatus"/>.</summary>
+        public static PlatformConnectionStatus AsPlatformConnectionStatus(JsonValue value)
+        {
+            return ToPlatformConnectionStatus(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="PlatformConnectionStatus"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsPlatformConnectionStatus(JsonValue value, out PlatformConnectionStatus result)
+        {
+            return TryToPlatformConnectionStatus(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="PlatformConnectionStatus"/> member, or returns the fallback.</summary>
+        public static PlatformConnectionStatus ReadPlatformConnectionStatus(JsonValue obj, string key, PlatformConnectionStatus fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToPlatformConnectionStatus(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="PlatformConnectionStatus"/> member, or null when absent.</summary>
+        public static PlatformConnectionStatus? ReadNullablePlatformConnectionStatus(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (PlatformConnectionStatus?)null : ToPlatformConnectionStatus(raw);
+        }
+
+        /// <summary>Converts a <see cref="PlatformConnectionStatus"/> to its wire string.</summary>
+        public static string ToWire(PlatformConnectionStatus value)
+        {
+            switch (value)
+            {
+                case PlatformConnectionStatus.Disconnected: return "disconnected";
+                case PlatformConnectionStatus.Connecting: return "connecting";
+                case PlatformConnectionStatus.Connected: return "connected";
+            }
+            return "disconnected";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="PlatformConnectionReconnectReason"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToPlatformConnectionReconnectReason(string value, out PlatformConnectionReconnectReason result)
+        {
+            switch (value)
+            {
+                case "expired": result = PlatformConnectionReconnectReason.Expired; return true;
+                case "refresh_failed": result = PlatformConnectionReconnectReason.RefreshFailed; return true;
+            }
+            result = PlatformConnectionReconnectReason.Expired;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="PlatformConnectionReconnectReason"/>.</summary>
+        public static PlatformConnectionReconnectReason ToPlatformConnectionReconnectReason(string value)
+        {
+            PlatformConnectionReconnectReason result;
+            if (TryToPlatformConnectionReconnectReason(value, out result)) return result;
+            Log.Warn("Tentacle: unknown PlatformConnectionReconnectReason value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="PlatformConnectionReconnectReason"/>.</summary>
+        public static PlatformConnectionReconnectReason AsPlatformConnectionReconnectReason(JsonValue value)
+        {
+            return ToPlatformConnectionReconnectReason(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="PlatformConnectionReconnectReason"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsPlatformConnectionReconnectReason(JsonValue value, out PlatformConnectionReconnectReason result)
+        {
+            return TryToPlatformConnectionReconnectReason(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="PlatformConnectionReconnectReason"/> member, or returns the fallback.</summary>
+        public static PlatformConnectionReconnectReason ReadPlatformConnectionReconnectReason(JsonValue obj, string key, PlatformConnectionReconnectReason fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToPlatformConnectionReconnectReason(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="PlatformConnectionReconnectReason"/> member, or null when absent.</summary>
+        public static PlatformConnectionReconnectReason? ReadNullablePlatformConnectionReconnectReason(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (PlatformConnectionReconnectReason?)null : ToPlatformConnectionReconnectReason(raw);
+        }
+
+        /// <summary>Converts a <see cref="PlatformConnectionReconnectReason"/> to its wire string.</summary>
+        public static string ToWire(PlatformConnectionReconnectReason value)
+        {
+            switch (value)
+            {
+                case PlatformConnectionReconnectReason.Expired: return "expired";
+                case PlatformConnectionReconnectReason.RefreshFailed: return "refresh_failed";
+            }
+            return "expired";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="PlatformConnectionOutcome"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToPlatformConnectionOutcome(string value, out PlatformConnectionOutcome result)
+        {
+            switch (value)
+            {
+                case "denied": result = PlatformConnectionOutcome.Denied; return true;
+                case "connected": result = PlatformConnectionOutcome.Connected; return true;
+                case "expired": result = PlatformConnectionOutcome.Expired; return true;
+                case "cancelled": result = PlatformConnectionOutcome.Cancelled; return true;
+                case "error": result = PlatformConnectionOutcome.Error; return true;
+            }
+            result = PlatformConnectionOutcome.Denied;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="PlatformConnectionOutcome"/>.</summary>
+        public static PlatformConnectionOutcome ToPlatformConnectionOutcome(string value)
+        {
+            PlatformConnectionOutcome result;
+            if (TryToPlatformConnectionOutcome(value, out result)) return result;
+            Log.Warn("Tentacle: unknown PlatformConnectionOutcome value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="PlatformConnectionOutcome"/>.</summary>
+        public static PlatformConnectionOutcome AsPlatformConnectionOutcome(JsonValue value)
+        {
+            return ToPlatformConnectionOutcome(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="PlatformConnectionOutcome"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsPlatformConnectionOutcome(JsonValue value, out PlatformConnectionOutcome result)
+        {
+            return TryToPlatformConnectionOutcome(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="PlatformConnectionOutcome"/> member, or returns the fallback.</summary>
+        public static PlatformConnectionOutcome ReadPlatformConnectionOutcome(JsonValue obj, string key, PlatformConnectionOutcome fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToPlatformConnectionOutcome(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="PlatformConnectionOutcome"/> member, or null when absent.</summary>
+        public static PlatformConnectionOutcome? ReadNullablePlatformConnectionOutcome(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (PlatformConnectionOutcome?)null : ToPlatformConnectionOutcome(raw);
+        }
+
+        /// <summary>Converts a <see cref="PlatformConnectionOutcome"/> to its wire string.</summary>
+        public static string ToWire(PlatformConnectionOutcome value)
+        {
+            switch (value)
+            {
+                case PlatformConnectionOutcome.Denied: return "denied";
+                case PlatformConnectionOutcome.Connected: return "connected";
+                case PlatformConnectionOutcome.Expired: return "expired";
+                case PlatformConnectionOutcome.Cancelled: return "cancelled";
+                case PlatformConnectionOutcome.Error: return "error";
+            }
+            return "denied";
+        }
+
+        /// <summary>
+        /// Converts a wire string to <see cref="PlatformPermission"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToPlatformPermission(string value, out PlatformPermission result)
+        {
+            switch (value)
+            {
+                case "chat": result = PlatformPermission.Chat; return true;
+                case "chatters": result = PlatformPermission.Chatters; return true;
+                case "follows": result = PlatformPermission.Follows; return true;
+                case "subscriptions": result = PlatformPermission.Subscriptions; return true;
+                case "bits": result = PlatformPermission.Bits; return true;
+                case "kicks": result = PlatformPermission.Kicks; return true;
+                case "channel_points": result = PlatformPermission.ChannelPoints; return true;
+                case "polls": result = PlatformPermission.Polls; return true;
+                case "predictions": result = PlatformPermission.Predictions; return true;
+                case "hype_train": result = PlatformPermission.HypeTrain; return true;
+                case "goals": result = PlatformPermission.Goals; return true;
+                case "charity": result = PlatformPermission.Charity; return true;
+                case "ads": result = PlatformPermission.Ads; return true;
+                case "shoutouts": result = PlatformPermission.Shoutouts; return true;
+                case "shield_mode": result = PlatformPermission.ShieldMode; return true;
+                case "bans": result = PlatformPermission.Bans; return true;
+                case "moderators": result = PlatformPermission.Moderators; return true;
+                case "vips": result = PlatformPermission.Vips; return true;
+                case "warnings": result = PlatformPermission.Warnings; return true;
+                case "suspicious_users": result = PlatformPermission.SuspiciousUsers; return true;
+                case "unban_requests": result = PlatformPermission.UnbanRequests; return true;
+                case "whispers": result = PlatformPermission.Whispers; return true;
+                case "moderate_chat": result = PlatformPermission.ModerateChat; return true;
+                case "announcements": result = PlatformPermission.Announcements; return true;
+                case "chat_settings": result = PlatformPermission.ChatSettings; return true;
+                case "emotes": result = PlatformPermission.Emotes; return true;
+                case "channel_points_manage": result = PlatformPermission.ChannelPointsManage; return true;
+                case "polls_manage": result = PlatformPermission.PollsManage; return true;
+                case "predictions_manage": result = PlatformPermission.PredictionsManage; return true;
+                case "ads_manage": result = PlatformPermission.AdsManage; return true;
+                case "shoutouts_manage": result = PlatformPermission.ShoutoutsManage; return true;
+                case "shield_mode_manage": result = PlatformPermission.ShieldModeManage; return true;
+                case "whispers_manage": result = PlatformPermission.WhispersManage; return true;
+                case "stream_info": result = PlatformPermission.StreamInfo; return true;
+                case "raids": result = PlatformPermission.Raids; return true;
+                case "moderators_manage": result = PlatformPermission.ModeratorsManage; return true;
+                case "vips_manage": result = PlatformPermission.VipsManage; return true;
+                case "automod": result = PlatformPermission.Automod; return true;
+                case "suspicious_users_manage": result = PlatformPermission.SuspiciousUsersManage; return true;
+                case "unban_requests_manage": result = PlatformPermission.UnbanRequestsManage; return true;
+                case "clips": result = PlatformPermission.Clips; return true;
+                case "videos": result = PlatformPermission.Videos; return true;
+                case "schedule": result = PlatformPermission.Schedule; return true;
+                case "guest_star": result = PlatformPermission.GuestStar; return true;
+                case "editors": result = PlatformPermission.Editors; return true;
+                case "email": result = PlatformPermission.Email; return true;
+                case "chat_color": result = PlatformPermission.ChatColor; return true;
+                case "blocked_users": result = PlatformPermission.BlockedUsers; return true;
+                case "followed_channels": result = PlatformPermission.FollowedChannels; return true;
+                case "user_subscriptions": result = PlatformPermission.UserSubscriptions; return true;
+                case "moderated_channels": result = PlatformPermission.ModeratedChannels; return true;
+                case "profile": result = PlatformPermission.Profile; return true;
+                case "extensions": result = PlatformPermission.Extensions; return true;
+            }
+            result = PlatformPermission.Chat;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="PlatformPermission"/>.</summary>
+        public static PlatformPermission ToPlatformPermission(string value)
+        {
+            PlatformPermission result;
+            if (TryToPlatformPermission(value, out result)) return result;
+            Log.Warn("Tentacle: unknown PlatformPermission value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="PlatformPermission"/>.</summary>
+        public static PlatformPermission AsPlatformPermission(JsonValue value)
+        {
+            return ToPlatformPermission(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="PlatformPermission"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsPlatformPermission(JsonValue value, out PlatformPermission result)
+        {
+            return TryToPlatformPermission(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="PlatformPermission"/> member, or returns the fallback.</summary>
+        public static PlatformPermission ReadPlatformPermission(JsonValue obj, string key, PlatformPermission fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToPlatformPermission(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="PlatformPermission"/> member, or null when absent.</summary>
+        public static PlatformPermission? ReadNullablePlatformPermission(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (PlatformPermission?)null : ToPlatformPermission(raw);
+        }
+
+        /// <summary>Converts a <see cref="PlatformPermission"/> to its wire string.</summary>
+        public static string ToWire(PlatformPermission value)
+        {
+            switch (value)
+            {
+                case PlatformPermission.Chat: return "chat";
+                case PlatformPermission.Chatters: return "chatters";
+                case PlatformPermission.Follows: return "follows";
+                case PlatformPermission.Subscriptions: return "subscriptions";
+                case PlatformPermission.Bits: return "bits";
+                case PlatformPermission.Kicks: return "kicks";
+                case PlatformPermission.ChannelPoints: return "channel_points";
+                case PlatformPermission.Polls: return "polls";
+                case PlatformPermission.Predictions: return "predictions";
+                case PlatformPermission.HypeTrain: return "hype_train";
+                case PlatformPermission.Goals: return "goals";
+                case PlatformPermission.Charity: return "charity";
+                case PlatformPermission.Ads: return "ads";
+                case PlatformPermission.Shoutouts: return "shoutouts";
+                case PlatformPermission.ShieldMode: return "shield_mode";
+                case PlatformPermission.Bans: return "bans";
+                case PlatformPermission.Moderators: return "moderators";
+                case PlatformPermission.Vips: return "vips";
+                case PlatformPermission.Warnings: return "warnings";
+                case PlatformPermission.SuspiciousUsers: return "suspicious_users";
+                case PlatformPermission.UnbanRequests: return "unban_requests";
+                case PlatformPermission.Whispers: return "whispers";
+                case PlatformPermission.ModerateChat: return "moderate_chat";
+                case PlatformPermission.Announcements: return "announcements";
+                case PlatformPermission.ChatSettings: return "chat_settings";
+                case PlatformPermission.Emotes: return "emotes";
+                case PlatformPermission.ChannelPointsManage: return "channel_points_manage";
+                case PlatformPermission.PollsManage: return "polls_manage";
+                case PlatformPermission.PredictionsManage: return "predictions_manage";
+                case PlatformPermission.AdsManage: return "ads_manage";
+                case PlatformPermission.ShoutoutsManage: return "shoutouts_manage";
+                case PlatformPermission.ShieldModeManage: return "shield_mode_manage";
+                case PlatformPermission.WhispersManage: return "whispers_manage";
+                case PlatformPermission.StreamInfo: return "stream_info";
+                case PlatformPermission.Raids: return "raids";
+                case PlatformPermission.ModeratorsManage: return "moderators_manage";
+                case PlatformPermission.VipsManage: return "vips_manage";
+                case PlatformPermission.Automod: return "automod";
+                case PlatformPermission.SuspiciousUsersManage: return "suspicious_users_manage";
+                case PlatformPermission.UnbanRequestsManage: return "unban_requests_manage";
+                case PlatformPermission.Clips: return "clips";
+                case PlatformPermission.Videos: return "videos";
+                case PlatformPermission.Schedule: return "schedule";
+                case PlatformPermission.GuestStar: return "guest_star";
+                case PlatformPermission.Editors: return "editors";
+                case PlatformPermission.Email: return "email";
+                case PlatformPermission.ChatColor: return "chat_color";
+                case PlatformPermission.BlockedUsers: return "blocked_users";
+                case PlatformPermission.FollowedChannels: return "followed_channels";
+                case PlatformPermission.UserSubscriptions: return "user_subscriptions";
+                case PlatformPermission.ModeratedChannels: return "moderated_channels";
+                case PlatformPermission.Profile: return "profile";
+                case PlatformPermission.Extensions: return "extensions";
+            }
+            return "chat";
         }
     }
 }

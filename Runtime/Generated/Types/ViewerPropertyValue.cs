@@ -7,10 +7,10 @@ namespace Tcl
 {
     /// <summary>
     /// One effective viewer-property value as carried on a viewer.
-    /// Deliberately slim: only the effective `value` and whether it is the
-    /// definition's default (`isDefault`) or an explicit override. Definition
+    /// Deliberately slim: only the effective <c>value</c> and whether it is the
+    /// definition's default (<c>isDefault</c>) or an explicit override. Definition
     /// metadata (name, type, default, owning collection) is resolved from the
-    /// registry (`api.viewerProperty.getRegistry`) via the collection id and
+    /// registry (<c>api.viewerProperty.getRegistry</c>) via the collection id and
     /// definition id this value is nested under, so it is never duplicated per
     /// viewer.
     /// </summary>

@@ -13,7 +13,10 @@ namespace Tcl
     /// same split the app makes. Drive a live effect from the first; do
     /// expensive work on the second.
     /// </summary>
-    [AddComponentMenu("Tentacle/Custom Control (Slider)")]
+    [AddComponentMenu("Tentacle/Tentacle - Custom Control (Slider)")]
+#if UNITY_2021_2_OR_NEWER
+    [Icon(TentacleIcon.Path)]
+#endif
     public class CustomControlComponent_Slider : CustomControlComponent
     {
         [Tooltip("Where the slider sits.")]

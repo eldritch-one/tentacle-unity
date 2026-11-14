@@ -203,6 +203,221 @@ namespace Tcl
             }
         }
 
+        // The Unreal plugin's GetStanding_Twitch().
+        /// <summary>
+        /// The viewer's standing in the streamer's Twitch channel, as Tentacle last
+        /// learned it from Twitch: roles, subscription, follow, ban, and bits. Null
+        /// when they have no Twitch profile, or the Tentacle that sent them predates
+        /// it.
+        /// </summary>
+        public TwitchViewerStanding Standing_Twitch
+        {
+            get
+            {
+                var twitch = Twitch;
+                return twitch != null ? twitch.Standing : null;
+            }
+        }
+
+        // The Unreal plugin's GetBadges_Twitch().
+        /// <summary>
+        /// The badges the viewer last wore in the streamer's Twitch chat. Twitch has
+        /// no way to ask for someone's badges, so these are only as current as their
+        /// last chat message; for their roles, use <see cref="IsModerator_Twitch"/>
+        /// and its siblings, which ask Twitch. Empty when they have none, have no
+        /// Twitch profile, or have not chatted yet.
+        /// </summary>
+        public List<TwitchChatBadge> Badges_Twitch
+        {
+            get
+            {
+                var twitch = Twitch;
+                return twitch != null && twitch.Badges != null ? twitch.Badges : new List<TwitchChatBadge>();
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer last wore a Twitch badge of this set, such as
+        /// <c>bits</c> or <c>hype-train</c>. Ignores case unless asked not to.
+        /// </summary>
+        public bool HasBadge_Twitch(string setId, bool caseSensitive = false)
+        {
+            return TentacleBadges.AnyTwitch(Badges_Twitch, new[] { setId }, caseSensitive);
+        }
+
+        /// <summary>Whether the viewer is the streamer, on Twitch.</summary>
+        public bool IsBroadcaster_Twitch
+        {
+            get
+            {
+                var standing = Standing_Twitch;
+                return standing != null
+                    ? standing.IsBroadcaster
+                    : TentacleBadges.AnyTwitch(Badges_Twitch, TentacleBadges.TwitchBroadcaster);
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer moderates the streamer's Twitch channel, Lead
+        /// Moderators included. Tentacle asks Twitch rather than waiting for them
+        /// to chat. The broadcaster is not a moderator; ask
+        /// <see cref="IsBroadcaster_Twitch"/> as well.
+        /// </summary>
+        public bool IsModerator_Twitch
+        {
+            get
+            {
+                var standing = Standing_Twitch;
+                return standing != null
+                    ? standing.IsModerator
+                    : TentacleBadges.AnyTwitch(Badges_Twitch, TentacleBadges.TwitchModerator);
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer is a VIP in the streamer's Twitch channel. Tentacle
+        /// asks Twitch rather than waiting for them to chat.
+        /// </summary>
+        public bool IsVip_Twitch
+        {
+            get
+            {
+                var standing = Standing_Twitch;
+                return standing != null
+                    ? standing.IsVip
+                    : TentacleBadges.AnyTwitch(Badges_Twitch, TentacleBadges.TwitchVip);
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer subscribes to the streamer on Twitch. Tentacle asks
+        /// Twitch rather than waiting for them to chat.
+        /// </summary>
+        public bool IsSubscriber_Twitch
+        {
+            get
+            {
+                var standing = Standing_Twitch;
+                return standing != null
+                    ? standing.IsSubscriber
+                    : TentacleBadges.AnyTwitch(Badges_Twitch, TentacleBadges.TwitchSubscriber);
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer follows the streamer on Twitch, as of Tentacle's last
+        /// check with Twitch. Twitch says nothing when someone unfollows, so an
+        /// unfollow shows once Tentacle next looks the viewer up, within a day.
+        /// </summary>
+        public bool IsFollower_Twitch
+        {
+            get
+            {
+                var standing = Standing_Twitch;
+                return standing != null && standing.IsFollower;
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer is banned from the streamer's Twitch chat, or in a
+        /// timeout that has not run out yet.
+        /// </summary>
+        public bool IsBanned_Twitch
+        {
+            get
+            {
+                var standing = Standing_Twitch;
+                var ban = standing != null ? standing.Ban : null;
+                if (ban == null) return false;
+                if (string.IsNullOrEmpty(ban.ExpiresAt)) return true;
+                System.DateTime expiresAt;
+                var readable = System.DateTime.TryParse(
+                    ban.ExpiresAt,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
+                    out expiresAt);
+                return !readable || expiresAt > System.DateTime.UtcNow;
+            }
+        }
+
+        // The Unreal plugin's GetBadges_Kick().
+        /// <summary>
+        /// The badges the viewer last wore in the streamer's Kick chat, as of
+        /// their last chat message. Empty when they have none, have no Kick
+        /// profile, or have not chatted yet.
+        /// </summary>
+        public List<KickBadge> Badges_Kick
+        {
+            get
+            {
+                var kick = Kick;
+                return kick != null && kick.Badges != null ? kick.Badges : new List<KickBadge>();
+            }
+        }
+
+        /// <summary>
+        /// Whether the viewer last wore a Kick badge of this type, such as
+        /// <c>og</c> or <c>sub_gifter</c>. Ignores case unless asked not to.
+        /// </summary>
+        public bool HasBadge_Kick(string type, bool caseSensitive = false)
+        {
+            return TentacleBadges.AnyKick(Badges_Kick, new[] { type }, caseSensitive);
+        }
+
+        /// <summary>Whether the viewer wears Kick's broadcaster badge.</summary>
+        public bool IsBroadcaster_Kick
+        {
+            get { return TentacleBadges.AnyKick(Badges_Kick, TentacleBadges.KickBroadcaster); }
+        }
+
+        /// <summary>
+        /// Whether the viewer moderates the streamer's Kick chat. The broadcaster
+        /// is not a moderator; ask <see cref="IsBroadcaster_Kick"/> as well.
+        /// </summary>
+        public bool IsModerator_Kick
+        {
+            get { return TentacleBadges.AnyKick(Badges_Kick, TentacleBadges.KickModerator); }
+        }
+
+        /// <summary>Whether the viewer is a VIP in the streamer's Kick chat.</summary>
+        public bool IsVip_Kick
+        {
+            get { return TentacleBadges.AnyKick(Badges_Kick, TentacleBadges.KickVip); }
+        }
+
+        /// <summary>Whether the viewer wears Kick's subscriber or founder badge.</summary>
+        public bool IsSubscriber_Kick
+        {
+            get { return TentacleBadges.AnyKick(Badges_Kick, TentacleBadges.KickSubscriber); }
+        }
+
+        /// <summary>Whether the viewer is the broadcaster on any platform.</summary>
+        public bool IsBroadcaster
+        {
+            get { return IsBroadcaster_Twitch || IsBroadcaster_Kick; }
+        }
+
+        /// <summary>
+        /// Whether the viewer moderates the streamer's chat on any platform. The
+        /// broadcaster is not a moderator; ask <see cref="IsBroadcaster"/> as well.
+        /// </summary>
+        public bool IsModerator
+        {
+            get { return IsModerator_Twitch || IsModerator_Kick; }
+        }
+
+        /// <summary>Whether the viewer is a VIP on any platform.</summary>
+        public bool IsVip
+        {
+            get { return IsVip_Twitch || IsVip_Kick; }
+        }
+
+        /// <summary>Whether the viewer subscribes to the streamer on any platform.</summary>
+        public bool IsSubscriber
+        {
+            get { return IsSubscriber_Twitch || IsSubscriber_Kick; }
+        }
+
         /// <summary>
         /// Replaces the viewer's payload and merges the property values it
         /// carries. Called by the cache; not part of the game-facing surface.

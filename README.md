@@ -9,11 +9,18 @@ dials in to it. Nothing in your game opens a listening socket, so there is no
 firewall prompt, and several games can be connected at once - a play-mode
 session beside a packaged build, for instance.
 
+A game can also ship with Tentacle inside it, so its players need no app:
+set **Build Mode** to **Embedded** in the settings asset, and the player signs in
+to Twitch or Kick through `Tentacle.Connections`. See Embedded Mode in the
+Unity docs at https://www.tentacle.live/docs.
+
 ## Requirements
 
-- Unity 6.0 LTS (6000.0) or newer
-- Editor and Windows Standalone, on Mono or IL2CPP
-- The Tentacle desktop app, on the same machine
+- Unity 2020.3 LTS or newer
+- Editor and Windows Standalone, on Mono or IL2CPP (Embedded mode: the Editor
+  and 64-bit Windows players)
+- The Tentacle desktop app, on the same machine, unless the game runs in
+  Embedded mode
 
 ## Getting started
 
@@ -21,75 +28,73 @@ Nothing to configure. Add the package and the plugin connects to a running
 Tentacle on its own:
 
 ```csharp
-using Tentacle;
+using Tcl;
 using UnityEngine;
 
 public sealed class Greeter : MonoBehaviour
 {
-    private Tentacle_Stream stream;
-
     private void OnEnable()
     {
-        stream = TentacleRuntime.Stream;
-        stream.OnChatMessage_Anywhere += HandleChatMessage;
+        Tentacle.OnChatMessage += HandleChatMessage;
     }
 
     private void OnDisable()
     {
-        // The stream subscribed to, not TentacleRuntime again: when play mode
-        // ends the package shuts down before Unity disables components, and
-        // touching TentacleRuntime then would start it up again.
-        stream.OnChatMessage_Anywhere -= HandleChatMessage;
+        Tentacle.OnChatMessage -= HandleChatMessage;
     }
 
-    private void HandleChatMessage(TclStreamEvent_Anywhere_ChatMessage message, TclViewer viewer)
+    private void HandleChatMessage(StreamEvent_Anywhere_ChatMessage message, Viewer viewer)
     {
         Debug.Log(viewer.DisplayName + " said " + message.Text);
     }
 }
 ```
 
-Prefer to wire things up in the scene? Drop a **Tentacle Event Relay** component
-on a GameObject and fill in its UnityEvents from the inspector.
+Prefer to wire things up in the scene? Drop a **Tentacle - Event Relay**
+component on a GameObject and fill in its UnityEvents from the inspector. The
+**Tentacle - Twitch Event Relay** and **Tentacle - Kick Event Relay** do the same
+for each platform's own chat message.
 
 The names are the Unreal plugin's, minus Unreal's type prefixes, so what you
 know from one carries over to the other.
 
 ## What you get
 
-**Stream events.** `TentacleRuntime.Stream` raises `OnChatMessage_Anywhere`,
-`OnChatCommand_Anywhere`, `OnFollow_Anywhere`, `OnDonation_Anywhere`,
-`OnSubscription_Anywhere`, `OnBan_Anywhere` and the rest, cross-platform where
-Twitch and Kick agree. Every Twitch and Kick event kind also has an event of its
-own, which hands you that kind already typed:
+**Stream events.** Where an event lives says which platform it covers.
+`Tentacle` itself raises the cross-platform events, for what Twitch and Kick
+agree on: `OnChatMessage`, `OnChatCommand`, `OnFollow`, `OnDonation`,
+`OnSubscription`, `OnBan`, and the rest. `Tentacle.Twitch` and `Tentacle.Kick`
+raise each platform's own events, one for every kind of event it sends, named
+after that platform's own reference, which hand you that kind already typed:
 
 ```csharp
-TentacleRuntime.Stream.OnCheer_Twitch += (cheer, viewer) => Debug.Log(cheer.Bits + " bits");
-TentacleRuntime.Stream.OnChannelFollowed_Kick += (followed, viewer) => Debug.Log(followed.Follower.Username + " followed");
+Tentacle.Twitch.OnChannelCheer += (cheer, viewer) => Debug.Log(cheer.Bits + " bits");
+Tentacle.Kick.OnChannelFollow += (followed, viewer) => Debug.Log(followed.Follower.Username + " followed");
 ```
 
-`OnEvent_Anywhere`, `OnEvent_Twitch` and `OnEvent_Kick` carry everything, for
-handling many kinds in one place with a type test such as
-`e is TclStreamEvent_Twitch_Cheer cheer`.
+`Tentacle.OnStreamEvent` carries everything, for handling many kinds in one
+place with a type test such as `e is StreamEvent_Twitch_Cheer cheer`.
 
-Every event about a viewer arrives with that viewer, already resolved. A
-reconnect's replay is de-duplicated, so a handler never runs twice for one
-event.
+Every event about a viewer arrives with that viewer, already resolved. Events
+are de-duplicated by id, so a handler never runs twice for one event. They are
+sent live: events that happen while the game is disconnected are not sent when
+it reconnects.
 
 **Custom controls.** Sliders, switches, colour pickers and buttons the streamer
-drives live from Tentacle's panel. Add a `Tentacle > Custom Control (Slider)`
-component, set its label and range in the inspector, and wire its UnityEvents
-there, or react from code:
+drives live from Tentacle's panel. Add a `Tentacle > Tentacle - Custom Control
+(Slider)` component, set its label and range in the inspector, and wire its
+UnityEvents there, or react from code:
 
 ```csharp
-GetComponent<TclCustomControlComponent_Slider>().OnValueChangedFromApp.AddListener((value, previous) =>
+GetComponent<CustomControlComponent_Slider>().OnValueChangedFromApp.AddListener((value, previous) =>
 {
     transform.localScale = Vector3.one * value;
 });
 ```
 
 The control appears in Tentacle when the object is enabled and disappears when
-it is not. Put one under a `Custom Control (Group)` to file it under a heading.
+it is not. Put one under a `Tentacle - Custom Control (Group)` to file it under
+a heading.
 Values arrive as Unity types - a `Color` for a colour picker, a `Vector3` for a
 vector field.
 
@@ -97,12 +102,12 @@ vector field.
 currencies, flags - read and written by name:
 
 ```csharp
-if (viewer.AddToProperty_Int("Game", "Score", 10, out var score) == TclSetPropertyResult.Success)
+if (viewer.AddToProperty_Int("Game", "Score", 10, out var score) == SetPropertyResult.Success)
 {
     Debug.Log("Score is now " + score);
 }
 
-if (viewer.GetProperty_Int("Game", "Lives", out var lives) == TclFindPropertyResult.Found)
+if (viewer.GetProperty_Int("Game", "Lives", out var lives) == FindPropertyResult.Found)
 {
     Debug.Log(lives);
 }
@@ -115,15 +120,16 @@ score updated per kill never waits on a round trip.
 name and never has to encode the trigger rules:
 
 ```csharp
-TentacleRuntime.CustomEvents.Subscribe("Spawn Boss", (customEvent, viewer) => SpawnBoss());
+Tentacle.CustomEvents.Subscribe("Spawn Boss", (customEvent, viewer) => SpawnBoss());
 ```
 
 Or add a `Tentacle > Custom Event Listener` component, list the names, and wire
 its **On Triggered** in the inspector. Names are matched case-insensitively
 unless you ask for exact matching.
 
-**Chat and OBS.** `TentacleRuntime.Stream.SendChatMessage("gg")` and
-`TentacleRuntime.Obs.SetCurrentProgramScene("Ending")`. The game needs no OBS
+**Chat and OBS.** `Tentacle.SendChatMessage("gg")` for every connected platform,
+`Tentacle.Twitch.SendChatMessage("gg")` or `Tentacle.Kick.PostChatMessage("gg")`
+for one, and `Tentacle.Obs.SetCurrentProgramScene("Ending")`. The game needs no OBS
 credentials; Tentacle already holds the connection the streamer configured.
 
 ## Settings

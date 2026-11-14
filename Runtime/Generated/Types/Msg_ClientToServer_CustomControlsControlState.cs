@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Generated from the tentacle-web type "TentacleMsg_ClientToServer_CustomControlsControlState".</summary>
+    /// <summary>A message the game sends to Tentacle.</summary>
     public class Msg_ClientToServer_CustomControlsControlState : Msg_ClientToServer
     {
         /// <summary>JSON key <c>"control"</c>.</summary>

@@ -6,10 +6,9 @@ using Tcl.Json;
 namespace Tcl
 {
     /// <summary>
-    /// Kick event type (webhook event names).
-    /// `kicks.gifted` was dropped when Tentacle migrated from Kick webhooks to the
-    /// unofficial Pusher WebSocket (no Pusher equivalent exists). It will return
-    /// once Kick ships their official WebSocket.
+    /// Kick event type, named as Kick names its webhook events.
+    /// Gifted Kicks (<c>kicks.gifted</c>) are not reported, because Kick's live feed
+    /// does not carry them.
     /// </summary>
     public enum StreamEventType_Kick
     {

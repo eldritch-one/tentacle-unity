@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Low-trust treatment status of a Twitch suspicious user.</summary>
+    /// <summary>Low-trust treatment status of a Twitch suspicious user: <c>none</c> once Twitch stops treating them as suspicious.</summary>
     public enum TwitchSuspiciousUserLowTrustStatus
     {
         /// <summary>Wire value <c>"no_treatment"</c>.</summary>
@@ -14,5 +14,7 @@ namespace Tcl
         ActiveMonitoring,
         /// <summary>Wire value <c>"restricted"</c>.</summary>
         Restricted,
+        /// <summary>Wire value <c>"none"</c>.</summary>
+        None,
     }
 }

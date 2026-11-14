@@ -14,7 +14,7 @@ namespace Tcl
     /// WebSocket client for the Tentacle sidecar's engine channel.
     ///
     /// Features:
-    /// - One event per server message type, carrying the decoded `data` payload
+    /// - One event per server message type, carrying the decoded <c>data</c> payload
     /// - One send method per client message type, plus SendMessageAsync for an
     ///   envelope this generated surface has no typed method for
     /// - UnhandledMessage receives frames whose type this client does not know,
@@ -75,8 +75,29 @@ namespace Tcl
         /// <summary>Raised when a <c>Stream_Event</c> message arrives.</summary>
         public event Action<JsonValue> StreamEvent;
 
+        /// <summary>Raised when a <c>Timers_Definitions</c> message arrives.</summary>
+        public event Action<JsonValue> TimersDefinitions;
+
+        /// <summary>Raised when a <c>Timers_Fired</c> message arrives.</summary>
+        public event Action<JsonValue> TimersFired;
+
         /// <summary>Raised when a <c>ViewerAction_Action</c> message arrives.</summary>
         public event Action<JsonValue> ViewerActionAction;
+
+        /// <summary>Raised when a <c>Connections_Status</c> message arrives.</summary>
+        public event Action<JsonValue> ConnectionsStatus;
+
+        /// <summary>Raised when a <c>Connections_Prompt</c> message arrives.</summary>
+        public event Action<JsonValue> ConnectionsPrompt;
+
+        /// <summary>Raised when a <c>Connections_Result</c> message arrives.</summary>
+        public event Action<JsonValue> ConnectionsResult;
+
+        /// <summary>Raised when a <c>Connections_PermissionNeeded</c> message arrives.</summary>
+        public event Action<JsonValue> ConnectionsPermissionNeeded;
+
+        /// <summary>Raised when a <c>Rpc_Response</c> message arrives.</summary>
+        public event Action<JsonValue> RpcResponse;
 
         /// <summary>True while the socket is open.</summary>
         public bool IsConnected
@@ -406,9 +427,51 @@ namespace Tcl
                     if (handler != null) handler(envelope["data"]);
                     return;
                 }
+                case "Timers_Definitions":
+                {
+                    var handler = TimersDefinitions;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
+                case "Timers_Fired":
+                {
+                    var handler = TimersFired;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
                 case "ViewerAction_Action":
                 {
                     var handler = ViewerActionAction;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
+                case "Connections_Status":
+                {
+                    var handler = ConnectionsStatus;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
+                case "Connections_Prompt":
+                {
+                    var handler = ConnectionsPrompt;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
+                case "Connections_Result":
+                {
+                    var handler = ConnectionsResult;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
+                case "Connections_PermissionNeeded":
+                {
+                    var handler = ConnectionsPermissionNeeded;
+                    if (handler != null) handler(envelope["data"]);
+                    return;
+                }
+                case "Rpc_Response":
+                {
+                    var handler = RpcResponse;
                     if (handler != null) handler(envelope["data"]);
                     return;
                 }
@@ -452,6 +515,48 @@ namespace Tcl
         public Task SendStreamSendChatMessageAsync(JsonValue data, CancellationToken cancellationToken = default)
         {
             return SendMessageAsync("Stream_SendChatMessage", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Twitch_SendChatMessage</c> message with the given payload.</summary>
+        public Task SendTwitchSendChatMessageAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Twitch_SendChatMessage", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Kick_PostChatMessage</c> message with the given payload.</summary>
+        public Task SendKickPostChatMessageAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Kick_PostChatMessage", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Connections_Connect</c> message with the given payload.</summary>
+        public Task SendConnectionsConnectAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Connections_Connect", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Connections_CancelConnect</c> message with the given payload.</summary>
+        public Task SendConnectionsCancelConnectAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Connections_CancelConnect", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Connections_DeclinePermissions</c> message with the given payload.</summary>
+        public Task SendConnectionsDeclinePermissionsAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Connections_DeclinePermissions", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Connections_Disconnect</c> message with the given payload.</summary>
+        public Task SendConnectionsDisconnectAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Connections_Disconnect", data, cancellationToken);
+        }
+
+        /// <summary>Sends a <c>Rpc_Request</c> message with the given payload.</summary>
+        public Task SendRpcRequestAsync(JsonValue data, CancellationToken cancellationToken = default)
+        {
+            return SendMessageAsync("Rpc_Request", data, cancellationToken);
         }
 
         /// <summary>

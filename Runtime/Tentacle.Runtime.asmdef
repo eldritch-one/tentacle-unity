@@ -1,11 +1,15 @@
 {
   "name": "Tentacle.Runtime",
   "rootNamespace": "Tcl",
-  "references": [],
+  "references": [
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ],
   "includePlatforms": [
     "Editor",
     "WindowsStandalone32",
-    "WindowsStandalone64"
+    "WindowsStandalone64",
+    "LinuxStandalone64"
   ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
@@ -13,6 +17,17 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.textmeshpro",
+      "expression": "1.0.0",
+      "define": "TENTACLE_TEXTMESHPRO"
+    },
+    {
+      "name": "com.unity.ugui",
+      "expression": "2.0.0",
+      "define": "TENTACLE_TEXTMESHPRO"
+    }
+  ],
   "noEngineReferences": false
 }

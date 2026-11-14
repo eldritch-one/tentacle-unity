@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Union of all realtime events the tentacle-web package exposes to consumers.</summary>
+    /// <summary>Every kind of realtime event Tentacle hands a client.</summary>
     public class RealtimeEvent
     {
         /// <summary>Parses the right variant of this union, keyed on <c>"kind"</c>.</summary>
@@ -32,6 +32,8 @@ namespace Tcl
                 case "CustomEvent": return RealtimeEvent_CustomEvent.ParseFromJson(json);
                 case "BotCommands": return RealtimeEvent_BotCommands.ParseFromJson(json);
                 case "CustomEventDefinitions": return RealtimeEvent_CustomEventDefinitions.ParseFromJson(json);
+                case "TimerFired": return RealtimeEvent_TimerFired.ParseFromJson(json);
+                case "TimerDefinitions": return RealtimeEvent_TimerDefinitions.ParseFromJson(json);
             }
 
             Log.Warn("Tentacle: unknown RealtimeEvent discriminant \"kind\" = \"" + discriminant + "\"");
