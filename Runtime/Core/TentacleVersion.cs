@@ -12,6 +12,6 @@ namespace Tcl
     public static class TentacleVersion
     {
         /// <summary>The package version.</summary>
-        public const string Plugin = "1.2.0";
+        public const string Plugin = "1.2.1";
     }
 }

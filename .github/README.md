@@ -2,20 +2,20 @@
 
 The Tentacle package for Unity 2020.3 and later, as each release ships it on https://www.tentacle.live/download. The package's own `README.md` says how to use it.
 
-Every version is a tag, `v<version>`; this one is `v1.2.0`. `main` is the newest stable version, and `all-releases` holds every version in the order they were published.
+Every version is a tag, `v<version>`; this one is `v1.2.1`. `main` is the newest stable version, and `all-releases` holds every version in the order they were published.
 
 ## Install this version
 
 Open the Package Manager window, choose to add a package from a git URL in its + menu, and enter the URL with the version's tag after `#`:
 
 ```
-https://github.com/eldritch-one/tentacle-unity.git#v1.2.0
+https://github.com/eldritch-one/tentacle-unity.git#v1.2.1
 ```
 
 or add it to the `dependencies` in your project's `Packages/manifest.json`:
 
 ```json
-"com.eldritchone.tentacle": "https://github.com/eldritch-one/tentacle-unity.git#v1.2.0"
+"com.eldritchone.tentacle": "https://github.com/eldritch-one/tentacle-unity.git#v1.2.1"
 ```
 
 Unity needs git on the PATH. Without a tag it installs `main`, the newest stable version, and stays on that commit until you update the package.
