@@ -12,5 +12,7 @@ namespace Tcl
         ChannelChatMessage,
         /// <summary>Wire value <c>"chat.message.sent"</c>.</summary>
         ChatMessageSent,
+        /// <summary>Wire value <c>"textMessageEvent"</c>.</summary>
+        TextMessageEvent,
     }
 }

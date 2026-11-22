@@ -117,6 +117,12 @@ namespace Tcl
             get { return Data != null ? Data.Kick : null; }
         }
 
+        /// <summary>The viewer's YouTube profile, or null when they have none.</summary>
+        public ViewerYouTube YouTube
+        {
+            get { return Data != null ? Data.YouTube : null; }
+        }
+
         /// <summary>True when Tentacle marked this viewer as a mock, e.g. a test event.</summary>
         public bool IsMock
         {
@@ -144,7 +150,8 @@ namespace Tcl
 
         // Matches the Unreal plugin's precedence.
         /// <summary>
-        /// The viewer's login name: Twitch first, then Kick, then a readable
+        /// The viewer's login name: Twitch first, then Kick, then their YouTube
+        /// display name, since YouTube has no login names, then a readable
         /// stand-in built from the id.
         /// </summary>
         public string UserName
@@ -155,6 +162,7 @@ namespace Tcl
                 if (twitch != null && !string.IsNullOrEmpty(twitch.Name)) return twitch.Name;
                 var kick = Kick;
                 if (kick != null && !string.IsNullOrEmpty(kick.Username)) return kick.Username;
+                if (!string.IsNullOrEmpty(DisplayName_YouTube)) return DisplayName_YouTube;
                 return "Viewer " + ViewerId;
             }
         }
@@ -189,7 +197,7 @@ namespace Tcl
 
         /// <summary>
         /// The viewer's chat colour, ready to assign to a material. Falls back
-        /// to white for a viewer with no colour on either platform, or one whose
+        /// to white for a viewer with no colour on any platform, or one whose
         /// colour the platform sent in a form Unity cannot parse - the colour
         /// comes from a streaming platform, and one of them sending something
         /// unexpected must not take a game down.
@@ -391,7 +399,69 @@ namespace Tcl
             get { return TentacleBadges.AnyKick(Badges_Kick, TentacleBadges.KickSubscriber); }
         }
 
-        /// <summary>Whether the viewer is the broadcaster on any platform.</summary>
+        // The Unreal plugin's HasYouTubeData().
+        /// <summary>Whether the viewer has a YouTube profile.</summary>
+        public bool HasYouTubeData
+        {
+            get { return YouTube != null; }
+        }
+
+        // The Unreal plugin's GetId_YouTube().
+        /// <summary>
+        /// The viewer's YouTube channel id, since YouTube names every user by their
+        /// channel. Empty when they have no YouTube profile.
+        /// </summary>
+        public string Id_YouTube
+        {
+            get { return HasYouTubeData ? YouTube.Id : ""; }
+        }
+
+        // The Unreal plugin's GetChannelUrl_YouTube().
+        /// <summary>The address of the viewer's YouTube channel. Empty when they have no YouTube profile.</summary>
+        public string ChannelUrl_YouTube
+        {
+            get { return HasYouTubeData ? YouTube.ChannelUrl : ""; }
+        }
+
+        // The Unreal plugin's GetDisplayName_YouTube().
+        /// <summary>The viewer's name on YouTube. Empty when they have no YouTube profile.</summary>
+        public string DisplayName_YouTube
+        {
+            get { return HasYouTubeData ? YouTube.DisplayName : ""; }
+        }
+
+        // The Unreal plugin's GetProfileImageUrl_YouTube().
+        /// <summary>The address of the viewer's YouTube profile image. Empty when they have no YouTube profile.</summary>
+        public string ProfileImageUrl_YouTube
+        {
+            get { return HasYouTubeData ? YouTube.ProfileImageUrl : ""; }
+        }
+
+        /// <summary>Whether YouTube has verified the viewer's channel.</summary>
+        public bool IsVerified_YouTube
+        {
+            get { return HasYouTubeData && YouTube.IsVerified; }
+        }
+
+        /// <summary>
+        /// Whether the viewer moderates the streamer's YouTube chat, as their newest
+        /// message there showed. False until they chat.
+        /// </summary>
+        public bool IsModerator_YouTube
+        {
+            get { return HasYouTubeData && YouTube.IsChatModerator; }
+        }
+
+        /// <summary>
+        /// Whether the viewer is a member of the streamer's YouTube channel, as their
+        /// newest message there showed. False until they chat.
+        /// </summary>
+        public bool IsSubscriber_YouTube
+        {
+            get { return HasYouTubeData && YouTube.IsChatSponsor; }
+        }
+
+        /// <summary>Whether the viewer is the broadcaster on Twitch or Kick.</summary>
         public bool IsBroadcaster
         {
             get { return IsBroadcaster_Twitch || IsBroadcaster_Kick; }
@@ -403,19 +473,19 @@ namespace Tcl
         /// </summary>
         public bool IsModerator
         {
-            get { return IsModerator_Twitch || IsModerator_Kick; }
+            get { return IsModerator_Twitch || IsModerator_Kick || IsModerator_YouTube; }
         }
 
-        /// <summary>Whether the viewer is a VIP on any platform.</summary>
+        /// <summary>Whether the viewer is a VIP on Twitch or Kick.</summary>
         public bool IsVip
         {
             get { return IsVip_Twitch || IsVip_Kick; }
         }
 
-        /// <summary>Whether the viewer subscribes to the streamer on any platform.</summary>
+        /// <summary>Whether the viewer subscribes to the streamer on any platform, which on YouTube is a membership.</summary>
         public bool IsSubscriber
         {
-            get { return IsSubscriber_Twitch || IsSubscriber_Kick; }
+            get { return IsSubscriber_Twitch || IsSubscriber_Kick || IsSubscriber_YouTube; }
         }
 
         /// <summary>

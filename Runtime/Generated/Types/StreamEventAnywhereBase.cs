@@ -52,5 +52,11 @@ namespace Tcl
         {
             return Platform == StreamPlatform.Kick;
         }
+
+        /// <summary>True when this event came from YouTube.</summary>
+        public bool IsFromYouTube()
+        {
+            return Platform == StreamPlatform.YouTube;
+        }
     }
 }

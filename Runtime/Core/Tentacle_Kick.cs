@@ -24,10 +24,10 @@ namespace Tcl
     /// Kick's webhook reference gives it, that hands over that kind already
     /// typed: <c>OnChannelFollow</c> with a
     /// <see cref="StreamEvent_Kick_ChannelFollowed"/>, and <c>OnChatMessage</c>
-    /// with every chat message, commands included. What Kick shares with Twitch
-    /// also has a cross-platform event on the entry point itself, such as
-    /// <see cref="TentacleClient.OnFollow"/> for a follow on either platform,
-    /// raised right after the Kick event here.
+    /// with every chat message, commands included. What Kick shares with the
+    /// other platforms also has a cross-platform event on the entry point itself,
+    /// such as <see cref="TentacleClient.OnFollow"/> for a follow on Twitch or
+    /// Kick, raised right after the Kick event here.
     ///
     /// For one Kick event, the entry point's <see cref="TentacleClient.OnStreamEvent"/>
     /// fires first, then the kind's own event here, then the entry point's

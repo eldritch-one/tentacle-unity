@@ -149,7 +149,7 @@ namespace Tcl
                 // Ran out here; the core's result says so shortly.
                 if (secondsLeft <= 0) prompt = null;
             }
-            var note = connections.IsEmbedded ? "" : "Twitch and Kick connect through the Tentacle app";
+            var note = connections.IsEmbedded ? "" : "Twitch, Kick, and YouTube connect through the Tentacle app";
             return SignInState.Describe(Platform, note, connections.GetConnection(Platform), prompt, secondsLeft, result);
         }
     }

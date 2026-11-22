@@ -12,5 +12,7 @@ namespace Tcl
         Twitch,
         /// <summary>Wire value <c>"kick"</c>.</summary>
         Kick,
+        /// <summary>Wire value <c>"youtube"</c>.</summary>
+        YouTube,
     }
 }

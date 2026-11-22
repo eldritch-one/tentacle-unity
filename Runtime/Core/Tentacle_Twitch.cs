@@ -12,11 +12,11 @@ namespace Tcl
     // (Runtime/Generated/Stream/Tentacle_Twitch.PlatformEvents.cs) declares one
     // event per Twitch event kind, named after Twitch's own reference, and
     // RaisePlatformEvent, held to Unreal's Tentacle_Twitch.h by a generator test;
-    // this half keeps Extras, the dispatch that opens its raid window, and the
-    // calls that address Twitch alone. The catch-all, the chat split and chat
-    // joins are Tentacle's own, so they live on the entry point alone
-    // (TentacleClient.Stream.cs), which also decides the order around them, as
-    // ATentacle::HandleStreamEvent does.
+    // this half keeps Extras (deprecated, removed in 1.4.0), the dispatch that
+    // opens its raid window, and the calls that address Twitch alone. The
+    // catch-all, the chat split and chat joins are Tentacle's own, so they live
+    // on the entry point alone (TentacleClient.Stream.cs), which also decides the
+    // order around them, as ATentacle::HandleStreamEvent does.
     /// <summary>
     /// Twitch on its own, in Twitch's own words: every Twitch stream event, one
     /// event per kind, and the calls that address Twitch alone. Reached as
@@ -27,9 +27,9 @@ namespace Tcl
     /// typed: <c>OnChannelCheer</c> with a <see cref="StreamEvent_Twitch_Cheer"/>,
     /// <c>OnChannelRaid</c> with a <see cref="StreamEvent_Twitch_Raid"/>, and
     /// <c>OnChannelChatMessage</c> with every chat message, commands included.
-    /// What Twitch shares with Kick also has a cross-platform event on the entry
-    /// point itself, such as <see cref="TentacleClient.OnFollow"/> for a follow on
-    /// either platform, raised right after the Twitch event here.
+    /// What Twitch shares with the other platforms also has a cross-platform event
+    /// on the entry point itself, such as <see cref="TentacleClient.OnFollow"/> for
+    /// a follow on Twitch or Kick, raised right after the Twitch event here.
     ///
     /// For one Twitch event, the entry point's <see cref="TentacleClient.OnStreamEvent"/>
     /// fires first, then the kind's own event here, then the entry point's
@@ -39,7 +39,7 @@ namespace Tcl
     /// Features:
     /// - One event per Twitch event kind, typed as that kind, with the viewer the
     ///   event concerns wherever it concerns one
-    /// - <see cref="Extras"/>, for what Tentacle adds to Twitch: the incoming raid
+    /// - <see cref="Extras"/>, deprecated and removed in 1.4.0: the incoming raid
     ///   window, since Twitch sends no "raid over" event
     /// - Twitch's own Send Chat Message, replies included
     /// - Handlers run on the thread that pumps the client, each on its own, so one
@@ -49,18 +49,23 @@ namespace Tcl
     {
         private readonly TentacleClient client;
 
-        // The Unreal plugin's Extras subobject on UTentacle_Twitch.
+        // The Unreal plugin's Extras subobject on UTentacle_Twitch. Deprecated
+        // with Tentacle_TwitchExtras (ELD-425), whose message it repeats; this
+        // half's own uses are silenced, since it keeps working until 1.4.0.
         /// <summary>
         /// What Tentacle adds to Twitch that Twitch itself does not have: the
         /// incoming raid window.
         /// </summary>
+        [Obsolete("Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in Tentacle.Twitch.OnChannelRaid and clear it when your raid sequence ends.")]
         public Tentacle_TwitchExtras Extras { get; private set; }
 
         /// <summary>Creates the Twitch surface for a client.</summary>
         internal Tentacle_Twitch(TentacleClient client)
         {
             this.client = client;
+#pragma warning disable CS0618 // Extras is deprecated, and keeps working until 1.4.0
             Extras = new Tentacle_TwitchExtras();
+#pragma warning restore CS0618
         }
 
         /// <summary>
@@ -110,7 +115,9 @@ namespace Tcl
         internal bool Dispatch(StreamEvent_Twitch_Base streamEvent, Viewer viewer)
         {
             // Opened first, so a handler on OnChannelRaid already sees the window open.
+#pragma warning disable CS0618 // Extras is deprecated, and keeps working until 1.4.0
             if (streamEvent is StreamEvent_Twitch_Raid) Extras.BeginIncomingRaid();
+#pragma warning restore CS0618
 
             return RaisePlatformEvent(streamEvent, viewer);
         }

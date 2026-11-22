@@ -12,13 +12,13 @@ namespace Tcl
         public StreamPlatform Platform;
 
         /// <summary>
-        /// The page to open: Twitch's activation page, or Kick's sign-in page.
+        /// The page to open: Twitch's or Google's activation page, or Kick's sign-in page.
         /// JSON key <c>"url"</c>.
         /// </summary>
         public string Url = "";
 
         /// <summary>
-        /// The code to enter on that page, when the platform asks for one (Twitch).
+        /// The code to enter on that page, when the platform asks for one (Twitch and YouTube).
         /// JSON key <c>"userCode"</c>.
         /// </summary>
         public string UserCode;

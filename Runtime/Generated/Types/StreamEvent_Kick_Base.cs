@@ -32,6 +32,7 @@ namespace Tcl
                 case "livestream.status.updated": return StreamEvent_Kick_LivestreamStatusUpdated.Parse(json);
                 case "livestream.metadata.updated": return StreamEvent_Kick_LivestreamMetadataUpdated.Parse(json);
                 case "moderation.banned": return StreamEvent_Kick_ModerationBanned.Parse(json);
+                case "kicks.gifted": return StreamEvent_Kick_KicksGifted.Parse(json);
             }
 
             var result = new StreamEvent_Kick_Base();

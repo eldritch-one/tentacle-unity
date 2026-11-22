@@ -11,7 +11,7 @@ namespace Tcl
     ///
     /// Only Embedded mode runs the core, so a build whose
     /// <see cref="TentacleSettings.BuildMode"/> is Paired leaves the package's
-    /// library (<c>tentacle_ffi.dll</c>, or <c>libtentacle_ffi.so</c> on Linux) out, and with it the license files
+    /// library (<c>tentacle_ffi.dll</c>, <c>libtentacle_ffi.so</c> on Linux, or <c>libtentacle_ffi.dylib</c> on macOS) out, and with it the license files
     /// <see cref="CoreLicenseBuildStep"/> puts beside it, unless
     /// <see cref="TentacleSettings.IncludeCoreInPairedBuilds"/> asks for it (to run the
     /// build with <c>-tentacle-mode embedded</c>). The Editor keeps loading it either

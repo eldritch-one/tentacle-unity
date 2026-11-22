@@ -14,11 +14,13 @@ namespace Tcl
     /// A ready-made sign-in screen for Embedded mode: one row per platform, with
     /// its status and a button to connect, disconnect, or sign in again. Add it
     /// to a GameObject under a Canvas (with an EventSystem in the scene, as any
-    /// uGUI button needs) and the player can connect their Twitch or Kick
-    /// channel with no code of yours. While signing in, it opens the sign-in page
-    /// in the player's browser, shows Twitch's code and how long it has left, and
-    /// offers to open the page again or cancel; afterwards it says why a sign-in
-    /// that did not connect failed. In Paired mode it shows one line saying the
+    /// uGUI button needs) and the player can connect their Twitch, Kick, or
+    /// YouTube channel with no code of yours. While signing in, it opens the
+    /// sign-in page in the player's browser, shows the code Twitch or YouTube asks
+    /// for and how long it has left, and offers to open the page again or cancel;
+    /// afterwards it says why a sign-in that did not connect failed. YouTube needs
+    /// a Google application of your own, so leave it out of <see cref="Platforms"/>
+    /// if the game has none. In Paired mode it shows one line saying the
     /// Tentacle app connects the platforms instead, and it moves between the two
     /// when the game switches modes. For a sign-in screen of your
     /// own, use <see cref="SignInButton"/> components, or <see cref="Tentacle_Connections.SignInAsync"/>.
@@ -31,7 +33,7 @@ namespace Tcl
     public sealed class ConnectionsWidget : MonoBehaviour
     {
         [Tooltip("The platforms to offer, in the order they are listed.")]
-        public StreamPlatform[] Platforms = { StreamPlatform.Twitch, StreamPlatform.Kick };
+        public StreamPlatform[] Platforms = { StreamPlatform.Twitch, StreamPlatform.Kick, StreamPlatform.YouTube };
 
         [Tooltip("Open the sign-in page in the player's browser as soon as signing in needs them. Off, the row offers a button for it instead.")]
         public bool OpenBrowserAutomatically = true;
@@ -153,7 +155,7 @@ namespace Tcl
                 {
                     ShowRows(false);
                     note = MakeText("Note", transform, FontSize, MutedTextColor);
-                    note.text = "Twitch and Kick connect through the Tentacle app";
+                    note.text = "Twitch, Kick, and YouTube connect through the Tentacle app";
                     return;
                 }
                 connections = Tentacle.Connections;
@@ -228,7 +230,8 @@ namespace Tcl
             var title = MakeText("Title", line.transform, FontSize, TextColor);
             title.text = ConnectionsWidgetRow.PlatformName(platform);
             title.fontStyle = FontStyle.Bold;
-            title.gameObject.AddComponent<LayoutElement>().minWidth = FontSize * 4f;
+            // Wide enough for the longest name, so every row's status lines up.
+            title.gameObject.AddComponent<LayoutElement>().minWidth = FontSize * 4.5f;
 
             row.Status = MakeText("Status", line.transform, FontSize, TextColor);
             row.Status.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;

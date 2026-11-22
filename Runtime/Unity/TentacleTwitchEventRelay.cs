@@ -10,13 +10,19 @@ namespace Tcl
     // code-only, since a UnityEvent each would bury the Inspector and the entry
     // point relay's OnStreamEvent already carries every one of them. It also
     // relays the one event of Tentacle_TwitchExtras, which the game raises.
+    //
+    // That relay is deprecated with Tentacle_TwitchExtras (ELD-425) and goes in
+    // 1.4.0 (ELD-426). Its C# property carries [Obsolete]; the serialized field
+    // behind it does not, so a scene that wired it still loads and still fires
+    // it, and its tooltip says it is deprecated instead.
     /// <summary>
     /// Twitch's chat message and the end of an incoming raid as UnityEvents you
     /// fill in from the Inspector.
     ///
     /// Each UnityEvent carries the name and the arguments of the event it
     /// relays: <see cref="Tentacle_Twitch"/>'s <c>OnChannelChatMessage</c>, and
-    /// <see cref="Tentacle_TwitchExtras"/>'s <c>OnIncomingRaidEnded</c>. Every
+    /// <see cref="Tentacle_TwitchExtras"/>'s <c>OnIncomingRaidEnded</c>, which is
+    /// deprecated and removed in 1.4.0. Every
     /// other Twitch event, such as <c>OnChannelCheer</c>, is for code: subscribe
     /// to it on <c>Tentacle.Twitch</c>, or match the kind in a listener on the
     /// <see cref="TentacleEventRelay"/>'s <c>OnStreamEvent</c>, which carries
@@ -36,7 +42,7 @@ namespace Tcl
         private UnityEvent<StreamEvent_Twitch_ChatMessage, Viewer> onChannelChatMessage =
             new UnityEvent<StreamEvent_Twitch_ChatMessage, Viewer>();
 
-        [Tooltip("Raised when the game calls Tentacle.Twitch.Extras.EndIncomingRaid, since Twitch sends no raid-over event.")]
+        [Tooltip("Deprecated, removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in Tentacle.Twitch.OnChannelRaid and clear it when your raid sequence ends. Until then, raised when the game calls Tentacle.Twitch.Extras.EndIncomingRaid.")]
         [SerializeField]
         private UnityEvent onIncomingRaidEnded = new UnityEvent();
 
@@ -50,6 +56,7 @@ namespace Tcl
         }
 
         /// <summary>Relays <see cref="Tentacle_TwitchExtras.OnIncomingRaidEnded"/>.</summary>
+        [System.Obsolete("Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in Tentacle.Twitch.OnChannelRaid and clear it when your raid sequence ends.")]
         public UnityEvent OnIncomingRaidEnded
         {
             get { return onIncomingRaidEnded; }
@@ -77,7 +84,9 @@ namespace Tcl
             subscribed = TentacleRelay.Client.Twitch;
 
             subscribed.OnChannelChatMessage += RelayChannelChatMessage;
+#pragma warning disable CS0618 // Extras is deprecated, and keeps working until 1.4.0
             subscribed.Extras.OnIncomingRaidEnded += RelayIncomingRaidEnded;
+#pragma warning restore CS0618
             QuietEventWarnings.AddRelay(this);
         }
 
@@ -101,7 +110,9 @@ namespace Tcl
             if (subscribed == null) return;
 
             subscribed.OnChannelChatMessage -= RelayChannelChatMessage;
+#pragma warning disable CS0618 // Extras is deprecated, and keeps working until 1.4.0
             subscribed.Extras.OnIncomingRaidEnded -= RelayIncomingRaidEnded;
+#pragma warning restore CS0618
             subscribed = null;
             QuietEventWarnings.RemoveRelay(this);
         }

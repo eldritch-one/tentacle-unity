@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Cross-platform "Anywhere" view of Donation events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.</summary>
+    /// <summary>Cross-platform "Anywhere" view of Donation events. Carries the $-prefixed normalized fields shared by every platform's variants.</summary>
     public class StreamEvent_Anywhere_Donation : StreamEventAnywhereBase
     {
         /// <summary>JSON key <c>"$donorUserId"</c>.</summary>
@@ -61,6 +61,30 @@ namespace Tcl
                 return null;
             }
             return StreamEventBase.Parse(Data) as StreamEvent_Twitch_Cheer;
+        }
+
+        /// <summary>The Kick form of this event, or null when it came from another platform or no payload was retained.</summary>
+        public StreamEvent_Kick_KicksGifted GetKickEvent()
+        {
+            if (Platform != StreamPlatform.Kick) return null;
+            if (Data == null)
+            {
+                Log.Warn("Tentacle: StreamEvent_Anywhere_Donation.GetKickEvent called with no retained payload");
+                return null;
+            }
+            return StreamEventBase.Parse(Data) as StreamEvent_Kick_KicksGifted;
+        }
+
+        /// <summary>The YouTube form of this event, or null when it came from another platform or no payload was retained.</summary>
+        public StreamEvent_YouTube_Base GetYouTubeEvent()
+        {
+            if (Platform != StreamPlatform.YouTube) return null;
+            if (Data == null)
+            {
+                Log.Warn("Tentacle: StreamEvent_Anywhere_Donation.GetYouTubeEvent called with no retained payload");
+                return null;
+            }
+            return StreamEventBase.Parse(Data) as StreamEvent_YouTube_Base;
         }
     }
 }

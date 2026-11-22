@@ -9,19 +9,23 @@ namespace Tcl
     // actor itself under Tentacle|Stream - the catch-all, the chat split, chat
     // joins, the cross-platform events, the chat sends that reach every
     // connected platform, and ChatMessageMaxLength - and the dispatch that fans
-    // one stream event out across the client, Tentacle_Twitch and Tentacle_Kick
-    // in ATentacle::HandleStreamEvent's order: this OnStreamEvent, the kind's own
-    // event on its platform, then the cross-platform event for the kind (for a
-    // chat message, ATentacle::DispatchChatMessage's split). De-duplication and
-    // the viewer merge happen once, here, before any surface hears the event.
+    // one stream event out across the client, Tentacle_Twitch, Tentacle_Kick, and
+    // Tentacle_YouTube in ATentacle::HandleStreamEvent's order: this OnStreamEvent,
+    // the kind's own event on its platform, then the cross-platform event for the
+    // kind (for a chat message, ATentacle::DispatchChatMessage's split).
+    // De-duplication and the viewer merge happen once, here, before any surface
+    // hears the event.
     //
     // The other half (TentacleClient.cs) carries the class's doc comment, so this
     // half's declaration carries none: a partial class documents itself once.
     public sealed partial class TentacleClient
     {
         /// <summary>
-        /// Longest chat message either platform accepts, in characters. A longer
-        /// one is refused with a warning rather than sent.
+        /// Longest chat message <see cref="SendChatMessage"/> accepts, in
+        /// characters: Twitch and Kick both cap a chat message at this. A longer
+        /// one is refused with a warning rather than sent. YouTube's live chat
+        /// takes <see cref="Tentacle_YouTube.ChatMessageMaxLength"/>, so a longer
+        /// message reaches every other connected platform but not YouTube.
         /// </summary>
         public const int ChatMessageMaxLength = 500;
 
@@ -31,10 +35,10 @@ namespace Tcl
         /// first, before every other event for the same stream event: the kind's
         /// own event on its platform next (such as <c>Twitch.OnChannelCheer</c>),
         /// then the cross-platform event for the kind here. Each event says which
-        /// platform it came from: match <see cref="StreamEvent_Twitch_Base"/> or
-        /// <see cref="StreamEvent_Kick_Base"/>, or the kind's own type. The viewer
-        /// is the one the event is about, or null for an event about the channel
-        /// itself.
+        /// platform it came from: match <see cref="StreamEvent_Twitch_Base"/>,
+        /// <see cref="StreamEvent_Kick_Base"/>, or <see cref="StreamEvent_YouTube_Base"/>,
+        /// or the kind's own type. The viewer is the one the event is about, or
+        /// null for an event about the channel itself.
         /// </summary>
         public event Action<StreamEventBase, Viewer> OnStreamEvent;
 
@@ -43,16 +47,17 @@ namespace Tcl
         /// checks who is in the Twitch chat every 30 seconds, so a join arrives
         /// up to 30 seconds after it happens, and viewers already in chat when
         /// Tentacle connects to Twitch raise none. The viewer's own
-        /// <see cref="Viewer.Twitch"/> and <see cref="Viewer.Kick"/> profiles say
-        /// which platforms they are known on.
+        /// <see cref="Viewer.Twitch"/> and <see cref="Viewer.Kick"/> profiles and
+        /// <see cref="Viewer.HasYouTubeData"/> say which platforms they are known on.
         /// Permission required on Twitch: "Who's in chat"
         /// </summary>
         public event Action<Viewer> OnChatJoin;
 
         /// <summary>
-        /// Raised for a chat message that is not a command, from either platform,
+        /// Raised for a chat message that is not a command, from any platform,
         /// after the platform's own chat message event
-        /// (<c>Twitch.OnChannelChatMessage</c> or <c>Kick.OnChatMessage</c>).
+        /// (<c>Twitch.OnChannelChatMessage</c>, <c>Kick.OnChatMessage</c>, or
+        /// <c>YouTube.OnTextMessage</c>).
         /// </summary>
         public event Action<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessage;
 
@@ -77,7 +82,7 @@ namespace Tcl
         /// </summary>
         public event Action<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessageWithEmotes;
 
-        /// <summary>Raised when a viewer is banned or timed out, on either platform. Permission required on Twitch: "Bans and timeouts"</summary>
+        /// <summary>Raised when a viewer is banned or timed out, on any platform. Permission required on Twitch: "Bans and timeouts"</summary>
         public event Action<StreamEvent_Anywhere_Ban, Viewer> OnBan;
 
         /// <summary>
@@ -87,39 +92,42 @@ namespace Tcl
         public event Action<StreamEvent_Anywhere_ChannelUpdate> OnChannelUpdate;
 
         /// <summary>
-        /// Raised when a viewer cheers bits on Twitch. Kick has no donation event,
-        /// so this is never raised for Kick.
+        /// Raised when a viewer pays on stream: a cheer on Twitch, or a Super Chat
+        /// or Super Sticker on YouTube. Kick has no donation event, so this is
+        /// never raised for Kick.
         /// Permission required on Twitch: "Bits"
         /// </summary>
         public event Action<StreamEvent_Anywhere_Donation, Viewer> OnDonation;
 
-        /// <summary>Raised on a new follow, on either platform. Permission required on Twitch: "Follows"</summary>
+        /// <summary>Raised on a new follow, on Twitch or Kick. YouTube reports no follows. Permission required on Twitch: "Follows"</summary>
         public event Action<StreamEvent_Anywhere_Follow, Viewer> OnFollow;
 
-        /// <summary>Raised on a channel-points or reward redemption, on either platform. Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"</summary>
+        /// <summary>Raised on a channel-points or reward redemption, on Twitch or Kick. Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"</summary>
         public event Action<StreamEvent_Anywhere_Redemption, Viewer> OnRedemption;
 
-        /// <summary>Raised on a first-time subscription, on either platform. Permission required on Twitch: "Subscriptions"</summary>
+        /// <summary>Raised on a first-time subscription, on any platform (a new member on YouTube). Permission required on Twitch: "Subscriptions"</summary>
         public event Action<StreamEvent_Anywhere_Subscription, Viewer> OnSubscription;
 
-        /// <summary>Raised on gifted subscriptions, on either platform. Permission required on Twitch: "Subscriptions"</summary>
+        /// <summary>Raised on gifted subscriptions, on any platform (gifted memberships on YouTube). Permission required on Twitch: "Subscriptions"</summary>
         public event Action<StreamEvent_Anywhere_SubscriptionGift, Viewer> OnSubscriptionGift;
 
-        /// <summary>Raised when an existing subscription is renewed or resubscribed, on either platform. Permission required on Twitch: "Subscriptions"</summary>
+        /// <summary>Raised when an existing subscription is renewed or resubscribed, on any platform (a membership milestone on YouTube). Permission required on Twitch: "Subscriptions"</summary>
         public event Action<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> OnSubscriptionRenewal;
 
         /// <summary>
         /// Sends a chat message to every connected platform. Fire-and-forget:
         /// Tentacle acknowledges nothing, so there is no completion to await.
-        /// <c>Twitch.SendChatMessage</c> and <c>Kick.PostChatMessage</c> send on
-        /// one platform alone, with that platform's own options.
+        /// <c>Twitch.SendChatMessage</c>, <c>Kick.PostChatMessage</c>, and
+        /// <c>YouTube.SendChatMessage</c> send on one platform alone, with that
+        /// platform's own options.
         ///
         /// Validation happens here rather than on the far side of the socket,
         /// because a warning in the Unity console is visible to whoever wrote the
         /// call and a rejection inside Tentacle is not: an empty message, or one
         /// over <see cref="ChatMessageMaxLength"/> characters, is refused.
         /// <c>isBot</c> sends as the bot identity where the platform supports one
-        /// (Kick).
+        /// (Kick). Twitch has no separate bot identity yet, and YouTube has none,
+        /// so the message comes from the streamer's account there.
         /// </summary>
         public void SendChatMessage(string message, bool isBot = false)
         {
@@ -142,22 +150,23 @@ namespace Tcl
         }
 
         /// <summary>
-        /// Whether a chat message's text is one every platform accepts, warning
-        /// when it is not. Every chat send, the platforms' own included, checks
-        /// through here, so they all refuse the same text the same way.
+        /// Whether a chat message's text is one the platform accepts, warning when
+        /// it is not. Every chat send, the platforms' own included, checks through
+        /// here, so they all refuse the same text the same way. The limit is
+        /// <see cref="ChatMessageMaxLength"/> unless the platform's is shorter.
         /// </summary>
-        internal static bool IsSendableChatText(string text)
+        internal static bool IsSendableChatText(string text, int maxLength = ChatMessageMaxLength)
         {
             if (string.IsNullOrEmpty(text))
             {
                 TentacleLog.Warn("Tentacle: not sending an empty chat message");
                 return false;
             }
-            if (text.Length > ChatMessageMaxLength)
+            if (text.Length > maxLength)
             {
                 TentacleLog.Warn(
                     "Tentacle: not sending a chat message of " + text.Length
-                    + " characters; the limit is " + ChatMessageMaxLength);
+                    + " characters; the limit is " + maxLength);
                 return false;
             }
             return true;
@@ -236,8 +245,10 @@ namespace Tcl
             bool known;
             var twitchEvent = streamEvent as StreamEvent_Twitch_Base;
             var kickEvent = streamEvent as StreamEvent_Kick_Base;
+            var youTubeEvent = streamEvent as StreamEvent_YouTube_Base;
             if (twitchEvent != null) known = Twitch.Dispatch(twitchEvent, viewer);
             else if (kickEvent != null) known = Kick.RaisePlatformEvent(kickEvent, viewer);
+            else if (youTubeEvent != null) known = YouTube.RaisePlatformEvent(youTubeEvent, viewer);
             else known = false;
 
             // A kind with no event of its own is one this version predates, and it

@@ -6,7 +6,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Cross-platform "Anywhere" view of ChatMessage events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.</summary>
+    /// <summary>Cross-platform "Anywhere" view of ChatMessage events. Carries the $-prefixed normalized fields shared by every platform's variants.</summary>
     public class StreamEvent_Anywhere_ChatMessage : StreamEventAnywhereBase
     {
         /// <summary>JSON key <c>"$command"</c>.</summary>
@@ -93,6 +93,18 @@ namespace Tcl
                 return null;
             }
             return StreamEventBase.Parse(Data) as StreamEvent_Kick_ChatMessage;
+        }
+
+        /// <summary>The YouTube form of this event, or null when it came from another platform or no payload was retained.</summary>
+        public StreamEvent_YouTube_TextMessage GetYouTubeEvent()
+        {
+            if (Platform != StreamPlatform.YouTube) return null;
+            if (Data == null)
+            {
+                Log.Warn("Tentacle: StreamEvent_Anywhere_ChatMessage.GetYouTubeEvent called with no retained payload");
+                return null;
+            }
+            return StreamEventBase.Parse(Data) as StreamEvent_YouTube_TextMessage;
         }
     }
 }

@@ -54,7 +54,7 @@ namespace Tcl
         [Tooltip("The status line changed, such as \"Connected as Streamer\". Also raised once as the button starts.")]
         public UnityEvent<string> OnStatusChanged = new UnityEvent<string>();
 
-        [Tooltip("The detail line changed: Twitch's code and the time left while signing in, or why a sign-in failed. Often empty.")]
+        [Tooltip("The detail line changed: the code and the time left while signing in to Twitch or YouTube, or why a sign-in failed. Often empty.")]
         public UnityEvent<string> OnDetailChanged = new UnityEvent<string>();
 
         /// <summary>Raised once as the button starts, and whenever what it shows changes, the countdown while signing in included.</summary>

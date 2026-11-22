@@ -10,27 +10,32 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace Tcl
 {
     /// <summary>
-    /// Puts the Tentacle core's license files beside its library in every Windows
-    /// and Linux player build: the core's own license and the notices of the third-party code
+    /// Puts the Tentacle core's license files with its library in every Windows,
+    /// Linux, and macOS player build: the core's own license and the notices of the third-party code
     /// compiled into it, which have to go with every copy of the library, the one
     /// inside a shipped game included.
     ///
     /// Unity copies the library into the player's <c>&lt;Game&gt;_Data/Plugins</c>
-    /// folder but leaves out the text files beside it in the package, so this copies
-    /// each one the package holds next to every copy of the library the build made.
-    /// A build without the library (the package installed without its native
-    /// plugin) gets nothing.
+    /// folder (<c>&lt;Game&gt;.app/Contents/PlugIns</c> on macOS) but leaves out the
+    /// text files beside it in the package, so this copies each one the package holds
+    /// next to every copy of the library the build made, or on macOS into the
+    /// bundle's <c>Contents/Resources</c>. A build without the library (the package
+    /// installed without its native plugin) gets nothing.
     /// </summary>
+    // On macOS the files go in Resources rather than beside the library because
+    // code signing takes everything in a bundle's PlugIns folder for code, and
+    // refuses to sign a bundle with text there.
     internal sealed class CoreLicenseBuildStep : IPostprocessBuildWithReport
     {
         /// <summary>
         /// The core's library on each platform it is built for, as the package and a
-        /// player build name it: Windows's, then Linux's.
+        /// player build name it: Windows's, then Linux's, then macOS's.
         /// </summary>
         internal static readonly string[] LibraryFileNames =
         {
             "tentacle_ffi.dll",
             "libtentacle_ffi.so",
+            "libtentacle_ffi.dylib",
         };
 
         /// <summary>The license files the package keeps beside the library.</summary>
@@ -56,11 +61,13 @@ namespace Tcl
 
         /// <summary>
         /// Whether a build for the target can carry the library: it is set up for
-        /// 64-bit Windows and Linux players alone.
+        /// 64-bit Windows and Linux players and macOS players alone.
         /// </summary>
         internal static bool AppliesTo(BuildTarget target)
         {
-            return target == BuildTarget.StandaloneWindows64 || target == BuildTarget.StandaloneLinux64;
+            return target == BuildTarget.StandaloneWindows64
+                || target == BuildTarget.StandaloneLinux64
+                || target == BuildTarget.StandaloneOSX;
         }
 
         /// <summary>
@@ -77,17 +84,22 @@ namespace Tcl
         /// <summary>
         /// Copies each license file in <paramref name="sourceFolder"/> beside every
         /// copy of the library under the Plugins folder of the player at
-        /// <paramref name="playerPath"/> (its executable), and returns the files it
+        /// <paramref name="playerPath"/> (its executable, or its <c>.app</c> bundle
+        /// on macOS, whose Resources folder gets them), and returns the files it
         /// wrote. Warns about a license file the package lacks when the build did
         /// carry the library.
         /// </summary>
         internal static List<string> CopyBesideBuiltLibrary(string sourceFolder, string playerPath)
         {
             var written = new List<string>();
-            var dataFolder = Path.Combine(
-                Path.GetDirectoryName(playerPath) ?? "",
-                Path.GetFileNameWithoutExtension(playerPath) + "_Data");
-            var pluginsFolder = Path.Combine(dataFolder, "Plugins");
+            var macBundle = playerPath.TrimEnd('/', '\\');
+            var mac = macBundle.EndsWith(".app", System.StringComparison.OrdinalIgnoreCase);
+            var pluginsFolder = mac
+                ? Path.Combine(macBundle, "Contents", "PlugIns")
+                : Path.Combine(
+                    Path.GetDirectoryName(playerPath) ?? "",
+                    Path.GetFileNameWithoutExtension(playerPath) + "_Data",
+                    "Plugins");
             if (!Directory.Exists(pluginsFolder)) return written;
 
             var libraries = new List<string>();
@@ -97,7 +109,10 @@ namespace Tcl
             }
             foreach (var library in libraries)
             {
-                var targetFolder = Path.GetDirectoryName(library) ?? pluginsFolder;
+                var targetFolder = mac
+                    ? Path.Combine(macBundle, "Contents", "Resources")
+                    : Path.GetDirectoryName(library) ?? pluginsFolder;
+                Directory.CreateDirectory(targetFolder);
                 foreach (var name in LicenseFileNames)
                 {
                     var source = Path.Combine(sourceFolder, name);

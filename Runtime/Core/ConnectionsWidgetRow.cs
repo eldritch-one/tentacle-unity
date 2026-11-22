@@ -106,7 +106,12 @@ namespace Tcl
         /// <summary>The platform's name as a player knows it.</summary>
         public static string PlatformName(StreamPlatform platform)
         {
-            return platform == StreamPlatform.Kick ? "Kick" : "Twitch";
+            switch (platform)
+            {
+                case StreamPlatform.Kick: return "Kick";
+                case StreamPlatform.YouTube: return "YouTube";
+                default: return "Twitch";
+            }
         }
 
         /// <summary><paramref name="seconds"/> as minutes and seconds, rounded up: <c>4:05</c>.</summary>

@@ -72,7 +72,9 @@ namespace Tcl
         /// <paramref name="connection"/>'s account won't let fire: one that needs a
         /// permission the account has allowed none of. <paramref name="prefix"/>
         /// says where the events are reached (<c>Tentacle.Twitch.</c>), and a
-        /// cross-platform event is quiet for Twitch alone, since Kick's side needs none.
+        /// cross-platform event is quiet for Twitch alone, since no other platform's
+        /// side needs a permission of its own: Kick's needs none, and everything
+        /// YouTube sends arrives in the chat its sign-in always allows.
         /// </summary>
         internal void Check(PlatformConnection connection, IEnumerable<PermissionedEvent> events, string prefix, bool crossPlatform)
         {

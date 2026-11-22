@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Base fields shared by all stream events (Twitch and Kick).</summary>
+    /// <summary>Base fields shared by all stream events (every platform).</summary>
     public class StreamEventBase
     {
         /// <summary>JSON key <c>"$createdAt"</c>.</summary>
@@ -37,6 +37,7 @@ namespace Tcl
             {
                 case "twitch": return StreamEvent_Twitch_Base.Parse(json);
                 case "kick": return StreamEvent_Kick_Base.Parse(json);
+                case "youtube": return StreamEvent_YouTube_Base.Parse(json);
             }
 
             var result = new StreamEventBase();

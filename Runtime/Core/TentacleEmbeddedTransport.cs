@@ -54,7 +54,7 @@ namespace Tcl
 
         /// <summary>
         /// What embedded mode reports when the native library does not load, with
-        /// the loader's own <paramref name="detail"/>: it runs on Windows x64 and Linux x64 alone,
+        /// the loader's own <paramref name="detail"/>: it runs on Windows x64, Linux x64, and macOS alone,
         /// and a build leaves it out when its Build Mode is Paired.
         /// </summary>
         internal static string MissingLibraryProblem(string detail)
@@ -73,7 +73,7 @@ namespace Tcl
         internal static string MissingLibraryProblem(string detail, string platform)
         {
             return "Tentacle: embedded mode could not load the tentacle_ffi native library. "
-                + "It runs on Windows x64 and Linux x64 only, and this is " + platform + ". "
+                + "It runs on Windows x64, Linux x64, and macOS only, and this is " + platform + ". "
                 + "A build whose Build Mode is Paired leaves it out unless Include Core In Paired Builds is on in the Tentacle settings ("
                 + detail + ")";
         }

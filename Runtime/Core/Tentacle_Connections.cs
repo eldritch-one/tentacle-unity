@@ -145,8 +145,8 @@ namespace Tcl
         /// page opens in the player's browser unless
         /// <paramref name="openBrowser"/> is false, and the task finishes with
         /// how it ended. <paramref name="onPrompt"/> is called as the page opens,
-        /// with the code to show for Twitch. Signing in to the same platform
-        /// again finishes this call as cancelled, and so does
+        /// with the code to show for Twitch and YouTube. Signing in to the same
+        /// platform again finishes this call as cancelled, and so does
         /// <paramref name="cancellationToken"/>. With the Tentacle app, which has
         /// its own sign-in, it finishes at once as an error.
         /// <paramref name="permissions"/> is what to ask for besides what the game
@@ -165,7 +165,7 @@ namespace Tcl
                 {
                     Platform = platform,
                     Outcome = PlatformConnectionOutcome.Error,
-                    Message = "Twitch and Kick connect through the Tentacle app",
+                    Message = "Twitch, Kick, and YouTube connect through the Tentacle app",
                 });
             }
 
@@ -435,7 +435,7 @@ namespace Tcl
         private static string PermissionNeededMessage(PlatformPermissionNeeded needed)
         {
             var names = needed.PermissionNames ?? new List<string>();
-            var platform = needed.Platform == StreamPlatform.Kick ? "Kick" : "Twitch";
+            var platform = ConnectionsWidgetRow.PlatformName(needed.Platform);
             if (names.Count == 0) return needed.Request + " needs a " + platform + " permission this account hasn't allowed.";
             var which = names.Count > 1 ? "one of them" : "it";
             return needed.Request + " needs the " + QuietEventWarnings.QuotedNames(names) + " permission on " + platform

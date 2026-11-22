@@ -29,7 +29,8 @@ namespace Tcl
     /// the client itself, in Tentacle's own
     /// words, such as <see cref="OnStreamEvent"/>, <see cref="OnFollow"/>, and
     /// <see cref="SendChatMessage"/>, and each platform's own events and calls are
-    /// on <see cref="Twitch"/> and <see cref="Kick"/>, in that platform's words.
+    /// on <see cref="Twitch"/>, <see cref="Kick"/>, and <see cref="YouTube"/>, in
+    /// that platform's words.
     ///
     /// In Unity, <c>Tentacle</c> owns one and calls <see cref="Pump"/>
     /// every frame.
@@ -151,9 +152,36 @@ namespace Tcl
             get { return onEmbeddedRoute; }
         }
 
-        // The Unreal plugin's Tentacle actor carries its Twitch and Kick components
-        // the same way: the cross-platform side on the actor, each platform's own
-        // on its component.
+        // The data status members of the Unreal plugin's Tentacle actor (ELD-451).
+        /// <summary>
+        /// Raised when <see cref="DataStatus"/> changes, inside <see cref="Pump"/>:
+        /// as a session opens and Tentacle says whether what it keeps is saved,
+        /// after <see cref="OnConnectionStatusChanged"/> has said the session is
+        /// open. A reconnect that reports the same status raises nothing.
+        /// </summary>
+        public event Action<DataStatus> OnDataStatusChanged;
+
+        /// <summary>
+        /// Whether what Tentacle keeps, such as sign-ins, viewers, and their
+        /// values, is saved. Tentacle says so as each session opens, and this
+        /// keeps what it said last, through a disconnect, until the next session
+        /// opens. Before then, <see cref="DataState.NotReported"/>. Never null.
+        /// </summary>
+        public DataStatus DataStatus { get; private set; }
+
+        /// <summary>
+        /// True when Tentacle couldn't use its data folder, so it works but
+        /// nothing it keeps is saved this session. <see cref="DataStatus"/> says
+        /// why. Tentacle also logs a warning naming the folder.
+        /// </summary>
+        public bool IsDataTemporary
+        {
+            get { return DataStatus.IsTemporary; }
+        }
+
+        // The Unreal plugin's Tentacle actor carries its Twitch, Kick, and YouTube
+        // components the same way: the cross-platform side on the actor, each
+        // platform's own on its component.
         /// <summary>
         /// Twitch on its own, in Twitch's own words: every Twitch stream event,
         /// one event per kind, and the calls that address Twitch alone.
@@ -165,6 +193,12 @@ namespace Tcl
         /// event per kind, and the calls that address Kick alone.
         /// </summary>
         public Tentacle_Kick Kick { get; private set; }
+
+        /// <summary>
+        /// YouTube on its own, in YouTube's own words: every YouTube stream event,
+        /// one event per kind, and the call that addresses YouTube alone.
+        /// </summary>
+        public Tentacle_YouTube YouTube { get; private set; }
 
         /// <summary>
         /// Internal only, and not working yet: the subathon counters Tentacle
@@ -240,6 +274,7 @@ namespace Tcl
 
             SessionId = "";
             ConnectionStatus = ConnectionStatus.Disconnected;
+            DataStatus = DataStatus.NotReportedStatus;
             inbound = new TentacleInboundQueue(this.options.InboundQueueCapacity);
 
             if (this.options.ResolveEmbedded == null)
@@ -273,6 +308,7 @@ namespace Tcl
             streamDeduplicator = new TentacleDeduplicator(this.options.StreamDeduplicationWindow);
             Twitch = new Tentacle_Twitch(this);
             Kick = new Tentacle_Kick(this);
+            YouTube = new Tentacle_YouTube(this);
             Subathon = new Tentacle_Subathon(this);
             CustomControls = new Tentacle_CustomControls(this);
             CustomEvents = new Tentacle_CustomEvents(this);
@@ -610,8 +646,9 @@ namespace Tcl
         }
 
         /// <summary>
-        /// Completes the handshake: records the session id, replays the control
-        /// registry, and loads the viewer-property registry.
+        /// Completes the handshake: records the session id and whether what
+        /// Tentacle keeps is saved, replays the control registry, and loads the
+        /// viewer-property registry.
         /// </summary>
         private void HandleWelcome(JsonValue payload)
         {
@@ -630,8 +667,16 @@ namespace Tcl
             consecutiveFailures = 0;
             handshakeDeadlineSeconds = 0.0;
             reportedPasswordRefused = false;
+
+            // Recorded before the status change, so a handler that hears the
+            // session open reads what this welcome said, and announced after it,
+            // so a handler that hears the data status reads the session as open.
+            var previousDataStatus = DataStatus;
+            DataStatus = DataStatus.FromWelcome(payload);
+
             SetConnectionStatus(ConnectionStatus.Connected);
             TentacleLog.Info("Tentacle: connected (session " + sessionId + ")");
+            AnnounceDataStatus(previousDataStatus);
 
             // Tentacle forgets a session's controls when its socket closes, so a
             // new session starts with none and every registration is replayed.
@@ -846,6 +891,28 @@ namespace Tcl
             if (ConnectionStatus == status) return;
             ConnectionStatus = status;
             TentacleHandlers.Raise(OnConnectionStatusChanged, status, "connection-status");
+        }
+
+        // The core logs the same sentence in its own log; this puts it where the
+        // game's developer looks. Once per change, so a reconnect to a core still
+        // on its temporary data says nothing new.
+        /// <summary>
+        /// Says that <see cref="DataStatus"/> is no longer
+        /// <paramref name="previous"/>, when it isn't: a temporary status is
+        /// logged, as a warning unless Tentacle was started without a data folder
+        /// on purpose, and <see cref="OnDataStatusChanged"/> is raised.
+        /// </summary>
+        private void AnnounceDataStatus(DataStatus previous)
+        {
+            var current = DataStatus;
+            if (current.Equals(previous)) return;
+
+            if (current.IsTemporary)
+            {
+                if (current.Reason == DataTemporaryReason.NoDataFolder) TentacleLog.Info(current.Message);
+                else TentacleLog.Warn(current.Message);
+            }
+            TentacleHandlers.Raise(OnDataStatusChanged, current, "data-status");
         }
 
         /// <summary>

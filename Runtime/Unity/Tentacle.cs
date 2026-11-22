@@ -23,8 +23,9 @@ namespace Tcl
     /// as <see cref="OnStreamEvent"/> for every event, <see cref="OnFollow"/> for a
     /// follow on Twitch or Kick, and <see cref="SendChatMessage"/> for every
     /// connected platform, and each platform's own events and calls are on
-    /// <see cref="Twitch"/> and <see cref="Kick"/>, named after that platform's
-    /// own reference, such as <c>Tentacle.Twitch.OnChannelCheer</c>.
+    /// <see cref="Twitch"/>, <see cref="Kick"/>, and <see cref="YouTube"/>, named
+    /// after that platform's own reference, such as
+    /// <c>Tentacle.Twitch.OnChannelCheer</c>.
     ///
     /// Surviving the editor is the awkward part, and it is handled explicitly. A
     /// domain reload destroys all managed state while the OS socket and its
@@ -80,6 +81,15 @@ namespace Tcl
         public static Tentacle_Kick Kick
         {
             get { return Client.Kick; }
+        }
+
+        /// <summary>
+        /// YouTube on its own, in YouTube's own words: every YouTube stream event,
+        /// one event per kind, and the call that addresses YouTube alone.
+        /// </summary>
+        public static Tentacle_YouTube YouTube
+        {
+            get { return Client.YouTube; }
         }
 
         /// <summary>
@@ -190,6 +200,40 @@ namespace Tcl
             get { return client != null ? client.IsEmbedded : ResolvesToEmbedded(TentacleSettings.LoadOrDefault()); }
         }
 
+        // The Unreal plugin's ATentacle::OnDataStatusChanged, carried here for
+        // the reason OnConnectionStatusChanged is.
+        /// <summary>
+        /// Raised when <see cref="DataStatus"/> changes, on the main thread: as a
+        /// session opens and Tentacle says whether what it keeps is saved. A
+        /// reconnect that reports the same status raises nothing.
+        ///
+        /// Like every event on <see cref="Tentacle"/> itself, the subscription
+        /// carries over when the runtime replaces its client.
+        /// </summary>
+        public static event Action<DataStatus> OnDataStatusChanged;
+
+        /// <summary>
+        /// Whether what Tentacle keeps, such as sign-ins, viewers, and their
+        /// values, is saved. Tentacle says so as each session opens, and this
+        /// keeps what it said last until the next session opens. Reads as
+        /// <see cref="DataState.NotReported"/> before then, and before the
+        /// runtime exists rather than building it. Never null.
+        /// </summary>
+        public static DataStatus DataStatus
+        {
+            get { return client != null ? client.DataStatus : DataStatus.NotReportedStatus; }
+        }
+
+        /// <summary>
+        /// True when Tentacle couldn't use its data folder, so it works but
+        /// nothing it keeps is saved this session. <see cref="DataStatus"/> says
+        /// why, and Tentacle writes a warning naming the folder to the Console.
+        /// </summary>
+        public static bool IsDataTemporary
+        {
+            get { return DataStatus.IsTemporary; }
+        }
+
         // Unreal's ATentacle::EditorMode and BuildMode, which its actor reads each
         // time it connects.
         /// <summary>
@@ -278,8 +322,11 @@ namespace Tcl
         // the middle of the editor tearing it down.
 
         /// <summary>
-        /// Longest chat message either platform accepts, in characters. A longer
-        /// one is refused with a warning rather than sent.
+        /// Longest chat message <see cref="SendChatMessage"/> accepts, in
+        /// characters: Twitch and Kick both cap a chat message at this. A longer
+        /// one is refused with a warning rather than sent. YouTube's live chat
+        /// takes <see cref="Tentacle_YouTube.ChatMessageMaxLength"/>, so a longer
+        /// message reaches every other connected platform but not YouTube.
         /// </summary>
         public const int ChatMessageMaxLength = TentacleClient.ChatMessageMaxLength;
 
@@ -289,10 +336,10 @@ namespace Tcl
         /// first, before every other event for the same stream event: the kind's
         /// own event on its platform next (such as <c>Twitch.OnChannelCheer</c>),
         /// then the cross-platform event for the kind here. Each event says which
-        /// platform it came from: match <see cref="StreamEvent_Twitch_Base"/> or
-        /// <see cref="StreamEvent_Kick_Base"/>, or the kind's own type. The viewer
-        /// is the one the event is about, or null for an event about the channel
-        /// itself.
+        /// platform it came from: match <see cref="StreamEvent_Twitch_Base"/>,
+        /// <see cref="StreamEvent_Kick_Base"/>, or <see cref="StreamEvent_YouTube_Base"/>,
+        /// or the kind's own type. The viewer is the one the event is about, or
+        /// null for an event about the channel itself.
         ///
         /// Like every event on <see cref="Tentacle"/> itself, the subscription
         /// carries over when the runtime replaces its client.
@@ -304,16 +351,17 @@ namespace Tcl
         /// checks who is in the Twitch chat every 30 seconds, so a join arrives
         /// up to 30 seconds after it happens, and viewers already in chat when
         /// Tentacle connects to Twitch raise none. The viewer's own
-        /// <see cref="Viewer.Twitch"/> and <see cref="Viewer.Kick"/> profiles say
-        /// which platforms they are known on.
+        /// <see cref="Viewer.Twitch"/> and <see cref="Viewer.Kick"/> profiles and
+        /// <see cref="Viewer.HasYouTubeData"/> say which platforms they are known on.
         /// Permission required on Twitch: "Who's in chat"
         /// </summary>
         public static event Action<Viewer> OnChatJoin;
 
         /// <summary>
-        /// Raised for a chat message that is not a command, from either platform,
+        /// Raised for a chat message that is not a command, from any platform,
         /// after the platform's own chat message event
-        /// (<c>Twitch.OnChannelChatMessage</c> or <c>Kick.OnChatMessage</c>).
+        /// (<c>Twitch.OnChannelChatMessage</c>, <c>Kick.OnChatMessage</c>, or
+        /// <c>YouTube.OnTextMessage</c>).
         /// </summary>
         public static event Action<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessage;
 
@@ -336,7 +384,7 @@ namespace Tcl
         /// </summary>
         public static event Action<StreamEvent_Anywhere_ChatMessage, Viewer> OnChatMessageWithEmotes;
 
-        /// <summary>Raised when a viewer is banned or timed out, on either platform. Permission required on Twitch: "Bans and timeouts"</summary>
+        /// <summary>Raised when a viewer is banned or timed out, on any platform. Permission required on Twitch: "Bans and timeouts"</summary>
         public static event Action<StreamEvent_Anywhere_Ban, Viewer> OnBan;
 
         /// <summary>
@@ -346,25 +394,26 @@ namespace Tcl
         public static event Action<StreamEvent_Anywhere_ChannelUpdate> OnChannelUpdate;
 
         /// <summary>
-        /// Raised when a viewer cheers bits on Twitch. Kick has no donation event,
-        /// so this is never raised for Kick.
+        /// Raised when a viewer pays on stream: a cheer on Twitch, or a Super Chat
+        /// or Super Sticker on YouTube. Kick has no donation event, so this is
+        /// never raised for Kick.
         /// Permission required on Twitch: "Bits"
         /// </summary>
         public static event Action<StreamEvent_Anywhere_Donation, Viewer> OnDonation;
 
-        /// <summary>Raised on a new follow, on either platform. Permission required on Twitch: "Follows"</summary>
+        /// <summary>Raised on a new follow, on Twitch or Kick. YouTube reports no follows. Permission required on Twitch: "Follows"</summary>
         public static event Action<StreamEvent_Anywhere_Follow, Viewer> OnFollow;
 
-        /// <summary>Raised on a channel-points or reward redemption, on either platform. Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"</summary>
+        /// <summary>Raised on a channel-points or reward redemption, on Twitch or Kick. Permissions required on Twitch: "Channel Points redemptions" or "Channel Points rewards"</summary>
         public static event Action<StreamEvent_Anywhere_Redemption, Viewer> OnRedemption;
 
-        /// <summary>Raised on a first-time subscription, on either platform. Permission required on Twitch: "Subscriptions"</summary>
+        /// <summary>Raised on a first-time subscription, on any platform (a new member on YouTube). Permission required on Twitch: "Subscriptions"</summary>
         public static event Action<StreamEvent_Anywhere_Subscription, Viewer> OnSubscription;
 
-        /// <summary>Raised on gifted subscriptions, on either platform. Permission required on Twitch: "Subscriptions"</summary>
+        /// <summary>Raised on gifted subscriptions, on any platform (gifted memberships on YouTube). Permission required on Twitch: "Subscriptions"</summary>
         public static event Action<StreamEvent_Anywhere_SubscriptionGift, Viewer> OnSubscriptionGift;
 
-        /// <summary>Raised when an existing subscription is renewed or resubscribed, on either platform. Permission required on Twitch: "Subscriptions"</summary>
+        /// <summary>Raised when an existing subscription is renewed or resubscribed, on any platform (a membership milestone on YouTube). Permission required on Twitch: "Subscriptions"</summary>
         public static event Action<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> OnSubscriptionRenewal;
 
         /// <summary>
@@ -372,9 +421,11 @@ namespace Tcl
         /// empty message, or one over <see cref="ChatMessageMaxLength"/>
         /// characters, is refused with a warning rather than sent. <c>isBot</c>
         /// sends as the bot identity where the platform supports one (Kick).
-        /// <c>Tentacle.Twitch.SendChatMessage</c> and
-        /// <c>Tentacle.Kick.PostChatMessage</c> send on one platform alone, with
-        /// that platform's own options.
+        /// Twitch has no separate bot identity yet, and YouTube has none, so the
+        /// message comes from the streamer's account there.
+        /// <c>Tentacle.Twitch.SendChatMessage</c>, <c>Tentacle.Kick.PostChatMessage</c>,
+        /// and <c>Tentacle.YouTube.SendChatMessage</c> send on one platform alone,
+        /// with that platform's own options.
         /// </summary>
         public static void SendChatMessage(string message, bool isBot = false)
         {
@@ -450,6 +501,7 @@ namespace Tcl
         internal static void ClearSubscribers()
         {
             OnConnectionStatusChanged = null;
+            OnDataStatusChanged = null;
             OnStreamEvent = null;
             OnChatJoin = null;
             OnChatMessage = null;
@@ -474,6 +526,7 @@ namespace Tcl
         {
             client = created;
             client.OnConnectionStatusChanged += RaiseConnectionStatusChanged;
+            client.OnDataStatusChanged += RaiseDataStatusChanged;
             client.Connections.OpenUrl = Application.OpenURL;
             crossPlatformWarnings = new QuietEventWarnings();
             client.Connections.OnConnectionChanged += WarnAboutQuietEvents;
@@ -493,6 +546,12 @@ namespace Tcl
         private static void RaiseConnectionStatusChanged(ConnectionStatus status)
         {
             TentacleHandlers.Raise(OnConnectionStatusChanged, status, "connection-status");
+        }
+
+        /// <summary>Raises <see cref="OnDataStatusChanged"/>, each subscriber on its own.</summary>
+        private static void RaiseDataStatusChanged(DataStatus status)
+        {
+            TentacleHandlers.Raise(OnDataStatusChanged, status, "data-status");
         }
 
         /// <summary>Forwards a client's cross-platform stream events to the runtime's own.</summary>
@@ -624,9 +683,12 @@ namespace Tcl
                 TwitchClientId = settings.TwitchClientId,
                 KickClientId = settings.KickClientId,
                 KickSignInServerUrl = settings.KickSignInServerUrl,
+                YouTubeClientId = settings.YouTubeClientId,
+                YouTubeClientSecret = settings.YouTubeClientSecret,
                 ConfigFiles = TentacleConfigFiles.Read(configFolder),
                 TwitchPermissions = settings.CustomPermissions ? settings.TwitchPermissions : null,
                 KickPermissions = settings.CustomPermissions ? settings.KickPermissions : null,
+                YouTubePermissions = settings.CustomPermissions ? settings.YouTubePermissions : null,
             });
             options.StopEmbeddedCore = TentacleEmbeddedCore.Shutdown;
             return options;
@@ -663,8 +725,10 @@ namespace Tcl
             return System.IO.Path.Combine(Application.streamingAssetsPath, folder);
         }
 
+        // Internal so the tests can check what reaches the Console, through the
+        // same mapping a game gets.
         /// <summary>Points the package's diagnostics at the Unity console.</summary>
-        private static void InstallLogSink(TentacleSettings settings)
+        internal static void InstallLogSink(TentacleSettings settings)
         {
             if (!settings.LogToConsole)
             {
@@ -717,6 +781,7 @@ namespace Tcl
             if (client != null)
             {
                 client.OnConnectionStatusChanged -= RaiseConnectionStatusChanged;
+                client.OnDataStatusChanged -= RaiseDataStatusChanged;
                 client.Connections.OnConnectionChanged -= WarnAboutQuietEvents;
                 StopForwardingStream(client);
                 client.Dispose();

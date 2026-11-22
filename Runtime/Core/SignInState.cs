@@ -48,20 +48,20 @@ namespace Tcl
         /// <summary>What the button says: Connect, Cancel, Disconnect, or Sign in again.</summary>
         public string Label { get; private set; }
 
-        /// <summary>The platform's name: Twitch or Kick.</summary>
+        /// <summary>The platform's name: Twitch, Kick, or YouTube.</summary>
         public string Title { get; private set; }
 
         /// <summary>Where the platform stands, in a few words, such as "Connected as Streamer".</summary>
         public string Status { get; private set; }
 
         /// <summary>
-        /// A second line, or empty: Twitch's code and the time left while signing
-        /// in, why the last sign-in failed, or that signing in again allows newer
-        /// features.
+        /// A second line, or empty: the code and the time left while signing in to
+        /// Twitch or YouTube, why the last sign-in failed, or that signing in again
+        /// allows newer features.
         /// </summary>
         public string Detail { get; private set; }
 
-        /// <summary>While signing in to Twitch, the code to show the player in case the page asks for it. Empty otherwise.</summary>
+        /// <summary>While signing in to Twitch or YouTube, the code to show the player in case the page asks for it. Empty otherwise.</summary>
         public string UserCode { get; private set; }
 
         /// <summary>While signing in, the sign-in page. Empty otherwise.</summary>

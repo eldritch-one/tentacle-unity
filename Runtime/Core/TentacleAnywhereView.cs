@@ -4,7 +4,7 @@ namespace Tcl
     /// <summary>
     /// Builds the cross-platform "Anywhere" view of a stream event.
     ///
-    /// Twitch and Kick describe the same thing - a follow, a gift sub - with
+    /// The platforms describe the same thing - a follow, a gift sub - with
     /// completely different payloads, so the app also writes a normalised set of
     /// `$`-prefixed fields onto every event it can. The generated types expose
     /// that as <c>GetAnywhereEvent()</c>, but only on the concrete classes that
@@ -65,6 +65,9 @@ namespace Tcl
             var kickBanned = streamEvent as StreamEvent_Kick_ModerationBanned;
             if (kickBanned != null) return kickBanned.GetAnywhereEvent();
 
+            var kickKicksGifted = streamEvent as StreamEvent_Kick_KicksGifted;
+            if (kickKicksGifted != null) return kickKicksGifted.GetAnywhereEvent();
+
             var kickFollowed = streamEvent as StreamEvent_Kick_ChannelFollowed;
             if (kickFollowed != null) return kickFollowed.GetAnywhereEvent();
 
@@ -82,6 +85,28 @@ namespace Tcl
 
             var kickRenewal = streamEvent as StreamEvent_Kick_ChannelSubscriptionRenewal;
             if (kickRenewal != null) return kickRenewal.GetAnywhereEvent();
+
+            // YouTube
+            var youTubeText = streamEvent as StreamEvent_YouTube_TextMessage;
+            if (youTubeText != null) return youTubeText.GetAnywhereEvent();
+
+            var youTubeBanned = streamEvent as StreamEvent_YouTube_UserBanned;
+            if (youTubeBanned != null) return youTubeBanned.GetAnywhereEvent();
+
+            var youTubeSuperChat = streamEvent as StreamEvent_YouTube_SuperChat;
+            if (youTubeSuperChat != null) return youTubeSuperChat.GetAnywhereEvent();
+
+            var youTubeSuperSticker = streamEvent as StreamEvent_YouTube_SuperSticker;
+            if (youTubeSuperSticker != null) return youTubeSuperSticker.GetAnywhereEvent();
+
+            var youTubeNewSponsor = streamEvent as StreamEvent_YouTube_NewSponsor;
+            if (youTubeNewSponsor != null) return youTubeNewSponsor.GetAnywhereEvent();
+
+            var youTubeMilestone = streamEvent as StreamEvent_YouTube_MemberMilestoneChat;
+            if (youTubeMilestone != null) return youTubeMilestone.GetAnywhereEvent();
+
+            var youTubeGifting = streamEvent as StreamEvent_YouTube_MembershipGifting;
+            if (youTubeGifting != null) return youTubeGifting.GetAnywhereEvent();
 
             return null;
         }

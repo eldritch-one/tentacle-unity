@@ -146,5 +146,29 @@ namespace Tcl
         ModerationBanned,
         /// <summary>Wire value <c>"channel.custom_power_up_redemption.add"</c>.</summary>
         ChannelCustomPowerUpRedemptionAdd,
+        /// <summary>Wire value <c>"chatEndedEvent"</c>.</summary>
+        ChatEndedEvent,
+        /// <summary>Wire value <c>"giftMembershipReceivedEvent"</c>.</summary>
+        GiftMembershipReceivedEvent,
+        /// <summary>Wire value <c>"memberMilestoneChatEvent"</c>.</summary>
+        MemberMilestoneChatEvent,
+        /// <summary>Wire value <c>"membershipGiftingEvent"</c>.</summary>
+        MembershipGiftingEvent,
+        /// <summary>Wire value <c>"messageDeletedEvent"</c>.</summary>
+        MessageDeletedEvent,
+        /// <summary>Wire value <c>"newSponsorEvent"</c>.</summary>
+        NewSponsorEvent,
+        /// <summary>Wire value <c>"sponsorOnlyModeEndedEvent"</c>.</summary>
+        SponsorOnlyModeEndedEvent,
+        /// <summary>Wire value <c>"sponsorOnlyModeStartedEvent"</c>.</summary>
+        SponsorOnlyModeStartedEvent,
+        /// <summary>Wire value <c>"superChatEvent"</c>.</summary>
+        SuperChatEvent,
+        /// <summary>Wire value <c>"superStickerEvent"</c>.</summary>
+        SuperStickerEvent,
+        /// <summary>Wire value <c>"userBannedEvent"</c>.</summary>
+        UserBannedEvent,
+        /// <summary>Wire value <c>"kicks.gifted"</c>.</summary>
+        KicksGifted,
     }
 }

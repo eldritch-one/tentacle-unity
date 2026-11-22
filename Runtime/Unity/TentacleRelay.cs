@@ -5,14 +5,14 @@ using UnityEngine.Events;
 namespace Tcl
 {
     /// <summary>
-    /// What the three event relays share: the client they subscribe to, and
-    /// invoking a UnityEvent so that a listener that throws reaches no other
-    /// subscriber.
+    /// What the event relays share: the client they subscribe to, and invoking a
+    /// UnityEvent so that a listener that throws reaches no other subscriber.
     ///
     /// There is one relay per surface - <see cref="TentacleEventRelay"/>,
-    /// <see cref="TentacleTwitchEventRelay"/>, and <see cref="TentacleKickEventRelay"/>
-    /// - because a single component would have to hold the entry point's
-    /// <c>OnChatMessage</c> and Kick's under one name.
+    /// <see cref="TentacleTwitchEventRelay"/>, <see cref="TentacleKickEventRelay"/>,
+    /// and <see cref="TentacleYouTubeEventRelay"/> - because a single component
+    /// would have to hold the entry point's <c>OnChatMessage</c> and Kick's under
+    /// one name.
     /// </summary>
     internal static class TentacleRelay
     {

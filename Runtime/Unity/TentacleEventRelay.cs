@@ -9,23 +9,24 @@ namespace Tcl
     // panel for a C# event. Every UnityEvent here is named after the event it
     // relays, so the names are the Unreal delegates' names. Each platform's own
     // events have a relay of their own (TentacleTwitchEventRelay,
-    // TentacleKickEventRelay) rather than a place here, because the entry point
-    // and Kick both have an OnChatMessage, and one component cannot hold two
-    // members of one name. Godot splits its relays the same way for the same
-    // reason.
+    // TentacleKickEventRelay, TentacleYouTubeEventRelay) rather than a place here,
+    // because the entry point and Kick both have an OnChatMessage, and one
+    // component cannot hold two members of one name. Godot splits its relays the
+    // same way for the same reason.
     /// <summary>
     /// The entry point's events as UnityEvents you fill in from the Inspector,
     /// for a project that drives things from the scene rather than from code.
     ///
     /// Each UnityEvent carries the name and the arguments of the event it
-    /// relays: the connection status, a viewer arriving, every stream event and
+    /// relays: the connection status, whether what Tentacle keeps is saved, a
+    /// viewer arriving, every stream event and
     /// every cross-platform stream event, every custom event, and every timer
     /// fire. It is a convenience over <see cref="Tentacle"/>, not a replacement:
     /// drop it on a GameObject; several may coexist.
     ///
-    /// Each platform's own chat message is on <see cref="TentacleTwitchEventRelay"/>
-    /// and <see cref="TentacleKickEventRelay"/>, along with the end of Twitch's
-    /// incoming raid.
+    /// Each platform's own chat message is on <see cref="TentacleTwitchEventRelay"/>,
+    /// <see cref="TentacleKickEventRelay"/>, and <see cref="TentacleYouTubeEventRelay"/>,
+    /// along with the end of Twitch's incoming raid.
     ///
     /// Subscriptions are made in OnEnable and dropped in OnDisable, so a disabled
     /// object costs nothing and a destroyed one leaves no dangling handler.
@@ -40,6 +41,10 @@ namespace Tcl
         [SerializeField]
         private UnityEvent<ConnectionStatus> onConnectionStatusChanged = new UnityEvent<ConnectionStatus>();
 
+        [Tooltip("Raised when Tentacle reports a change in whether what it keeps is saved.")]
+        [SerializeField]
+        private UnityEvent<DataStatus> onDataStatusChanged = new UnityEvent<DataStatus>();
+
         [Tooltip("Raised the first time a viewer is seen this session.")]
         [SerializeField]
         private UnityEvent<Viewer> onViewerAdded = new UnityEvent<Viewer>();
@@ -52,12 +57,12 @@ namespace Tcl
         [SerializeField]
         private UnityEvent<Viewer> onChatJoin = new UnityEvent<Viewer>();
 
-        [Tooltip("Raised for a chat message from either platform. Commands are not included.")]
+        [Tooltip("Raised for a chat message from any platform. Commands are not included.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessage =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
 
-        [Tooltip("Raised for a chat message the app recognised as a command, from either platform.")]
+        [Tooltip("Raised for a chat message the app recognised as a command, from any platform.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatCommand =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
@@ -72,7 +77,7 @@ namespace Tcl
         private UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer> onChatMessageWithEmotes =
             new UnityEvent<StreamEvent_Anywhere_ChatMessage, Viewer>();
 
-        [Tooltip("Raised when a viewer is banned or timed out, on either platform.")]
+        [Tooltip("Raised when a viewer is banned or timed out, on any platform.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_Ban, Viewer> onBan =
             new UnityEvent<StreamEvent_Anywhere_Ban, Viewer>();
@@ -82,32 +87,32 @@ namespace Tcl
         private UnityEvent<StreamEvent_Anywhere_ChannelUpdate> onChannelUpdate =
             new UnityEvent<StreamEvent_Anywhere_ChannelUpdate>();
 
-        [Tooltip("Raised when a viewer cheers bits on Twitch.")]
+        [Tooltip("Raised when a viewer pays on stream: a cheer on Twitch, or a Super Chat or Super Sticker on YouTube.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_Donation, Viewer> onDonation =
             new UnityEvent<StreamEvent_Anywhere_Donation, Viewer>();
 
-        [Tooltip("Raised on a new follow, on either platform.")]
+        [Tooltip("Raised on a new follow, on Twitch or Kick.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_Follow, Viewer> onFollow =
             new UnityEvent<StreamEvent_Anywhere_Follow, Viewer>();
 
-        [Tooltip("Raised on a channel-points or reward redemption, on either platform.")]
+        [Tooltip("Raised on a channel-points or reward redemption, on Twitch or Kick.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_Redemption, Viewer> onRedemption =
             new UnityEvent<StreamEvent_Anywhere_Redemption, Viewer>();
 
-        [Tooltip("Raised on a first-time subscription, on either platform.")]
+        [Tooltip("Raised on a first-time subscription, on any platform.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_Subscription, Viewer> onSubscription =
             new UnityEvent<StreamEvent_Anywhere_Subscription, Viewer>();
 
-        [Tooltip("Raised on gifted subscriptions, on either platform.")]
+        [Tooltip("Raised on gifted subscriptions, on any platform.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer> onSubscriptionGift =
             new UnityEvent<StreamEvent_Anywhere_SubscriptionGift, Viewer>();
 
-        [Tooltip("Raised when an existing subscription is renewed or resubscribed, on either platform.")]
+        [Tooltip("Raised when an existing subscription is renewed or resubscribed, on any platform.")]
         [SerializeField]
         private UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer> onSubscriptionRenewal =
             new UnityEvent<StreamEvent_Anywhere_SubscriptionRenewal, Viewer>();
@@ -127,6 +132,12 @@ namespace Tcl
         public UnityEvent<ConnectionStatus> OnConnectionStatusChanged
         {
             get { return onConnectionStatusChanged; }
+        }
+
+        /// <summary>Relays <see cref="TentacleClient.OnDataStatusChanged"/>.</summary>
+        public UnityEvent<DataStatus> OnDataStatusChanged
+        {
+            get { return onDataStatusChanged; }
         }
 
         /// <summary>Relays <see cref="Tentacle_Viewers.OnViewerAdded"/>.</summary>
@@ -253,6 +264,7 @@ namespace Tcl
             subscribed = TentacleRelay.Client;
 
             subscribed.OnConnectionStatusChanged += RelayConnectionStatusChanged;
+            subscribed.OnDataStatusChanged += RelayDataStatusChanged;
             subscribed.Viewers.OnViewerAdded += RelayViewerAdded;
             subscribed.OnStreamEvent += RelayStreamEvent;
             subscribed.OnChatJoin += RelayChatJoin;
@@ -315,6 +327,7 @@ namespace Tcl
             if (subscribed == null) return;
 
             subscribed.OnConnectionStatusChanged -= RelayConnectionStatusChanged;
+            subscribed.OnDataStatusChanged -= RelayDataStatusChanged;
             subscribed.Viewers.OnViewerAdded -= RelayViewerAdded;
             subscribed.OnStreamEvent -= RelayStreamEvent;
             subscribed.OnChatJoin -= RelayChatJoin;
@@ -337,6 +350,8 @@ namespace Tcl
         }
 
         private void RelayConnectionStatusChanged(ConnectionStatus status) { TentacleRelay.Invoke(onConnectionStatusChanged, status); }
+
+        private void RelayDataStatusChanged(DataStatus status) { TentacleRelay.Invoke(onDataStatusChanged, status); }
 
         private void RelayViewerAdded(Viewer viewer) { TentacleRelay.Invoke(onViewerAdded, viewer); }
 

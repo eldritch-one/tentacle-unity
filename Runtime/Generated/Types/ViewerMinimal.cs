@@ -20,6 +20,9 @@ namespace Tcl
         /// <summary>JSON key <c>"twitch"</c>.</summary>
         public ViewerTwitch Twitch;
 
+        /// <summary>JSON key <c>"youtube"</c>.</summary>
+        public ViewerYouTube YouTube;
+
         /// <summary>JSON key <c>"updatedAt"</c>.</summary>
         public string UpdatedAt = "";
 
@@ -42,6 +45,10 @@ namespace Tcl
             {
                 var member = JsonRead.ReadObject(json, "twitch", false, "ViewerMinimal");
                 if (member != null) result.Twitch = ViewerTwitch.Parse(member);
+            }
+            {
+                var member = JsonRead.ReadObject(json, "youtube", false, "ViewerMinimal");
+                if (member != null) result.YouTube = ViewerYouTube.Parse(member);
             }
             result.UpdatedAt = JsonRead.ReadString(json, "updatedAt", result.UpdatedAt, true, "ViewerMinimal");
             return result;

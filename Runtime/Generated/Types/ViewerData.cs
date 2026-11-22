@@ -42,6 +42,10 @@ namespace Tcl
                 var member = JsonRead.ReadObject(json, "twitch", false, "ViewerData");
                 if (member != null) result.Twitch = ViewerTwitch.Parse(member);
             }
+            {
+                var member = JsonRead.ReadObject(json, "youtube", false, "ViewerData");
+                if (member != null) result.YouTube = ViewerYouTube.Parse(member);
+            }
             result.UpdatedAt = JsonRead.ReadString(json, "updatedAt", result.UpdatedAt, true, "ViewerData");
             result.IsMock = JsonRead.ReadNullableBool(json, "isMock");
             result.Properties = JsonRead.ReadMap(json, "properties", v => JsonRead.ToMap(v, ViewerPropertyValue.Parse), true, "ViewerData") ?? result.Properties;

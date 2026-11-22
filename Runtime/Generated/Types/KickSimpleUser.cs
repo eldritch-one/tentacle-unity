@@ -6,7 +6,7 @@ using Tcl.Json;
 namespace Tcl
 {
     /// <summary>
-    /// Simplified Kick user from redemption events
+    /// Simplified Kick user from redemption and Kicks gifted events
     /// (different shape from standard event user, no $platform).
     /// </summary>
     public class KickSimpleUser

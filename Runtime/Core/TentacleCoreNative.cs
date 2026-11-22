@@ -12,7 +12,7 @@ namespace Tcl
     /// <summary>The native Tentacle core's functions.</summary>
     internal static class TentacleCoreNative
     {
-        /// <summary>The library's name, which Unity resolves per platform (tentacle_ffi.dll on Windows, libtentacle_ffi.so on Linux).</summary>
+        /// <summary>The library's name, which Unity resolves per platform (tentacle_ffi.dll on Windows, libtentacle_ffi.so on Linux, libtentacle_ffi.dylib on macOS).</summary>
         private const string Library = "tentacle_ffi";
 
         /// <summary>tcl_connection_send's success result.</summary>

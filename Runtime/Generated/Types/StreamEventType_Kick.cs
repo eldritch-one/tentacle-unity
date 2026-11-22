@@ -5,11 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>
-    /// Kick event type, named as Kick names its webhook events.
-    /// Gifted Kicks (<c>kicks.gifted</c>) are not reported, because Kick's live feed
-    /// does not carry them.
-    /// </summary>
+    /// <summary>Kick event type, named as Kick names its webhook events.</summary>
     public enum StreamEventType_Kick
     {
         /// <summary>Wire value <c>"channel.followed"</c>.</summary>
@@ -30,5 +26,7 @@ namespace Tcl
         LivestreamStatusUpdated,
         /// <summary>Wire value <c>"moderation.banned"</c>.</summary>
         ModerationBanned,
+        /// <summary>Wire value <c>"kicks.gifted"</c>.</summary>
+        KicksGifted,
     }
 }

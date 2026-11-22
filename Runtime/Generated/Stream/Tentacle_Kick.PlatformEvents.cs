@@ -53,6 +53,13 @@ namespace Tcl
         public event Action<StreamEvent_Kick_ChatMessage, Viewer> OnChatMessage;
 
         /// <summary>
+        /// Kick Kicks gifted event (a viewer sent the streamer Kicks, Kick's own currency).
+        /// Raised after the entry point's OnStreamEvent, and before the entry point's cross-platform event, when this kind has one.
+        /// Carries the viewer the event concerns.
+        /// </summary>
+        public event Action<StreamEvent_Kick_KicksGifted, Viewer> OnKicksGifted;
+
+        /// <summary>
         /// Kick livestream metadata updated event.
         /// Raised after the entry point's OnStreamEvent, and before the entry point's cross-platform event, when this kind has one.
         /// Carries no viewer; anyone the event names is on the event itself.
@@ -98,6 +105,9 @@ namespace Tcl
                     return true;
                 case StreamEvent_Kick_ChatMessage e:
                     Raise(OnChatMessage, e, viewer);
+                    return true;
+                case StreamEvent_Kick_KicksGifted e:
+                    Raise(OnKicksGifted, e, viewer);
                     return true;
                 case StreamEvent_Kick_LivestreamMetadataUpdated e:
                     Raise(OnLivestreamMetadataUpdated, e);

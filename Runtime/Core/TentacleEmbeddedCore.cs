@@ -42,6 +42,24 @@ namespace Tcl
         public string KickSignInServerUrl;
 
         /// <summary>
+        /// The client ID of your own Google application, to sign in to YouTube
+        /// with. YouTube signs in only through a Google application of your own,
+        /// since Tentacle has none: with neither this nor one the player set
+        /// themselves, YouTube sign-ins are refused. Google asks a device for the
+        /// application's client secret too, so it needs
+        /// <see cref="YouTubeClientSecret"/>: one without the other refuses
+        /// YouTube sign-ins.
+        /// </summary>
+        public string YouTubeClientId;
+
+        /// <summary>
+        /// The client secret of the Google application
+        /// <see cref="YouTubeClientId"/> names. It ships with the game, as the
+        /// client ID does, because Google treats a device's secret as public.
+        /// </summary>
+        public string YouTubeClientSecret;
+
+        /// <summary>
         /// The config the game ships: the text of the files the Tentacle app
         /// exports (Data &gt; Export: Timers, Custom Events, Viewer
         /// Properties, and Bot), applied each time Tentacle starts. What each
@@ -71,6 +89,13 @@ namespace Tcl
         /// </summary>
         public PermissionPolicy KickPermissions;
 
+        /// <summary>
+        /// What a YouTube sign-in may ask for, when the game needs less than
+        /// everything Tentacle can use. Null may ask for everything, with the
+        /// player choosing what to turn off.
+        /// </summary>
+        public PermissionPolicy YouTubePermissions;
+
         /// <summary>The options as the core reads them.</summary>
         internal byte[] ToConfigJson()
         {
@@ -91,6 +116,14 @@ namespace Tcl
             {
                 members.Add(JsonValue.Member("kickSignInServerUrl", JsonValue.FromString(KickSignInServerUrl)));
             }
+            if (!string.IsNullOrEmpty(YouTubeClientId))
+            {
+                members.Add(JsonValue.Member("youtubeClientId", JsonValue.FromString(YouTubeClientId)));
+            }
+            if (!string.IsNullOrEmpty(YouTubeClientSecret))
+            {
+                members.Add(JsonValue.Member("youtubeClientSecret", JsonValue.FromString(YouTubeClientSecret)));
+            }
             if (ConfigFiles != null && ConfigFiles.Count > 0)
             {
                 var files = new List<JsonValue>();
@@ -103,6 +136,7 @@ namespace Tcl
             var policies = new List<KeyValuePair<string, JsonValue>>();
             if (TwitchPermissions != null) policies.Add(JsonValue.Member("twitch", TwitchPermissions.ToJsonValue()));
             if (KickPermissions != null) policies.Add(JsonValue.Member("kick", KickPermissions.ToJsonValue()));
+            if (YouTubePermissions != null) policies.Add(JsonValue.Member("youtube", YouTubePermissions.ToJsonValue()));
             if (policies.Count > 0) members.Add(JsonValue.Member("permissions", JsonValue.Object(policies.ToArray())));
             return Encoding.UTF8.GetBytes(JsonValue.Object(members.ToArray()).ToJson());
         }

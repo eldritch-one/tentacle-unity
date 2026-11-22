@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Cross-platform "Anywhere" view of SubscriptionGift events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.</summary>
+    /// <summary>Cross-platform "Anywhere" view of SubscriptionGift events. Carries the $-prefixed normalized fields shared by every platform's variants.</summary>
     public class StreamEvent_Anywhere_SubscriptionGift : StreamEventAnywhereBase
     {
         /// <summary>JSON key <c>"$gifterUserId"</c>.</summary>
@@ -69,6 +69,18 @@ namespace Tcl
                 return null;
             }
             return StreamEventBase.Parse(Data) as StreamEvent_Kick_ChannelSubscriptionGifts;
+        }
+
+        /// <summary>The YouTube form of this event, or null when it came from another platform or no payload was retained.</summary>
+        public StreamEvent_YouTube_MembershipGifting GetYouTubeEvent()
+        {
+            if (Platform != StreamPlatform.YouTube) return null;
+            if (Data == null)
+            {
+                Log.Warn("Tentacle: StreamEvent_Anywhere_SubscriptionGift.GetYouTubeEvent called with no retained payload");
+                return null;
+            }
+            return StreamEventBase.Parse(Data) as StreamEvent_YouTube_MembershipGifting;
         }
     }
 }

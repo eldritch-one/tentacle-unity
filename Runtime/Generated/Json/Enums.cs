@@ -229,6 +229,7 @@ namespace Tcl.Json
             {
                 case "twitch": result = StreamPlatform.Twitch; return true;
                 case "kick": result = StreamPlatform.Kick; return true;
+                case "youtube": result = StreamPlatform.YouTube; return true;
             }
             result = StreamPlatform.Twitch;
             return false;
@@ -282,6 +283,7 @@ namespace Tcl.Json
             {
                 case StreamPlatform.Twitch: return "twitch";
                 case StreamPlatform.Kick: return "kick";
+                case StreamPlatform.YouTube: return "youtube";
             }
             return "twitch";
         }
@@ -1752,6 +1754,7 @@ namespace Tcl.Json
                 case "livestream.metadata.updated": result = StreamEventType_Kick.LivestreamMetadataUpdated; return true;
                 case "livestream.status.updated": result = StreamEventType_Kick.LivestreamStatusUpdated; return true;
                 case "moderation.banned": result = StreamEventType_Kick.ModerationBanned; return true;
+                case "kicks.gifted": result = StreamEventType_Kick.KicksGifted; return true;
             }
             result = StreamEventType_Kick.ChannelFollowed;
             return false;
@@ -1812,6 +1815,7 @@ namespace Tcl.Json
                 case StreamEventType_Kick.LivestreamMetadataUpdated: return "livestream.metadata.updated";
                 case StreamEventType_Kick.LivestreamStatusUpdated: return "livestream.status.updated";
                 case StreamEventType_Kick.ModerationBanned: return "moderation.banned";
+                case StreamEventType_Kick.KicksGifted: return "kicks.gifted";
             }
             return "channel.followed";
         }
@@ -1910,6 +1914,93 @@ namespace Tcl.Json
         }
 
         /// <summary>
+        /// Converts a wire string to <see cref="StreamEventType_YouTube"/>, returning whether
+        /// it is one of its values; <paramref name="result"/> is the first member when not.
+        /// </summary>
+        public static bool TryToStreamEventType_YouTube(string value, out StreamEventType_YouTube result)
+        {
+            switch (value)
+            {
+                case "chatEndedEvent": result = StreamEventType_YouTube.ChatEndedEvent; return true;
+                case "giftMembershipReceivedEvent": result = StreamEventType_YouTube.GiftMembershipReceivedEvent; return true;
+                case "memberMilestoneChatEvent": result = StreamEventType_YouTube.MemberMilestoneChatEvent; return true;
+                case "membershipGiftingEvent": result = StreamEventType_YouTube.MembershipGiftingEvent; return true;
+                case "messageDeletedEvent": result = StreamEventType_YouTube.MessageDeletedEvent; return true;
+                case "newSponsorEvent": result = StreamEventType_YouTube.NewSponsorEvent; return true;
+                case "sponsorOnlyModeEndedEvent": result = StreamEventType_YouTube.SponsorOnlyModeEndedEvent; return true;
+                case "sponsorOnlyModeStartedEvent": result = StreamEventType_YouTube.SponsorOnlyModeStartedEvent; return true;
+                case "superChatEvent": result = StreamEventType_YouTube.SuperChatEvent; return true;
+                case "superStickerEvent": result = StreamEventType_YouTube.SuperStickerEvent; return true;
+                case "textMessageEvent": result = StreamEventType_YouTube.TextMessageEvent; return true;
+                case "userBannedEvent": result = StreamEventType_YouTube.UserBannedEvent; return true;
+            }
+            result = StreamEventType_YouTube.ChatEndedEvent;
+            return false;
+        }
+
+        /// <summary>Converts a wire string to <see cref="StreamEventType_YouTube"/>.</summary>
+        public static StreamEventType_YouTube ToStreamEventType_YouTube(string value)
+        {
+            StreamEventType_YouTube result;
+            if (TryToStreamEventType_YouTube(value, out result)) return result;
+            Log.Warn("Tentacle: unknown StreamEventType_YouTube value \"" + value + "\"");
+            return result;
+        }
+
+        /// <summary>Converts one container element to <see cref="StreamEventType_YouTube"/>.</summary>
+        public static StreamEventType_YouTube AsStreamEventType_YouTube(JsonValue value)
+        {
+            return ToStreamEventType_YouTube(JsonRead.AsString(value));
+        }
+
+        /// <summary>
+        /// Converts one container element to <see cref="StreamEventType_YouTube"/>, returning
+        /// whether it is one of its values, so a container can leave out one a newer
+        /// Tentacle added.
+        /// </summary>
+        public static bool TryAsStreamEventType_YouTube(JsonValue value, out StreamEventType_YouTube result)
+        {
+            return TryToStreamEventType_YouTube(JsonRead.AsString(value), out result);
+        }
+
+        /// <summary>Reads a <see cref="StreamEventType_YouTube"/> member, or returns the fallback.</summary>
+        public static StreamEventType_YouTube ReadStreamEventType_YouTube(JsonValue obj, string key, StreamEventType_YouTube fallback, bool required, string context)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            if (raw != null) return ToStreamEventType_YouTube(raw);
+            if (required) JsonRead.ReportMissing(obj, key, "String", context);
+            return fallback;
+        }
+
+        /// <summary>Reads an optional <see cref="StreamEventType_YouTube"/> member, or null when absent.</summary>
+        public static StreamEventType_YouTube? ReadNullableStreamEventType_YouTube(JsonValue obj, string key)
+        {
+            var raw = JsonRead.ReadOptionalString(obj, key);
+            return raw == null ? (StreamEventType_YouTube?)null : ToStreamEventType_YouTube(raw);
+        }
+
+        /// <summary>Converts a <see cref="StreamEventType_YouTube"/> to its wire string.</summary>
+        public static string ToWire(StreamEventType_YouTube value)
+        {
+            switch (value)
+            {
+                case StreamEventType_YouTube.ChatEndedEvent: return "chatEndedEvent";
+                case StreamEventType_YouTube.GiftMembershipReceivedEvent: return "giftMembershipReceivedEvent";
+                case StreamEventType_YouTube.MemberMilestoneChatEvent: return "memberMilestoneChatEvent";
+                case StreamEventType_YouTube.MembershipGiftingEvent: return "membershipGiftingEvent";
+                case StreamEventType_YouTube.MessageDeletedEvent: return "messageDeletedEvent";
+                case StreamEventType_YouTube.NewSponsorEvent: return "newSponsorEvent";
+                case StreamEventType_YouTube.SponsorOnlyModeEndedEvent: return "sponsorOnlyModeEndedEvent";
+                case StreamEventType_YouTube.SponsorOnlyModeStartedEvent: return "sponsorOnlyModeStartedEvent";
+                case StreamEventType_YouTube.SuperChatEvent: return "superChatEvent";
+                case StreamEventType_YouTube.SuperStickerEvent: return "superStickerEvent";
+                case StreamEventType_YouTube.TextMessageEvent: return "textMessageEvent";
+                case StreamEventType_YouTube.UserBannedEvent: return "userBannedEvent";
+            }
+            return "chatEndedEvent";
+        }
+
+        /// <summary>
         /// Converts a wire string to <see cref="StreamEventType"/>, returning whether
         /// it is one of its values; <paramref name="result"/> is the first member when not.
         /// </summary>
@@ -1988,6 +2079,19 @@ namespace Tcl.Json
                 case "livestream.status.updated": result = StreamEventType.LivestreamStatusUpdated; return true;
                 case "moderation.banned": result = StreamEventType.ModerationBanned; return true;
                 case "channel.custom_power_up_redemption.add": result = StreamEventType.ChannelCustomPowerUpRedemptionAdd; return true;
+                case "chatEndedEvent": result = StreamEventType.ChatEndedEvent; return true;
+                case "giftMembershipReceivedEvent": result = StreamEventType.GiftMembershipReceivedEvent; return true;
+                case "memberMilestoneChatEvent": result = StreamEventType.MemberMilestoneChatEvent; return true;
+                case "membershipGiftingEvent": result = StreamEventType.MembershipGiftingEvent; return true;
+                case "messageDeletedEvent": result = StreamEventType.MessageDeletedEvent; return true;
+                case "newSponsorEvent": result = StreamEventType.NewSponsorEvent; return true;
+                case "sponsorOnlyModeEndedEvent": result = StreamEventType.SponsorOnlyModeEndedEvent; return true;
+                case "sponsorOnlyModeStartedEvent": result = StreamEventType.SponsorOnlyModeStartedEvent; return true;
+                case "superChatEvent": result = StreamEventType.SuperChatEvent; return true;
+                case "superStickerEvent": result = StreamEventType.SuperStickerEvent; return true;
+                case "textMessageEvent": result = StreamEventType.TextMessageEvent; return true;
+                case "userBannedEvent": result = StreamEventType.UserBannedEvent; return true;
+                case "kicks.gifted": result = StreamEventType.KicksGifted; return true;
             }
             result = StreamEventType.ChannelAdBreakBegin;
             return false;
@@ -2110,6 +2214,19 @@ namespace Tcl.Json
                 case StreamEventType.LivestreamStatusUpdated: return "livestream.status.updated";
                 case StreamEventType.ModerationBanned: return "moderation.banned";
                 case StreamEventType.ChannelCustomPowerUpRedemptionAdd: return "channel.custom_power_up_redemption.add";
+                case StreamEventType.ChatEndedEvent: return "chatEndedEvent";
+                case StreamEventType.GiftMembershipReceivedEvent: return "giftMembershipReceivedEvent";
+                case StreamEventType.MemberMilestoneChatEvent: return "memberMilestoneChatEvent";
+                case StreamEventType.MembershipGiftingEvent: return "membershipGiftingEvent";
+                case StreamEventType.MessageDeletedEvent: return "messageDeletedEvent";
+                case StreamEventType.NewSponsorEvent: return "newSponsorEvent";
+                case StreamEventType.SponsorOnlyModeEndedEvent: return "sponsorOnlyModeEndedEvent";
+                case StreamEventType.SponsorOnlyModeStartedEvent: return "sponsorOnlyModeStartedEvent";
+                case StreamEventType.SuperChatEvent: return "superChatEvent";
+                case StreamEventType.SuperStickerEvent: return "superStickerEvent";
+                case StreamEventType.TextMessageEvent: return "textMessageEvent";
+                case StreamEventType.UserBannedEvent: return "userBannedEvent";
+                case StreamEventType.KicksGifted: return "kicks.gifted";
             }
             return "channel.ad_break.begin";
         }
@@ -2124,6 +2241,7 @@ namespace Tcl.Json
             {
                 case "channel.chat.message": result = StreamEventType_Chat.ChannelChatMessage; return true;
                 case "chat.message.sent": result = StreamEventType_Chat.ChatMessageSent; return true;
+                case "textMessageEvent": result = StreamEventType_Chat.TextMessageEvent; return true;
             }
             result = StreamEventType_Chat.ChannelChatMessage;
             return false;
@@ -2177,6 +2295,7 @@ namespace Tcl.Json
             {
                 case StreamEventType_Chat.ChannelChatMessage: return "channel.chat.message";
                 case StreamEventType_Chat.ChatMessageSent: return "chat.message.sent";
+                case StreamEventType_Chat.TextMessageEvent: return "textMessageEvent";
             }
             return "channel.chat.message";
         }
@@ -2258,6 +2377,18 @@ namespace Tcl.Json
                 case "livestream.status.updated": result = StreamEventType_NonChat.LivestreamStatusUpdated; return true;
                 case "moderation.banned": result = StreamEventType_NonChat.ModerationBanned; return true;
                 case "channel.custom_power_up_redemption.add": result = StreamEventType_NonChat.ChannelCustomPowerUpRedemptionAdd; return true;
+                case "chatEndedEvent": result = StreamEventType_NonChat.ChatEndedEvent; return true;
+                case "giftMembershipReceivedEvent": result = StreamEventType_NonChat.GiftMembershipReceivedEvent; return true;
+                case "memberMilestoneChatEvent": result = StreamEventType_NonChat.MemberMilestoneChatEvent; return true;
+                case "membershipGiftingEvent": result = StreamEventType_NonChat.MembershipGiftingEvent; return true;
+                case "messageDeletedEvent": result = StreamEventType_NonChat.MessageDeletedEvent; return true;
+                case "newSponsorEvent": result = StreamEventType_NonChat.NewSponsorEvent; return true;
+                case "sponsorOnlyModeEndedEvent": result = StreamEventType_NonChat.SponsorOnlyModeEndedEvent; return true;
+                case "sponsorOnlyModeStartedEvent": result = StreamEventType_NonChat.SponsorOnlyModeStartedEvent; return true;
+                case "superChatEvent": result = StreamEventType_NonChat.SuperChatEvent; return true;
+                case "superStickerEvent": result = StreamEventType_NonChat.SuperStickerEvent; return true;
+                case "userBannedEvent": result = StreamEventType_NonChat.UserBannedEvent; return true;
+                case "kicks.gifted": result = StreamEventType_NonChat.KicksGifted; return true;
             }
             result = StreamEventType_NonChat.ChannelAdBreakBegin;
             return false;
@@ -2378,6 +2509,18 @@ namespace Tcl.Json
                 case StreamEventType_NonChat.LivestreamStatusUpdated: return "livestream.status.updated";
                 case StreamEventType_NonChat.ModerationBanned: return "moderation.banned";
                 case StreamEventType_NonChat.ChannelCustomPowerUpRedemptionAdd: return "channel.custom_power_up_redemption.add";
+                case StreamEventType_NonChat.ChatEndedEvent: return "chatEndedEvent";
+                case StreamEventType_NonChat.GiftMembershipReceivedEvent: return "giftMembershipReceivedEvent";
+                case StreamEventType_NonChat.MemberMilestoneChatEvent: return "memberMilestoneChatEvent";
+                case StreamEventType_NonChat.MembershipGiftingEvent: return "membershipGiftingEvent";
+                case StreamEventType_NonChat.MessageDeletedEvent: return "messageDeletedEvent";
+                case StreamEventType_NonChat.NewSponsorEvent: return "newSponsorEvent";
+                case StreamEventType_NonChat.SponsorOnlyModeEndedEvent: return "sponsorOnlyModeEndedEvent";
+                case StreamEventType_NonChat.SponsorOnlyModeStartedEvent: return "sponsorOnlyModeStartedEvent";
+                case StreamEventType_NonChat.SuperChatEvent: return "superChatEvent";
+                case StreamEventType_NonChat.SuperStickerEvent: return "superStickerEvent";
+                case StreamEventType_NonChat.UserBannedEvent: return "userBannedEvent";
+                case StreamEventType_NonChat.KicksGifted: return "kicks.gifted";
             }
             return "channel.ad_break.begin";
         }

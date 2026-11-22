@@ -11,8 +11,8 @@ session beside a packaged build, for instance.
 
 A game can also ship with Tentacle inside it, so its players need no app:
 set **Build Mode** to **Embedded** in the settings asset, and the player signs in
-to Twitch or Kick through `Tentacle.Connections`. See Embedded Mode in the
-Unity docs at https://www.tentacle.live/docs.
+to Twitch, Kick, or YouTube through `Tentacle.Connections`. See Embedded Mode in
+the Unity docs at https://www.tentacle.live/docs.
 
 ## Requirements
 
@@ -52,8 +52,9 @@ public sealed class Greeter : MonoBehaviour
 
 Prefer to wire things up in the scene? Drop a **Tentacle - Event Relay**
 component on a GameObject and fill in its UnityEvents from the inspector. The
-**Tentacle - Twitch Event Relay** and **Tentacle - Kick Event Relay** do the same
-for each platform's own chat message.
+**Tentacle - Twitch Event Relay**, **Tentacle - Kick Event Relay**, and
+**Tentacle - YouTube Event Relay** do the same for each platform's own chat
+message.
 
 The names are the Unreal plugin's, minus Unreal's type prefixes, so what you
 know from one carries over to the other.
@@ -61,15 +62,17 @@ know from one carries over to the other.
 ## What you get
 
 **Stream events.** Where an event lives says which platform it covers.
-`Tentacle` itself raises the cross-platform events, for what Twitch and Kick
+`Tentacle` itself raises the cross-platform events, for what the platforms
 agree on: `OnChatMessage`, `OnChatCommand`, `OnFollow`, `OnDonation`,
-`OnSubscription`, `OnBan`, and the rest. `Tentacle.Twitch` and `Tentacle.Kick`
-raise each platform's own events, one for every kind of event it sends, named
-after that platform's own reference, which hand you that kind already typed:
+`OnSubscription`, `OnBan`, and the rest. `Tentacle.Twitch`, `Tentacle.Kick`, and
+`Tentacle.YouTube` raise each platform's own events, one for every kind of event
+it sends, named after that platform's own reference, which hand you that kind
+already typed:
 
 ```csharp
 Tentacle.Twitch.OnChannelCheer += (cheer, viewer) => Debug.Log(cheer.Bits + " bits");
 Tentacle.Kick.OnChannelFollow += (followed, viewer) => Debug.Log(followed.Follower.Username + " followed");
+Tentacle.YouTube.OnSuperChat += (superChat, viewer) => Debug.Log(superChat.Snippet.SuperChatDetails.AmountDisplayString);
 ```
 
 `Tentacle.OnStreamEvent` carries everything, for handling many kinds in one
@@ -128,9 +131,10 @@ its **On Triggered** in the inspector. Names are matched case-insensitively
 unless you ask for exact matching.
 
 **Chat and OBS.** `Tentacle.SendChatMessage("gg")` for every connected platform,
-`Tentacle.Twitch.SendChatMessage("gg")` or `Tentacle.Kick.PostChatMessage("gg")`
-for one, and `Tentacle.Obs.SetCurrentProgramScene("Ending")`. The game needs no OBS
-credentials; Tentacle already holds the connection the streamer configured.
+`Tentacle.Twitch.SendChatMessage("gg")`, `Tentacle.Kick.PostChatMessage("gg")`, or
+`Tentacle.YouTube.SendChatMessage("gg")` for one, and
+`Tentacle.Obs.SetCurrentProgramScene("Ending")`. The game needs no OBS credentials;
+Tentacle already holds the connection the streamer configured.
 
 ## Settings
 

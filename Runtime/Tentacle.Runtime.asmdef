@@ -9,7 +9,8 @@
     "Editor",
     "WindowsStandalone32",
     "WindowsStandalone64",
-    "LinuxStandalone64"
+    "LinuxStandalone64",
+    "macOSStandalone"
   ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

@@ -8,6 +8,12 @@ namespace Tcl
     // Tentacle_Twitch, so that everything directly on the Twitch surface is named
     // after Twitch's own reference. The Twitch surface opens the window as it
     // dispatches a raid (Tentacle_Twitch.Dispatch), as UTentacle_Twitch does.
+    //
+    // Deprecated in 1.3.0 (ELD-425) and removed in 1.4.0 (ELD-426), with
+    // Tentacle_Twitch.Extras and TentacleTwitchEventRelay.OnIncomingRaidEnded,
+    // which carry the same message. It keeps working unchanged until then. Its
+    // members carry no [Obsolete] of their own: a game reaches them only through
+    // this type or Tentacle_Twitch.Extras, which already warn.
     /// <summary>
     /// What Tentacle adds to Twitch: things Twitch itself does not have, kept
     /// apart so that everything directly on <c>Tentacle.Twitch</c> is a Twitch
@@ -19,6 +25,7 @@ namespace Tcl
     /// so the window stays open from the raid until your game closes it with
     /// <see cref="EndIncomingRaid"/>.
     /// </summary>
+    [Obsolete("Removed in 1.4.0. Twitch sends no raid-over event: keep your own flag, set it in Tentacle.Twitch.OnChannelRaid and clear it when your raid sequence ends.")]
     public sealed class Tentacle_TwitchExtras
     {
         // The Unreal plugin's OnIncomingRaidEnded.

@@ -5,7 +5,7 @@ using Tcl.Json;
 
 namespace Tcl
 {
-    /// <summary>Cross-platform "Anywhere" view of ChannelUpdate events. Carries the $-prefixed normalized fields shared between Twitch and Kick variants.</summary>
+    /// <summary>Cross-platform "Anywhere" view of ChannelUpdate events. Carries the $-prefixed normalized fields shared by every platform's variants.</summary>
     public class StreamEvent_Anywhere_ChannelUpdate : StreamEventAnywhereBase
     {
         /// <summary>JSON key <c>"$streamTitle"</c>.</summary>

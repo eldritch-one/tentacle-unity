@@ -72,13 +72,19 @@ namespace Tcl
         [Tooltip("The address of your Kick sign-in server, which holds your Kick application's secret and finishes and renews sign-ins with it. Empty uses Tentacle's.")]
         public string KickSignInServerUrl = "";
 
+        [Tooltip("Your own Google application's client ID. YouTube signs in only through a Google application of your own, since Tentacle has none. Set YouTube Client Secret with it: one without the other refuses YouTube sign-ins.")]
+        public string YouTubeClientId = "";
+
+        [Tooltip("The client secret of the Google application YouTube Client Id names. It ships with the game, as the client ID does, because Google treats a device's secret as public.")]
+        public string YouTubeClientSecret = "";
+
         [Tooltip("The folder under Assets/StreamingAssets that Tentacle reads its config files from: the timers, custom events, viewer properties, and bot commands the Tentacle app's Data > Export writes there. Every .json file in it is applied when Tentacle starts. A full path reads from that folder instead.")]
         public string ConfigFolder = DefaultConfigFolder;
 
         [Tooltip("Keep Tentacle's core in a build whose Build Mode is Paired, for a game that lets the player switch to Embedded mode while it runs, or that runs with -tentacle-mode embedded. Off, a Paired build leaves the core and its license files out.")]
         public bool IncludeCoreInPairedBuilds = false;
 
-        [Tooltip("Ask Twitch and Kick only for the permissions below, rather than for everything Tentacle can use. Chat is always asked for.")]
+        [Tooltip("Ask the platforms only for the permissions below, rather than for everything Tentacle can use. Chat is always asked for.")]
         public bool CustomPermissions;
 
         [Tooltip("What a Twitch sign-in asks for when Custom Permissions is on: Required always, besides chat, and Optional unless the player turns it off.")]
@@ -86,6 +92,9 @@ namespace Tcl
 
         [Tooltip("What a Kick sign-in asks for when Custom Permissions is on: Required always, besides chat, and Optional unless the player turns it off.")]
         public PermissionPolicy KickPermissions = new PermissionPolicy();
+
+        [Tooltip("What a YouTube sign-in asks for when Custom Permissions is on: Required always, besides chat, and Optional unless the player turns it off.")]
+        public PermissionPolicy YouTubePermissions = new PermissionPolicy();
 
         [Header("Reconnect")]
         [Tooltip("Delay before the first retry, in seconds.")]
