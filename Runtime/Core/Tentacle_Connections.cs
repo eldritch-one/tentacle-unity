@@ -171,7 +171,7 @@ namespace Tcl
 
             var pending = new PendingSignIn
             {
-                Completion = new TaskCompletionSource<PlatformConnectionResult>(TaskCreationOptions.RunContinuationsAsynchronously),
+                Completion = TentacleTasks.NewCompletion<PlatformConnectionResult>(),
                 OpenBrowser = openBrowser,
                 OnPrompt = onPrompt,
             };
@@ -458,7 +458,7 @@ namespace Tcl
         private static void Finish(PendingSignIn pending, PlatformConnectionResult result)
         {
             pending.Cancellation.Dispose();
-            pending.Completion.TrySetResult(result);
+            TentacleTasks.Complete(() => pending.Completion.TrySetResult(result));
         }
 
         /// <summary>A sign-in on <paramref name="platform"/> that was cancelled.</summary>

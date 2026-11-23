@@ -1,6 +1,6 @@
 {
   "name": "com.eldritchone.tentacle",
-  "version": "1.3.0-alpha.1",
+  "version": "1.3.0-alpha.2",
   "displayName": "Tentacle",
   "description": "Connect a Unity project to the Tentacle desktop app: stream events, viewer properties, custom controls, custom events, OBS calls and chat.",
   "unity": "2020.3",

@@ -96,6 +96,13 @@ namespace Tcl
         /// </summary>
         public PermissionPolicy YouTubePermissions;
 
+        /// <summary>
+        /// In a WebGL player, the URL of the folder the core built for web pages
+        /// loads from: the build's StreamingAssets/TentacleCore/, which
+        /// <see cref="Tentacle"/> fills in. Not part of the core's settings.
+        /// </summary>
+        internal string BrowserCoreUrl;
+
         /// <summary>The options as the core reads them.</summary>
         internal byte[] ToConfigJson()
         {
@@ -270,6 +277,9 @@ namespace Tcl
                     return core;
                 }
 
+                // A WebGL player loads the core from beside its other files, so
+                // it is told where before it starts.
+                if (TentacleCoreNative.InBrowser && options != null) TentacleBrowserCore.SetCoreUrl(options.BrowserCoreUrl);
                 core = TentacleCoreNative.tcl_core_create(config, (UIntPtr)config.Length);
                 if (core == IntPtr.Zero)
                 {

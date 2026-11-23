@@ -298,6 +298,9 @@ namespace Tcl
                 procedures = new TentacleConnectionProcedures(
                     (type, data) => SendSocketMessage(type, data, required: false));
                 routedHttpClient = new HttpClient(new ProcedureRoute(this, procedures));
+                // A timeout runs on a timer thread, which a WebGL player doesn't
+                // have; a call there ends when its answer comes or its session does.
+                if (TentacleCoreNative.InBrowser) routedHttpClient.Timeout = Timeout.InfiniteTimeSpan;
                 httpClient = routedHttpClient;
             }
             http = new TentacleHttpClient(Endpoints.HttpBaseUrl, null, httpClient);
@@ -456,6 +459,10 @@ namespace Tcl
             if (disposed) return;
 
             RunDeferred();
+            // The embedded transport has no thread of its own in a WebGL player,
+            // so it is read here, and what it read is delivered in this same call.
+            var embedded = socket as TentacleEmbeddedTransport;
+            if (embedded != null) embedded.Poll();
             DrainInbound();
             AdvanceConnection();
             Connections.Tick();
@@ -518,8 +525,9 @@ namespace Tcl
         {
             // Continuations run on the pool, never inline inside the Pump that
             // completes this, so an awaiting caller cannot run inside the frame's
-            // dispatch.
-            var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            // dispatch - except in a WebGL player, which has no pool to run them
+            // (TentacleTasks).
+            var done = TentacleTasks.NewCompletion<bool>();
             lock (pumpWaiters)
             {
                 if (work == null || disposed)
@@ -533,16 +541,18 @@ namespace Tcl
             deferred.Enqueue(() =>
             {
                 lock (pumpWaiters) pumpWaiters.Remove(done);
+                bool worked;
                 try
                 {
                     work();
-                    done.TrySetResult(true);
+                    worked = true;
                 }
                 catch (Exception exception)
                 {
                     TentacleLog.Error("Tentacle: deferred work threw: " + exception);
-                    done.TrySetResult(false);
+                    worked = false;
                 }
+                TentacleTasks.Complete(() => done.TrySetResult(worked));
             });
             return done.Task;
         }
@@ -556,7 +566,10 @@ namespace Tcl
                 waiting = pumpWaiters.ToArray();
                 pumpWaiters.Clear();
             }
-            foreach (var waiter in waiting) waiter.TrySetResult(false);
+            TentacleTasks.Complete(() =>
+            {
+                foreach (var waiter in waiting) waiter.TrySetResult(false);
+            });
         }
 
         /// <summary>Delivers everything the receive loop handed over.</summary>
@@ -1137,12 +1150,16 @@ namespace Tcl
             {
                 this.owner = owner;
                 overConnection = new HttpMessageInvoker(procedures, true);
-                overNetwork = new HttpMessageInvoker(new HttpClientHandler(), true);
+                // A WebGL player has no HTTP client of .NET's, and its page can't
+                // reach the app anyway, so there the network route is never made.
+                if (!TentacleCoreNative.InBrowser) overNetwork = new HttpMessageInvoker(new HttpClientHandler(), true);
             }
 
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
-                return (owner.onEmbeddedRoute ? overConnection : overNetwork).SendAsync(request, cancellationToken);
+                if (owner.onEmbeddedRoute) return overConnection.SendAsync(request, cancellationToken);
+                if (overNetwork == null) throw new HttpRequestException(TentacleBrowserCore.PairedProblem);
+                return overNetwork.SendAsync(request, cancellationToken);
             }
 
             protected override void Dispose(bool disposing)
@@ -1150,7 +1167,7 @@ namespace Tcl
                 if (disposing)
                 {
                     overConnection.Dispose();
-                    overNetwork.Dispose();
+                    if (overNetwork != null) overNetwork.Dispose();
                 }
                 base.Dispose(disposing);
             }

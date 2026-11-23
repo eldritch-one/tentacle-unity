@@ -527,7 +527,12 @@ namespace Tcl
             client = created;
             client.OnConnectionStatusChanged += RaiseConnectionStatusChanged;
             client.OnDataStatusChanged += RaiseDataStatusChanged;
-            client.Connections.OpenUrl = Application.OpenURL;
+            // A page opens a tab only for a click or key press, and the sign-in
+            // page is asked for a moment after one, so a WebGL player opens it
+            // through the package's own call, which waits for the next one when
+            // the browser refuses.
+            if (TentacleCoreNative.InBrowser) client.Connections.OpenUrl = TentacleBrowserCore.OpenUrl;
+            else client.Connections.OpenUrl = Application.OpenURL;
             crossPlatformWarnings = new QuietEventWarnings();
             client.Connections.OnConnectionChanged += WarnAboutQuietEvents;
             ForwardStream(client);
@@ -672,9 +677,15 @@ namespace Tcl
             var inEditor = Application.isEditor;
             options.ResolveEmbedded = () => TentacleModeResolver.ResolvesToEmbedded(editorMode, buildMode, inEditor, CommandLineChoice());
             // Made the first time the game runs Embedded, and the config files
-            // read then, from where they are in the Editor or in this build.
+            // read then, from where they are in the Editor or in this build. A
+            // WebGL player's StreamingAssets is a URL with no listing, so there
+            // the build carries the files' text beside the core, which loads it
+            // itself (CoreInWebBuilds), and the persistent data path, the page's
+            // own browser storage, names the core's (in IndexedDB).
             var persistentData = Application.persistentDataPath;
             var configFolder = ConfigFolderPath(settings);
+            var inBrowser = TentacleCoreNative.InBrowser;
+            var browserCoreUrl = inBrowser ? Application.streamingAssetsPath + "/" + TentacleBrowserCore.FolderName + "/" : null;
             options.CreateEmbeddedSocket = () => new TentacleEmbeddedTransport(new TentacleEmbeddedOptions
             {
                 DataDirectory = string.IsNullOrEmpty(settings.EmbeddedDataDirectory)
@@ -685,11 +696,15 @@ namespace Tcl
                 KickSignInServerUrl = settings.KickSignInServerUrl,
                 YouTubeClientId = settings.YouTubeClientId,
                 YouTubeClientSecret = settings.YouTubeClientSecret,
-                ConfigFiles = TentacleConfigFiles.Read(configFolder),
+                ConfigFiles = inBrowser ? null : TentacleConfigFiles.Read(configFolder),
                 TwitchPermissions = settings.CustomPermissions ? settings.TwitchPermissions : null,
                 KickPermissions = settings.CustomPermissions ? settings.KickPermissions : null,
                 YouTubePermissions = settings.CustomPermissions ? settings.YouTubePermissions : null,
+                BrowserCoreUrl = browserCoreUrl,
             });
+            // A web page can't reach the Tentacle app, so Paired mode says so
+            // rather than dialling a WebSocket a WebGL player doesn't have.
+            if (inBrowser) options.Socket = new TentacleUnreachableAppSocket(TentacleBrowserCore.PairedProblem);
             options.StopEmbeddedCore = TentacleEmbeddedCore.Shutdown;
             return options;
         }

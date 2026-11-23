@@ -87,7 +87,7 @@ namespace Tcl
             }
 
             var id = "rpc-" + Interlocked.Increment(ref lastId);
-            var answer = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var answer = TentacleTasks.NewCompletion<HttpResponseMessage>();
             pending[id] = answer;
 
             var data = string.IsNullOrEmpty(input)
@@ -118,7 +118,7 @@ namespace Tcl
             using (cancellationToken.Register(() =>
             {
                 TaskCompletionSource<HttpResponseMessage> abandoned;
-                if (pending.TryRemove(id, out abandoned)) abandoned.TrySetCanceled(cancellationToken);
+                if (pending.TryRemove(id, out abandoned)) TentacleTasks.Complete(() => abandoned.TrySetCanceled(cancellationToken));
             }))
             {
                 var response = await answer.Task.ConfigureAwait(false);
@@ -143,15 +143,16 @@ namespace Tcl
             var status = JsonRead.ReadNullableInt32(payload, "status");
             if (!status.HasValue || status.Value < 100 || status.Value > 599)
             {
-                answer.TrySetException(new HttpRequestException("Tentacle's answer carried no usable status"));
+                TentacleTasks.Complete(() => answer.TrySetException(new HttpRequestException("Tentacle's answer carried no usable status")));
                 return true;
             }
 
             var body = JsonRead.ReadOptionalString(payload, "body") ?? "";
-            answer.TrySetResult(new HttpResponseMessage((HttpStatusCode)status.Value)
+            var response = new HttpResponseMessage((HttpStatusCode)status.Value)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
-            });
+            };
+            TentacleTasks.Complete(() => answer.TrySetResult(response));
             return true;
         }
 
@@ -163,8 +164,9 @@ namespace Tcl
                 TaskCompletionSource<HttpResponseMessage> answer;
                 if (pending.TryRemove(id, out answer))
                 {
-                    answer.TrySetException(new HttpRequestException(
-                        "the connection to Tentacle ended before it answered (" + reason + ")"));
+                    var failed = answer;
+                    TentacleTasks.Complete(() => failed.TrySetException(new HttpRequestException(
+                        "the connection to Tentacle ended before it answered (" + reason + ")")));
                 }
             }
         }

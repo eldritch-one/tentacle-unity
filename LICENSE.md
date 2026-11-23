@@ -2,7 +2,9 @@ Tentacle for Unity is free to use. Its files are licensed under the MIT License
 below, except:
 
 - Tentacle's core library: tentacle_ffi.dll in Runtime/Plugins/x86_64/, and the
-  same library for any other platform, wherever it is in the package. It runs
+  same library for any other platform, wherever it is in the package, including
+  its build for web pages in Runtime/Plugins/TentacleCore~/ (tentacle_wasm.js,
+  tentacle_wasm_bg.wasm, and the scripts in the snippets folder). It runs
   Tentacle inside your game in Embedded mode, is also free to use, and comes
   under the Tentacle Core License in the TENTACLE-CORE-LICENSE.md file beside
   it. Any product that carries the library, even one that only uses Paired

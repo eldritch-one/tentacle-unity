@@ -10,7 +10,8 @@
     "WindowsStandalone32",
     "WindowsStandalone64",
     "LinuxStandalone64",
-    "macOSStandalone"
+    "macOSStandalone",
+    "WebGL"
   ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
