@@ -1,5 +1,5 @@
-import { whenHidden } from './snippets/tentacle-wasm-02b9ab49b2f10bce/src/page.js';
-import { deleteState, loadState, lockState, readSavedState, saveState } from './snippets/tentacle-wasm-02b9ab49b2f10bce/src/state.js';
+import { whenHidden } from './snippets/tentacle-wasm-d74b2fe7004f5805/src/page.js';
+import { deleteState, loadState, lockState, readSavedState, saveState } from './snippets/tentacle-wasm-d74b2fe7004f5805/src/state.js';
 
 
 /**
@@ -273,7 +273,7 @@ function __wbg_get_imports() {
             const ret = getObject(arg0).call(getObject(arg1), getObject(arg2));
             return addHeapObject(ret);
         }, arguments); },
-        __wbg_clearTimeout_69f5dd839285ddcf: function(arg0) {
+        __wbg_clearTimeout_fa771cee1a0e7179: function(arg0) {
             clearTimeout(getObject(arg0));
         },
         __wbg_close_a009f540ff811039: function() { return handleError(function (arg0) {
@@ -295,7 +295,7 @@ function __wbg_get_imports() {
             const ret = getObject(arg0).data;
             return addHeapObject(ret);
         },
-        __wbg_deleteState_2223ef552d48ec12: function(arg0, arg1, arg2, arg3) {
+        __wbg_deleteState_7a5d22f91692f577: function(arg0, arg1, arg2, arg3) {
             const ret = deleteState(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3));
             return addHeapObject(ret);
         },
@@ -309,7 +309,7 @@ function __wbg_get_imports() {
         __wbg_error_b7e73e671a58a488: function(arg0, arg1) {
             console.error(getObject(arg0), getObject(arg1));
         },
-        __wbg_fetch_c57fb3d4b9193e57: function(arg0) {
+        __wbg_fetch_27bed74f38acc69f: function(arg0) {
             const ret = fetch(getObject(arg0));
             return addHeapObject(ret);
         },
@@ -337,15 +337,15 @@ function __wbg_get_imports() {
             const ret = getObject(arg0).getMonth();
             return ret;
         },
+        __wbg_getRandomValues_1d7946091ed1430f: function() { return handleError(function (arg0, arg1) {
+            const ret = crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
+            return addHeapObject(ret);
+        }, arguments); },
         __wbg_getRandomValues_26c0cdf963e46393: function() { return handleError(function (arg0, arg1) {
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
         }, arguments); },
         __wbg_getRandomValues_896855b3a5f89999: function() { return handleError(function (arg0, arg1) {
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
-        }, arguments); },
-        __wbg_getRandomValues_a7edd2be46d2ab17: function() { return handleError(function (arg0, arg1) {
-            const ret = crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
-            return addHeapObject(ret);
         }, arguments); },
         __wbg_getRandomValues_c44a50d8cfdaebeb: function() { return handleError(function (arg0, arg1) {
             getObject(arg0).getRandomValues(getObject(arg1));
@@ -407,11 +407,11 @@ function __wbg_get_imports() {
             const ret = getObject(arg0).length;
             return ret;
         },
-        __wbg_loadState_ad720e9742e2fc8d: function(arg0, arg1, arg2, arg3) {
+        __wbg_loadState_295386ed0ce49e32: function(arg0, arg1, arg2, arg3) {
             const ret = loadState(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3));
             return addHeapObject(ret);
         },
-        __wbg_lockState_04cd2e0f03474bcb: function(arg0, arg1, arg2) {
+        __wbg_lockState_a95747009c1102d9: function(arg0, arg1, arg2) {
             const ret = lockState(getStringFromWasm0(arg0, arg1), arg2);
             return addHeapObject(ret);
         },
@@ -450,7 +450,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return __wasm_bindgen_func_elem_11470(a, state0.b, arg0, arg1);
+                        return __wasm_bindgen_func_elem_11493(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -484,7 +484,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return __wasm_bindgen_func_elem_11470(a, state0.b, arg0, arg1);
+                        return __wasm_bindgen_func_elem_11493(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -548,7 +548,7 @@ function __wbg_get_imports() {
             const ret = Math.random();
             return ret;
         },
-        __wbg_readSavedState_637ee69894e3d6a9: function(arg0, arg1, arg2, arg3) {
+        __wbg_readSavedState_939e138dd5d3d607: function(arg0, arg1, arg2, arg3) {
             const ret = readSavedState(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3));
             return addHeapObject(ret);
         },
@@ -568,14 +568,14 @@ function __wbg_get_imports() {
             const ret = Promise.resolve(getObject(arg0));
             return addHeapObject(ret);
         },
-        __wbg_saveState_1282eab5030bd108: function(arg0, arg1, arg2, arg3, arg4) {
+        __wbg_saveState_e03166dd7ca59475: function(arg0, arg1, arg2, arg3, arg4) {
             const ret = saveState(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3), takeObject(arg4));
             return addHeapObject(ret);
         },
         __wbg_send_2bc0d66d884817ad: function() { return handleError(function (arg0, arg1, arg2) {
             getObject(arg0).send(getStringFromWasm0(arg1, arg2));
         }, arguments); },
-        __wbg_setTimeout_3efbc4cbec90ba3c: function(arg0, arg1) {
+        __wbg_setTimeout_751848d18d2e1169: function(arg0, arg1) {
             const ret = setTimeout(getObject(arg0), arg1);
             return addHeapObject(ret);
         },
@@ -657,27 +657,27 @@ function __wbg_get_imports() {
             const ret = getObject(arg0).wasClean;
             return ret;
         },
-        __wbg_whenHidden_f2bf309f3d77300f: function(arg0) {
+        __wbg_whenHidden_896ee6ceb742ee5d: function(arg0) {
             whenHidden(getObject(arg0));
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 1413, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_11468);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 1414, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_11491);
             return addHeapObject(ret);
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("CloseEvent")], shim_idx: 6, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_239);
+            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_242);
             return addHeapObject(ret);
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("MessageEvent")], shim_idx: 6, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_239_16);
+            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_242_16);
             return addHeapObject(ret);
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 5, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_238);
+            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_241);
             return addHeapObject(ret);
         },
         __wbindgen_generic_0000000000000005: function(arg0) {
@@ -709,26 +709,26 @@ function __wbg_get_imports() {
     };
 }
 
-function __wasm_bindgen_func_elem_238(arg0, arg1) {
-    wasm.__wasm_bindgen_func_elem_238(arg0, arg1);
+function __wasm_bindgen_func_elem_241(arg0, arg1) {
+    wasm.__wasm_bindgen_func_elem_241(arg0, arg1);
 }
 
-function __wasm_bindgen_func_elem_239(arg0, arg1, arg2) {
-    wasm.__wasm_bindgen_func_elem_239(arg0, arg1, addHeapObject(arg2));
+function __wasm_bindgen_func_elem_242(arg0, arg1, arg2) {
+    wasm.__wasm_bindgen_func_elem_242(arg0, arg1, addHeapObject(arg2));
 }
 
-function __wasm_bindgen_func_elem_239_16(arg0, arg1, arg2) {
-    wasm.__wasm_bindgen_func_elem_239_16(arg0, arg1, addHeapObject(arg2));
+function __wasm_bindgen_func_elem_242_16(arg0, arg1, arg2) {
+    wasm.__wasm_bindgen_func_elem_242_16(arg0, arg1, addHeapObject(arg2));
 }
 
-function __wasm_bindgen_func_elem_11470(arg0, arg1, arg2, arg3) {
-    wasm.__wasm_bindgen_func_elem_11470(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
+function __wasm_bindgen_func_elem_11493(arg0, arg1, arg2, arg3) {
+    wasm.__wasm_bindgen_func_elem_11493(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
-function __wasm_bindgen_func_elem_11468(arg0, arg1, arg2) {
+function __wasm_bindgen_func_elem_11491(arg0, arg1, arg2) {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        wasm.__wasm_bindgen_func_elem_11468(retptr, arg0, arg1, addHeapObject(arg2));
+        wasm.__wasm_bindgen_func_elem_11491(retptr, arg0, arg1, addHeapObject(arg2));
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
